@@ -64,7 +64,7 @@
       b.setAttribute('aria-label', 'تثبيت فورمة');
       if (mode === 'ios') {
         b.innerHTML = '<img class="pw-ico" src="icon-192.png" alt="">' +
-          '<div class="pw-t"><b>ثبّت فورمة على موبايلك</b><span>دوس على زر المشاركة ⬆️ تحت، وبعدين «إضافة إلى الشاشة الرئيسية»</span></div>' +
+          '<div class="pw-t"><b>ثبّت فورمة على موبايلك</b><span>دوس على زر المشاركة ⬆️ تحت، وبعدين اختار «إضافة إلى الشاشة الرئيسية»</span></div>' +
           '<div class="pw-sh" aria-hidden="true">⬆️</div>' +
           '<button class="pw-x" type="button" aria-label="إغلاق">✕</button>';
       } else {
