@@ -10,6 +10,7 @@
     var HIDE_MS = 30 * 24 * 60 * 60 * 1000;
     var deferred = null;
     var shown = false;
+    var autoT = null, prompted = false;
     var el = null;
 
     function ls(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -23,9 +24,7 @@
       return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     }
     function muted() {
-      if (ls(KEY_DONE)) return true;
-      var t = parseInt(ls(KEY_DISMISS) || '0', 10);
-      return !!t && (Date.now() - t) < HIDE_MS;
+      return !!ls(KEY_DONE);
     }
     function gateOpen() {
       var g = document.getElementById('gate');
@@ -80,10 +79,13 @@
       if (x) x.addEventListener('click', function () { dismiss(); });
       document.body.appendChild(b);
       window.requestAnimationFrame(function () { b.classList.add('on'); });
+      autoT = window.setTimeout(function () { if (!prompted) hide(); }, 4500);
       return b;
     }
 
     function promptInstall() {
+      prompted = true;
+      window.clearTimeout(autoT);
       if (!deferred || typeof deferred.prompt !== 'function') { hide(); return; }
       var ev = deferred;
       deferred = null;
@@ -92,7 +94,7 @@
       if (choice && typeof choice.then === 'function') {
         choice.then(function (c) {
           if (c && c.outcome === 'accepted') { lsSet(KEY_DONE, '1'); }
-          else { lsSet(KEY_DISMISS, String(Date.now())); }
+          else { /* اتقفل: مش بنقفل الرسالة خلاص، بترجع تاني المرة الجاية */ }
           hide();
         }).catch(function () { hide(); });
       } else {
@@ -101,6 +103,7 @@
     }
 
     function hide() {
+      window.clearTimeout(autoT);
       if (!el) return;
       el.classList.remove('on');
       var node = el;
@@ -111,7 +114,6 @@
     }
 
     function dismiss() {
-      lsSet(KEY_DISMISS, String(Date.now()));
       hide();
     }
 
