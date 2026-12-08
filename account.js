@@ -77,7 +77,7 @@
       '<button class="btn s" onclick="bkFile()">⬇️ تنزيل ملف نسخة</button>' +
       '<p class="note" id="bkM"></p>' +
       (inst
-        ? '<button class="btn" onclick="bkInstallNow()">✅ كمّل التثبيت</button>' +
+        ? '<button class="btn" onclick="bkInstallNow()">كمّل التثبيت</button>' +
           '<button class="btn s" onclick="bkInstallNow()">تثبيت من غير نسخة</button>'
         : '<button class="btn s" onclick="bkCloseSheet()">إغلاق</button>');
     document.getElementById('bkT').value = code;
@@ -116,7 +116,9 @@
     sh.innerHTML = '<h2>📥 استيراد نسخة</h2>' +
       '<p class="note">الصق الكود اللي صدّرته من الجهاز التاني، أو اختار ملف النسخة. الاستيراد بيستبدل بيانات الجهاز ده بالنسخة.</p>' +
       '<textarea id="bkI" dir="ltr" placeholder="FORMA1:..." style="width:100%;height:110px;font-size:11px;background:#0b0b13;color:#cfcfe0;border:1px solid #2a2a3d;border-radius:12px;padding:8px"></textarea>' +
-      '<input type="file" id="bkF" accept=".json,.txt,application/json" style="margin:10px 0;width:100%">' +
+      '<input type="file" id="bkF" accept=".json,.txt,application/json" style="display:none">' +
+      '<button class="btn s" onclick="document.getElementById(\'bkF\').click()">📁 اختار ملف النسخة</button>' +
+      '<p class="note" id="bkFn"></p>' +
       '<button class="btn" onclick="bkDoImport()">استيراد واستخدام النسخة</button>' +
       '<p class="note" id="bkM2"></p>' +
       (first
@@ -128,7 +130,10 @@
       var fl = this.files && this.files[0];
       if (!fl) return;
       var rd = new FileReader();
-      rd.onload = function () { document.getElementById('bkI').value = String(rd.result || ''); };
+      rd.onload = function () {
+        document.getElementById('bkI').value = String(rd.result || '');
+        msg('bkFn', '📄 ' + fl.name);
+      };
       rd.readAsText(fl);
     };
   };
