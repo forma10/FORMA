@@ -10,7 +10,7 @@
     var HIDE_MS = 30 * 24 * 60 * 60 * 1000;
     var deferred = null;
     var shown = false;
-    var autoT = null, prompted = false;
+    var autoT = null, prompted = false, gatePadded = null;
     var el = null;
 
     function ls(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -36,6 +36,7 @@
     var CSS = [
       '#pwaB{position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;align-items:center;gap:10px;padding:12px;border-radius:16px;border:1px solid #33334a;background:linear-gradient(120deg,rgba(225,29,46,.20),rgba(43,107,255,.20)),#101019;box-shadow:0 12px 30px #000c,inset 0 0 0 1px #ffffff0d;color:#f3f3f6;font-family:Cairo,sans-serif;transform:translateY(150%);opacity:0;transition:transform .35s ease,opacity .35s ease;pointer-events:none}',
       '#pwaB.on{transform:translateY(0);opacity:1;pointer-events:auto}',
+      '#pwaB.pw-gate{bottom:calc(14px + env(safe-area-inset-bottom,0px))}',
       '#pwaB .pw-ico{width:44px;height:44px;border-radius:11px;flex:0 0 auto;display:block}',
       '#pwaB .pw-t{flex:1 1 auto;min-width:0;line-height:1.4}',
       '#pwaB .pw-t b{display:block;font-size:14px;font-weight:900;color:#fff}',
@@ -113,6 +114,7 @@
 
     function hide() {
       window.clearTimeout(autoT);
+      if (gatePadded) { try { gatePadded.style.paddingBottom = ''; } catch (e) {} gatePadded = null; }
       if (!el) return;
       el.classList.remove('on');
       var node = el;
@@ -127,11 +129,17 @@
     }
 
     function show(mode) {
-      if (shown || standalone() || muted() || gateOpen()) return;
+      if (shown || standalone() || muted()) return;
       var m = mode || (deferred ? 'chrome' : (ios() ? 'ios' : ''));
       if (!m) return;
       if (m === 'chrome' && !deferred) return;
       el = build(m);
+      if (gateOpen()) {
+        el.style.zIndex = '310';
+        el.classList.add('pw-gate');
+        var g = document.getElementById('gate');
+        if (g) { g.style.paddingBottom = '170px'; gatePadded = g; }
+      }
       shown = true;
     }
 
@@ -164,7 +172,7 @@
     function tick() {
       tries += 1;
       if (shown || standalone() || muted()) return;
-      if (gateOpen() || !deferred) {
+      if (!deferred) {
         if (tries < 40) window.setTimeout(tick, 1200);
         return;
       }
@@ -172,6 +180,7 @@
     }
 
     function start() {
+      try { localStorage.removeItem(KEY_DISMISS); } catch (e) {}
       if (standalone() || muted()) return;
       if (ios()) {
         window.setTimeout(function () { show('ios'); }, 1200);
