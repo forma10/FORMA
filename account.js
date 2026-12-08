@@ -1,0 +1,146 @@
+/* FORMA - حفظ الجلسة + النسخة الاحتياطية */
+(function () {
+  'use strict';
+  var MAXA = 34560000;
+  function ckAttr() { return ';path=/;max-age=' + MAXA + ';SameSite=Lax' + (location.protocol === 'https:' ? ';Secure' : ''); }
+  function b64e(s) { return btoa(unescape(encodeURIComponent(s))); }
+  function b64d(s) { return decodeURIComponent(escape(atob(s))); }
+  function ckGet() {
+    try {
+      var m = document.cookie.match(/(?:^|;\s*)forma_s=([^;]*)/);
+      if (!m) return null;
+      return JSON.parse(b64d(decodeURIComponent(m[1])));
+    } catch (e) { return null; }
+  }
+  function ckSet(o) { try { document.cookie = 'forma_s=' + encodeURIComponent(b64e(JSON.stringify(o))) + ckAttr(); } catch (e) {} }
+  function ckDel() { try { document.cookie = 'forma_s=;path=/;max-age=0;SameSite=Lax' + (location.protocol === 'https:' ? ';Secure' : ''); } catch (e) {} }
+  function snap() {
+    try {
+      var a = JSON.parse(localStorage.getItem('forma_auth') || 'null');
+      if (!a || !a.user || a.dev) return null;
+      var r = JSON.parse(localStorage.getItem('forma_sub_' + a.user) || 'null');
+      if (!r || !a.exp) return null;
+      return { u: a.user, iss: r.iss, mins: r.mins, start: r.start, exp: a.exp };
+    } catch (e) { return null; }
+  }
+  var si = Storage.prototype.setItem, ri = Storage.prototype.removeItem, busy = false;
+  function sync() {
+    if (busy) return;
+    busy = true;
+    try { var s = snap(); if (s) ckSet(s); } catch (e) {}
+    busy = false;
+  }
+  try {
+    Storage.prototype.setItem = function (k, v) {
+      var out = si.call(this, k, v);
+      try { if (this === localStorage && (k === 'forma_auth' || k.indexOf('forma_sub_') === 0)) sync(); } catch (e) {}
+      return out;
+    };
+    Storage.prototype.removeItem = function (k) {
+      var out = ri.call(this, k);
+      try { if (this === localStorage && k === 'forma_auth') ckDel(); } catch (e) {}
+      return out;
+    };
+  } catch (e) {}
+  try {
+    if (!localStorage.getItem('forma_auth')) {
+      var c = ckGet();
+      if (c && c.u && c.exp && c.exp * 1000 > Date.now()) {
+        if (!localStorage.getItem('forma_sub_' + c.u)) si.call(localStorage, 'forma_sub_' + c.u, JSON.stringify({ iss: c.iss, mins: c.mins, start: c.start }));
+        si.call(localStorage, 'forma_auth', JSON.stringify({ user: c.u, exp: c.exp }));
+      }
+    } else { sync(); }
+  } catch (e) {}
+  function dump() {
+    var o = {};
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (k && k.indexOf('forma') === 0) o[k] = localStorage.getItem(k);
+    }
+    return { app: 'FORMA', v: 1, at: new Date().toISOString(), keys: o };
+  }
+  function msg(id, txt) { var e = document.getElementById(id); if (e) e.textContent = txt; }
+  window.bkExport = function () {
+    var sh = document.getElementById('sh'), code = '', n = 0;
+    try { var d = dump(); n = Object.keys(d.keys).length; code = 'FORMA1:' + b64e(JSON.stringify(d)); } catch (e) {}
+    sh.className = 'sheet show';
+    sh.innerHTML = '<h2>💾 تصدير بياناتي</h2>' +
+      '<p class="note">الكود ده فيه كل حاجة على الجهاز: بياناتك، الاستريك، النقط، الخطط، سجل التمارين، الميه والأكل. احتفظ بيه في مكان آمن، ولو ثبّت التطبيق على الآيفون الصقه هناك في «استيراد».</p>' +
+      '<p class="note">عدد العناصر: ' + n + '</p>' +
+      '<textarea id="bkT" dir="ltr" readonly style="width:100%;height:110px;font-size:11px;background:#0b0b13;color:#cfcfe0;border:1px solid #2a2a3d;border-radius:12px;padding:8px"></textarea>' +
+      '<button class="btn s" onclick="bkCopy()">📋 نسخ الكود</button>' +
+      '<button class="btn s" onclick="bkFile()">⬇️ تنزيل ملف نسخة</button>' +
+      '<p class="note" id="bkM"></p>' +
+      '<button class="btn s" onclick="document.getElementById(\'sh\').className=\'sheet\'">إغلاق</button>';
+    document.getElementById('bkT').value = code;
+  };
+  window.bkCopy = function () {
+    var t = document.getElementById('bkT');
+    if (!t) return;
+    t.removeAttribute('readonly');
+    t.select();
+    t.setSelectionRange(0, t.value.length);
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    t.setAttribute('readonly', 'readonly');
+    if (!ok && navigator.clipboard) {
+      navigator.clipboard.writeText(t.value).then(function () { msg('bkM', '✅ اتنسخ'); }, function () { msg('bkM', 'اختار الكود بإيدك وانسخه'); });
+      return;
+    }
+    msg('bkM', ok ? '✅ اتنسخ، ابعته لنفسك واحفظه' : 'اختار الكود بإيدك وانسخه');
+  };
+  window.bkFile = function () {
+    try {
+      var b = new Blob([JSON.stringify(dump())], { type: 'application/json' });
+      var a = document.createElement('a'), d = new Date();
+      a.href = URL.createObjectURL(b);
+      a.download = 'forma-backup-' + d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0') + '.json';
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); if (a.parentNode) a.parentNode.removeChild(a); }, 1500);
+      msg('bkM', '✅ نزل الملف');
+    } catch (e) { msg('bkM', 'ماعرفتش أنزل الملف، استخدم زرار النسخ'); }
+  };
+  window.bkImport = function () {
+    var sh = document.getElementById('sh');
+    sh.className = 'sheet show';
+    sh.innerHTML = '<h2>📥 استيراد نسخة</h2>' +
+      '<p class="note">الصق الكود اللي صدّرته من الجهاز التاني، أو اختار ملف النسخة. الاستيراد بيستبدل بيانات الجهاز ده بالنسخة.</p>' +
+      '<textarea id="bkI" dir="ltr" placeholder="FORMA1:..." style="width:100%;height:110px;font-size:11px;background:#0b0b13;color:#cfcfe0;border:1px solid #2a2a3d;border-radius:12px;padding:8px"></textarea>' +
+      '<input type="file" id="bkF" accept=".json,.txt,application/json" style="margin:10px 0;width:100%">' +
+      '<button class="btn" onclick="bkDoImport()">استيراد واستخدام النسخة</button>' +
+      '<p class="note" id="bkM2"></p>' +
+      '<button class="btn s" onclick="bkExport()">رجوع للتصدير</button>' +
+      '<button class="btn s" onclick="document.getElementById(\'sh\').className=\'sheet\'">إلغاء</button>';
+    var f = document.getElementById('bkF');
+    if (f) f.onchange = function () {
+      var fl = this.files && this.files[0];
+      if (!fl) return;
+      var rd = new FileReader();
+      rd.onload = function () { document.getElementById('bkI').value = String(rd.result || ''); };
+      rd.readAsText(fl);
+    };
+  };
+  window.bkDoImport = function () {
+    var raw = (document.getElementById('bkI').value || '').trim();
+    if (!raw) { msg('bkM2', 'الصق الكود أو اختار الملف الأول'); return; }
+    var obj = null;
+    try {
+      if (raw.indexOf('FORMA1:') === 0) obj = JSON.parse(b64d(raw.slice(7).trim()));
+      else obj = JSON.parse(raw);
+    } catch (e) { obj = null; }
+    if (!obj || !obj.keys || typeof obj.keys !== 'object') { msg('bkM2', '❌ الكود مش سليم'); return; }
+    if (!window.confirm('هيتم استبدال بيانات الجهاز ده بالنسخة. نكمل؟')) return;
+    var n = 0;
+    try {
+      for (var k in obj.keys) {
+        if (!Object.prototype.hasOwnProperty.call(obj.keys, k)) continue;
+        if (k.indexOf('forma') !== 0) continue;
+        si.call(localStorage, k, obj.keys[k]);
+        n++;
+      }
+    } catch (e) { msg('bkM2', '❌ فشل الاستيراد'); return; }
+    msg('bkM2', '✅ اتستورد ' + n + ' عنصر، جاري إعادة التشغيل...');
+    sync();
+    setTimeout(function () { location.reload(); }, 700);
+  };
+})();
