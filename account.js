@@ -117,7 +117,7 @@
       '<p class="note">الصق الكود اللي صدّرته من الجهاز التاني، أو اختار ملف النسخة. الاستيراد بيستبدل بيانات الجهاز ده بالنسخة.</p>' +
       '<textarea id="bkI" dir="ltr" placeholder="FORMA1:..." style="width:100%;height:110px;font-size:11px;background:#0b0b13;color:#cfcfe0;border:1px solid #2a2a3d;border-radius:12px;padding:8px"></textarea>' +
       '<input type="file" id="bkF" accept=".json,.txt,application/json" style="display:none">' +
-      '<button class="btn s" onclick="document.getElementById(\'bkF\').click()">📁 اختار ملف النسخة</button>' +
+      '<button class="btn s" onclick="document.getElementById(\'bkF\').click()">اختار ملف النسخة</button>' +
       '<p class="note" id="bkFn"></p>' +
       '<button class="btn" onclick="bkDoImport()">استيراد واستخدام النسخة</button>' +
       '<p class="note" id="bkM2"></p>' +
@@ -132,7 +132,7 @@
       var rd = new FileReader();
       rd.onload = function () {
         document.getElementById('bkI').value = String(rd.result || '');
-        msg('bkFn', '📄 ' + fl.name);
+        msg('bkFn', fl.name);
       };
       rd.readAsText(fl);
     };
