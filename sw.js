@@ -1,5 +1,5 @@
 /* FORMA service worker - offline app shell */
-const VERSION = 'forma-2026-12-09-1';
+const VERSION = 'forma-2026-12-09-2';
 const PRECACHE = 'forma-precache-' + VERSION;
 const RUNTIME = 'forma-runtime-' + VERSION;
 const CORE = [
@@ -252,7 +252,7 @@ self.addEventListener('fetch', function (event) {
     return;
   }
 
-  if (/(^|\/)config\.json$|(^|\/)plans\.json$/.test(url.pathname)) {
+  if (/(^|\/)(config|plans)\.json$|(^|\/)install\.js$/.test(url.pathname)) {
     event.respondWith(networkFirst(request));
     return;
   }
