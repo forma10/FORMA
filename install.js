@@ -10,7 +10,7 @@
     var HIDE_MS = 30 * 24 * 60 * 60 * 1000;
     var deferred = null;
     var shown = false;
-    var autoT = null, prompted = false, gatePadded = null;
+    var autoT = null, prompted = false, gatePadded = null, gateT = null;
     var el = null;
 
     function ls(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -18,6 +18,13 @@
 
     function standalone() {
       return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+    }
+    function iosBrowser() {
+      var ua = navigator.userAgent || '';
+      var isIos = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      if (!isIos) return '';
+      if (/CriOS|EdgiOS|FxiOS|OPiOS|GSA|Mercury|DuckDuckGo/.test(ua)) return 'other';
+      return 'safari';
     }
     function ios() {
       var ua = navigator.userAgent || '';
@@ -37,6 +44,7 @@
       '#pwaB{position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;align-items:center;gap:10px;padding:12px;border-radius:16px;border:1px solid #33334a;background:linear-gradient(120deg,rgba(225,29,46,.20),rgba(43,107,255,.20)),#101019;box-shadow:0 12px 30px #000c,inset 0 0 0 1px #ffffff0d;color:#f3f3f6;font-family:Cairo,sans-serif;transform:translateY(150%);opacity:0;transition:transform .35s ease,opacity .35s ease;pointer-events:none}',
       '#pwaB.on{transform:translateY(0);opacity:1;pointer-events:auto}',
       '#pwaB.pw-gate{bottom:calc(14px + env(safe-area-inset-bottom,0px))}',
+      '#pwaB .pw-cp{flex:0 0 auto;border:0;border-radius:12px;padding:11px 12px;background:linear-gradient(120deg,#e11d2e,#2b6bff);color:#fff;font-family:Cairo,sans-serif;font-size:13px;font-weight:700;cursor:pointer}',
       '#pwaB .pw-ico{width:44px;height:44px;border-radius:11px;flex:0 0 auto;display:block}',
       '#pwaB .pw-t{flex:1 1 auto;min-width:0;line-height:1.4}',
       '#pwaB .pw-t b{display:block;font-size:14px;font-weight:900;color:#fff}',
@@ -68,6 +76,11 @@
           '<div class="pw-t"><b>ثبّت فورمة على موبايلك</b><span>دوس على زر المشاركة ⬆️ تحت، وبعدين اختار «إضافة إلى الشاشة الرئيسية»</span></div>' +
           '<div class="pw-sh" aria-hidden="true">⬆️</div>' +
           '<button class="pw-x" type="button" aria-label="إغلاق">✕</button>';
+      } else if (mode === 'iosx') {
+        b.innerHTML = '<img class="pw-ico" src="icon-192.png" alt="">' +
+          '<div class="pw-t"><b>ثبّت فورمة على موبايلك</b><span>التثبيت على الآيفون من سفاري بس. انسخ اللينك وافتحه في سفاري، وبعدين زرار المشاركة ⬆️ و«إضافة إلى الشاشة الرئيسية»</span></div>' +
+          '<button class="pw-cp" type="button">انسخ اللينك</button>' +
+          '<button class="pw-x" type="button" aria-label="إغلاق">✕</button>';
       } else {
         b.innerHTML = '<img class="pw-ico" src="icon-192.png" alt="">' +
           '<div class="pw-t"><b>ثبّت فورمة على موبايلك</b><span>تفتح من غير متصفح، وتشتغل من غير نت</span></div>' +
@@ -76,10 +89,15 @@
       }
       var go = b.querySelector('.pw-go');
       if (go) go.addEventListener('click', function () { startInstall(); });
+      var cp = b.querySelector('.pw-cp');
+      if (cp) cp.addEventListener('click', function () { copyLink(cp); });
       var x = b.querySelector('.pw-x');
       if (x) x.addEventListener('click', function () { dismiss(); });
       document.body.appendChild(b);
       window.requestAnimationFrame(function () { b.classList.add('on'); });
+      b.style.zIndex = '310';
+      gateT = window.setInterval(syncGate, 400);
+      syncGate();
       autoT = window.setTimeout(function () { if (!prompted) hide(); }, 4500);
       return b;
     }
@@ -91,6 +109,45 @@
         try { window.bkExport({ install: true }); return; } catch (e) {}
       }
       promptInstall();
+    }
+
+    function copyLink(btn) {
+      var link = location.href;
+      var done = function () { try { btn.textContent = 'اتنسخ'; } catch (e) {} };
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(link).then(done, function () {});
+          return;
+        }
+      } catch (e) {}
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = link;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        done();
+      } catch (e) {}
+    }
+
+    function syncGate() {
+      if (!el) return;
+      var open = gateOpen();
+      if (open) {
+        el.style.zIndex = '310';
+        if (el.className.indexOf('pw-gate') < 0) el.classList.add('pw-gate');
+        var g = document.getElementById('gate');
+        if (g && !gatePadded) { g.style.paddingBottom = '170px'; gatePadded = g; }
+      } else if (gatePadded) {
+        try { gatePadded.style.paddingBottom = ''; } catch (e) {}
+        gatePadded = null;
+        el.classList.remove('pw-gate');
+        el.style.zIndex = '20';
+      }
     }
 
     function promptInstall() {
@@ -114,6 +171,7 @@
 
     function hide() {
       window.clearTimeout(autoT);
+      window.clearInterval(gateT);
       if (gatePadded) { try { gatePadded.style.paddingBottom = ''; } catch (e) {} gatePadded = null; }
       if (!el) return;
       el.classList.remove('on');
@@ -130,7 +188,7 @@
 
     function show(mode) {
       if (shown || standalone() || muted()) return;
-      var m = mode || (deferred ? 'chrome' : (ios() ? 'ios' : ''));
+      var m = mode || (deferred ? 'chrome' : (iosBrowser() === 'safari' ? 'ios' : (iosBrowser() === 'other' ? 'iosx' : '')));
       if (!m) return;
       if (m === 'chrome' && !deferred) return;
       el = build(m);
@@ -182,9 +240,9 @@
     function start() {
       try { localStorage.removeItem(KEY_DISMISS); } catch (e) {}
       if (standalone() || muted()) return;
-      if (ios()) {
-        window.setTimeout(function () { show('ios'); }, 1200);
-      }
+      var ib = iosBrowser();
+      if (ib === 'safari') window.setTimeout(function () { show('ios'); }, 1200);
+      else if (ib === 'other') window.setTimeout(function () { show('iosx'); }, 1200);
       window.setTimeout(tick, 800);
     }
 
