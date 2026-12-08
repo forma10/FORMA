@@ -1,0 +1,125 @@
+name: build-pwa-assets
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-pwa-assets.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install --quiet pillow numpy
+      - name: Build icons and register the service worker
+        run: |
+          python3 - <<'PY'
+          from PIL import Image, ImageFilter
+          import numpy as np, io, os
+
+          SRC = 'img/88421f01b0.webp'
+          im = Image.open(SRC).convert('RGB')
+          crop = im.crop((438, 22, 782, 234))
+          cw, ch = crop.size
+
+          def radial_glow(size, cx, cy, radius, color, strength):
+              w, h = size
+              yy, xx = np.mgrid[0:h, 0:w]
+              d = np.sqrt(((xx - cx) / radius) ** 2 + ((yy - cy) / radius) ** 2)
+              a = np.clip(1 - d, 0, 1) ** 2 * strength
+              layer = np.zeros((h, w, 3), dtype=np.float32)
+              for i in range(3):
+                  layer[:, :, i] = color[i]
+              return layer, (a * 255).astype(np.uint8)
+
+          def make_icon(size, word_frac, out):
+              canvas = np.zeros((size, size, 3), dtype=np.float32)
+              canvas[:, :] = (7, 7, 12)
+              for cx, cy, r, col, s in [
+                  (size * 0.02, size * 0.60, size * 1.00, (225, 29, 46), 0.75),
+                  (size * 1.00, size * 0.45, size * 1.00, (43, 107, 255), 0.75),
+              ]:
+                  layer, alpha = radial_glow((size, size), cx, cy, r, col, s)
+                  a = alpha.astype(np.float32)[:, :, None] / 255.0
+                  canvas = canvas * (1 - a) + layer * a
+              base = Image.fromarray(np.clip(canvas, 0, 255).astype(np.uint8), 'RGB').convert('RGBA')
+
+              tw = int(size * word_frac)
+              th = int(round(ch * tw / cw))
+              word = crop.resize((tw, th), Image.LANCZOS).convert('RGBA')
+              a = np.asarray(word).astype(np.float32)
+              lum = a[:, :, :3].max(axis=2)
+              key = np.clip((lum - 78) / 26.0, 0, 1)
+              yy, xx = np.mgrid[0:th, 0:tw]
+              nx = (xx - tw / 2) / (tw / 2)
+              ny = (yy - th / 2) / (th / 2)
+              rr = np.sqrt(nx ** 2 + ny ** 2)
+              vig = np.clip((1.05 - rr) / 0.14, 0, 1)
+              alpha = (key * vig * 255).astype(np.uint8)
+              m = Image.fromarray(alpha, 'L').filter(ImageFilter.GaussianBlur(max(1, size // 400)))
+
+              mb = m.point(lambda v: 255 if v > 40 else 0).getbbox() or (0, 0, tw, th)
+              x = int(size / 2 - (mb[0] + mb[2]) / 2)
+              y = int(size / 2 - (mb[1] + mb[3]) / 2)
+              base.paste(word, (x, y), m)
+              base.convert('RGB').save(out, optimize=True)
+              print('wrote', out)
+
+          make_icon(512, 0.82, 'icon-512.png')
+          make_icon(192, 0.82, 'icon-192.png')
+          make_icon(512, 0.56, 'icon-maskable-512.png')
+          make_icon(180, 0.82, 'apple-touch-icon-180.png')
+
+          HEAD_LINKS = '''<link rel="manifest" href="manifest.json">
+          <meta name="theme-color" content="#07070c">
+          <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+          <link rel="apple-touch-icon" href="apple-touch-icon-180.png">
+          <meta name="mobile-web-app-capable" content="yes">
+          <meta name="apple-mobile-web-app-capable" content="yes">
+          <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+          <meta name="apple-mobile-web-app-title" content="فورمة">'''
+
+          REG = '''<script>
+          if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function () {
+              navigator.serviceWorker.register('sw.js').catch(function () {});
+            });
+          }
+          </script>'''
+
+          p = 'index.html'
+          h = open(p, encoding='utf-8').read()
+          changed = False
+          if 'rel="manifest"' not in h:
+              import re
+              m = re.search(r'<title>.*?</title>', h, re.S)
+              if m:
+                  h = h[:m.end()] + '\n' + HEAD_LINKS + h[m.end():]
+                  changed = True
+          if 'serviceWorker' not in h:
+              i = h.rfind('</body>')
+              if i != -1:
+                  h = h[:i] + REG + '\n' + h[i:]
+                  changed = True
+          if changed:
+              open(p, 'w', encoding='utf-8').write(h)
+              print('patched index.html')
+          else:
+              print('index.html already patched')
+          PY
+      - name: Commit the generated assets
+        run: |
+          git config user.name "forma-pwa-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+          else
+            git commit -m "Add PWA icons and register the service worker"
+            git push
+          fi
