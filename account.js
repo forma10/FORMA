@@ -60,18 +60,26 @@
     return { app: 'FORMA', v: 1, at: new Date().toISOString(), keys: o };
   }
   function msg(id, txt) { var e = document.getElementById(id); if (e) e.textContent = txt; }
-  window.bkExport = function () {
+  window.bkExport = function (opts) {
+    var inst = !!(opts && opts.install);
     var sh = document.getElementById('sh'), code = '', n = 0;
     try { var d = dump(); n = Object.keys(d.keys).length; code = 'FORMA1:' + b64e(JSON.stringify(d)); } catch (e) {}
     sh.className = 'sheet show';
-    sh.innerHTML = '<h2>💾 تصدير بياناتي</h2>' +
-      '<p class="note">الكود ده فيه كل حاجة على الجهاز: بياناتك، الاستريك، النقط، الخطط، سجل التمارين، الميه والأكل. احتفظ بيه في مكان آمن، ولو ثبّت التطبيق على الآيفون الصقه هناك في «استيراد».</p>' +
+    sh.style.zIndex = inst ? '400' : '';
+    sh.innerHTML = '<h2>💾 خد نسخة قبل التثبيت</h2>' +
+      (inst
+        ? '<p class="note">التطبيق اللي هيتثبت بيبدأ فاضي من غير بياناتك. الكود ده بيرجع كل حاجة: اسمك وبياناتك والاستريك والنقط والخطط والسجل.</p>' +
+          '<p class="note">١) انسخ الكود أو نزّل الملف. ٢) دوس «كمّل التثبيت». ٣) افتح التطبيق واختار «استيراد» والصق الكود.</p>'
+        : '<p class="note">الكود ده فيه كل حاجة على الجهاز: بياناتك، الاستريك، النقط، الخطط، سجل التمارين، الميه والأكل. احتفظ بيه في مكان آمن، ولو ثبّت التطبيق على الآيفون الصقه هناك في «استيراد».</p>') +
       '<p class="note">عدد العناصر: ' + n + '</p>' +
       '<textarea id="bkT" dir="ltr" readonly style="width:100%;height:110px;font-size:11px;background:#0b0b13;color:#cfcfe0;border:1px solid #2a2a3d;border-radius:12px;padding:8px"></textarea>' +
       '<button class="btn s" onclick="bkCopy()">📋 نسخ الكود</button>' +
       '<button class="btn s" onclick="bkFile()">⬇️ تنزيل ملف نسخة</button>' +
       '<p class="note" id="bkM"></p>' +
-      '<button class="btn s" onclick="document.getElementById(\'sh\').className=\'sheet\'">إغلاق</button>';
+      (inst
+        ? '<button class="btn" onclick="bkInstallNow()">✅ كمّل التثبيت</button>' +
+          '<button class="btn s" onclick="bkInstallNow()">تثبيت من غير نسخة</button>'
+        : '<button class="btn s" onclick="bkCloseSheet()">إغلاق</button>');
     document.getElementById('bkT').value = code;
   };
   window.bkCopy = function () {
@@ -100,17 +108,21 @@
       msg('bkM', '✅ نزل الملف');
     } catch (e) { msg('bkM', 'ماعرفتش أنزل الملف، استخدم زرار النسخ'); }
   };
-  window.bkImport = function () {
+  window.bkImport = function (opts) {
+    var first = !!(opts && opts.firstRun);
     var sh = document.getElementById('sh');
     sh.className = 'sheet show';
+    sh.style.zIndex = first ? '400' : '';
     sh.innerHTML = '<h2>📥 استيراد نسخة</h2>' +
       '<p class="note">الصق الكود اللي صدّرته من الجهاز التاني، أو اختار ملف النسخة. الاستيراد بيستبدل بيانات الجهاز ده بالنسخة.</p>' +
       '<textarea id="bkI" dir="ltr" placeholder="FORMA1:..." style="width:100%;height:110px;font-size:11px;background:#0b0b13;color:#cfcfe0;border:1px solid #2a2a3d;border-radius:12px;padding:8px"></textarea>' +
       '<input type="file" id="bkF" accept=".json,.txt,application/json" style="margin:10px 0;width:100%">' +
       '<button class="btn" onclick="bkDoImport()">استيراد واستخدام النسخة</button>' +
       '<p class="note" id="bkM2"></p>' +
-      '<button class="btn s" onclick="bkExport()">رجوع للتصدير</button>' +
-      '<button class="btn s" onclick="document.getElementById(\'sh\').className=\'sheet\'">إلغاء</button>';
+      (first
+        ? '<button class="btn s" onclick="bkSkipImport()">تخطي دلوقتي</button>'
+        : '<button class="btn s" onclick="bkExport()">رجوع للتصدير</button>' +
+          '<button class="btn s" onclick="bkCloseSheet()">إلغاء</button>');
     var f = document.getElementById('bkF');
     if (f) f.onchange = function () {
       var fl = this.files && this.files[0];
@@ -143,4 +155,36 @@
     sync();
     setTimeout(function () { location.reload(); }, 700);
   };
+  window.bkCloseSheet = function () {
+    var sh = document.getElementById('sh');
+    if (sh) { sh.className = 'sheet'; sh.style.zIndex = ''; }
+  };
+  window.bkInstallNow = function () {
+    window.bkCloseSheet();
+    if (window.formaInstallGo) { try { window.formaInstallGo(); } catch (e) {} }
+  };
+  window.bkSkipImport = function () {
+    try { localStorage.setItem('forma_import_skip', '1'); } catch (e) {}
+    window.bkCloseSheet();
+  };
+  function standaloneMode() {
+    try {
+      return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+    } catch (e) { return false; }
+  }
+  function noLocalData() {
+    try { return !localStorage.getItem('forma') && !localStorage.getItem('forma_auth'); } catch (e) { return false; }
+  }
+  try {
+    if (standaloneMode() && noLocalData() && !localStorage.getItem('forma_import_skip')) {
+      window.setTimeout(function () {
+        try {
+          var sh = document.getElementById('sh');
+          if (!sh || !window.bkImport) return;
+          if (sh.className.indexOf('show') > -1) return;
+          window.bkImport({ firstRun: true });
+        } catch (e) {}
+      }, 1400);
+    }
+  } catch (e) {}
 })();
