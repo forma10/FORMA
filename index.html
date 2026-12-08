@@ -2,6 +2,14 @@
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>فورمة | فورمة مش كلام… فورمة فعل</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#07070c">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="فورمة">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Lalezar&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#07070c;--card:#13131d;--red:#e11d2e;--blue:#2b6bff;--tx:#f3f3f6;--mu:#9a9ab0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
@@ -3283,4 +3291,11 @@ applyLg();nav();Promise.race([cfgLoad(),new Promise(r=>setTimeout(r,2500))]).the
 })();
 
 try{setTimeout(()=>{try{labPrime()}catch(e){}},2500)}catch(e){}
-</script></body></html>
+</script><script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+}
+</script>
+</body></html>
