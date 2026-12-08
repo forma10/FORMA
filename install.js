@@ -1,0 +1,175 @@
+/* FORMA — شريط تثبيت التطبيق (PWA) */
+(function () {
+  'use strict';
+  try {
+    if (window.__formaInstallBanner) return;
+    window.__formaInstallBanner = true;
+
+    var KEY_DISMISS = 'forma_install_dismissed';
+    var KEY_DONE = 'forma_installed';
+    var HIDE_MS = 30 * 24 * 60 * 60 * 1000;
+    var deferred = null;
+    var shown = false;
+    var el = null;
+
+    function ls(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+    function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+    function standalone() {
+      return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+    }
+    function ios() {
+      var ua = navigator.userAgent || '';
+      return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    }
+    function muted() {
+      if (ls(KEY_DONE)) return true;
+      var t = parseInt(ls(KEY_DISMISS) || '0', 10);
+      return !!t && (Date.now() - t) < HIDE_MS;
+    }
+    function gateOpen() {
+      var g = document.getElementById('gate');
+      if (!g) return false;
+      var s = window.getComputedStyle(g);
+      return s.display !== 'none' && s.visibility !== 'hidden';
+    }
+
+    var CSS = [
+      '#pwaB{position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;align-items:center;gap:10px;padding:12px;border-radius:16px;border:1px solid #33334a;background:linear-gradient(120deg,rgba(225,29,46,.20),rgba(43,107,255,.20)),#101019;box-shadow:0 12px 30px #000c,inset 0 0 0 1px #ffffff0d;color:#f3f3f6;font-family:Cairo,sans-serif;transform:translateY(150%);opacity:0;transition:transform .35s ease,opacity .35s ease;pointer-events:none}',
+      '#pwaB.on{transform:translateY(0);opacity:1;pointer-events:auto}',
+      '#pwaB .pw-ico{width:44px;height:44px;border-radius:11px;flex:0 0 auto;display:block}',
+      '#pwaB .pw-t{flex:1 1 auto;min-width:0;line-height:1.4}',
+      '#pwaB .pw-t b{display:block;font-size:14px;font-weight:900;color:#fff}',
+      '#pwaB .pw-t span{display:block;font-size:12px;color:#bcbccf;margin-top:2px}',
+      '#pwaB .pw-go{flex:0 0 auto;border:0;border-radius:12px;padding:10px 16px;font:inherit;font-weight:900;color:#fff;background:linear-gradient(90deg,#e11d2e,#2b6bff);cursor:pointer}',
+      '#pwaB .pw-go:active{transform:scale(.97)}',
+      '#pwaB .pw-x{flex:0 0 auto;width:30px;height:30px;border-radius:50%;border:1px solid #3a3a52;background:#0b0b12;color:#cfcfe0;font-size:14px;line-height:1;cursor:pointer;padding:0}',
+      '#pwaB .pw-sh{flex:0 0 auto;width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:#1b1b2b;border:1px solid #33334a;font-size:19px}',
+      '@media (max-width:360px){#pwaB .pw-go{padding:9px 12px;font-size:13px}#pwaB .pw-t b{font-size:13px}}'
+    ].join('');
+
+    function injectCSS() {
+      if (document.getElementById('pwaS')) return;
+      var s = document.createElement('style');
+      s.id = 'pwaS';
+      s.textContent = CSS;
+      (document.head || document.documentElement).appendChild(s);
+    }
+
+    function build(mode) {
+      injectCSS();
+      var b = document.createElement('div');
+      b.id = 'pwaB';
+      b.setAttribute('dir', 'rtl');
+      b.setAttribute('role', 'dialog');
+      b.setAttribute('aria-label', 'تثبيت فورمة');
+      if (mode === 'ios') {
+        b.innerHTML = '<img class="pw-ico" src="icon-192.png" alt="">' +
+          '<div class="pw-t"><b>ثبّت فورمة على موبايلك</b><span>دوس على زر المشاركة ⬆️ تحت، وبعدين «إضافة إلى الشاشة الرئيسية»</span></div>' +
+          '<div class="pw-sh" aria-hidden="true">⬆️</div>' +
+          '<button class="pw-x" type="button" aria-label="إغلاق">✕</button>';
+      } else {
+        b.innerHTML = '<img class="pw-ico" src="icon-192.png" alt="">' +
+          '<div class="pw-t"><b>ثبّت فورمة على موبايلك</b><span>تفتح من غير متصفح، وتشتغل من غير نت</span></div>' +
+          '<button class="pw-go" type="button">تثبيت</button>' +
+          '<button class="pw-x" type="button" aria-label="إغلاق">✕</button>';
+      }
+      var go = b.querySelector('.pw-go');
+      if (go) go.addEventListener('click', function () { promptInstall(); });
+      var x = b.querySelector('.pw-x');
+      if (x) x.addEventListener('click', function () { dismiss(); });
+      document.body.appendChild(b);
+      window.requestAnimationFrame(function () { b.classList.add('on'); });
+      return b;
+    }
+
+    function promptInstall() {
+      if (!deferred || typeof deferred.prompt !== 'function') { hide(); return; }
+      var ev = deferred;
+      deferred = null;
+      try { ev.prompt(); } catch (e) { hide(); return; }
+      var choice = ev.userChoice;
+      if (choice && typeof choice.then === 'function') {
+        choice.then(function (c) {
+          if (c && c.outcome === 'accepted') { lsSet(KEY_DONE, '1'); }
+          else { lsSet(KEY_DISMISS, String(Date.now())); }
+          hide();
+        }).catch(function () { hide(); });
+      } else {
+        hide();
+      }
+    }
+
+    function hide() {
+      if (!el) return;
+      el.classList.remove('on');
+      var node = el;
+      el = null;
+      window.setTimeout(function () {
+        if (node && node.parentNode) node.parentNode.removeChild(node);
+      }, 400);
+    }
+
+    function dismiss() {
+      lsSet(KEY_DISMISS, String(Date.now()));
+      hide();
+    }
+
+    function show(mode) {
+      if (shown || standalone() || muted() || gateOpen()) return;
+      var m = mode || (deferred ? 'chrome' : (ios() ? 'ios' : ''));
+      if (!m) return;
+      if (m === 'chrome' && !deferred) return;
+      el = build(m);
+      shown = true;
+    }
+
+    window.addEventListener('beforeinstallprompt', function (e) {
+      try { e.preventDefault(); } catch (err) {}
+      deferred = e;
+      if (!shown) show('chrome');
+    });
+
+    window.addEventListener('appinstalled', function () {
+      lsSet(KEY_DONE, '1');
+      hide();
+    });
+
+    window.formaInstall = {
+      show: function (m) { shown = false; show(m || (ios() ? 'ios' : 'chrome')); },
+      hide: function () { hide(); },
+      reset: function () {
+        try { localStorage.removeItem(KEY_DISMISS); localStorage.removeItem(KEY_DONE); } catch (e) {}
+        shown = false;
+      },
+      state: function () {
+        return { shown: shown, standalone: standalone(), ios: ios(), muted: muted(), hasPrompt: !!deferred, gateOpen: gateOpen() };
+      }
+    };
+
+    var tries = 0;
+    function tick() {
+      tries += 1;
+      if (shown || standalone() || muted()) return;
+      if (gateOpen() || !deferred) {
+        if (tries < 40) window.setTimeout(tick, 1200);
+        return;
+      }
+      show('chrome');
+    }
+
+    function start() {
+      if (standalone() || muted()) return;
+      if (ios()) {
+        window.setTimeout(function () { show('ios'); }, 1200);
+      }
+      window.setTimeout(tick, 800);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', start);
+    } else {
+      start();
+    }
+  } catch (e) {}
+})();
