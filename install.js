@@ -74,13 +74,22 @@
           '<button class="pw-x" type="button" aria-label="إغلاق">✕</button>';
       }
       var go = b.querySelector('.pw-go');
-      if (go) go.addEventListener('click', function () { promptInstall(); });
+      if (go) go.addEventListener('click', function () { startInstall(); });
       var x = b.querySelector('.pw-x');
       if (x) x.addEventListener('click', function () { dismiss(); });
       document.body.appendChild(b);
       window.requestAnimationFrame(function () { b.classList.add('on'); });
       autoT = window.setTimeout(function () { if (!prompted) hide(); }, 4500);
       return b;
+    }
+
+    function startInstall() {
+      prompted = true;
+      window.clearTimeout(autoT);
+      if (window.bkExport) {
+        try { window.bkExport({ install: true }); return; } catch (e) {}
+      }
+      promptInstall();
     }
 
     function promptInstall() {
@@ -136,6 +145,8 @@
       lsSet(KEY_DONE, '1');
       hide();
     });
+
+    window.formaInstallGo = promptInstall;
 
     window.formaInstall = {
       show: function (m) { shown = false; show(m || (ios() ? 'ios' : 'chrome')); },
