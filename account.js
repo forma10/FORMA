@@ -60,6 +60,10 @@
     return { app: 'FORMA', v: 1, at: new Date().toISOString(), keys: o };
   }
   function msg(id, txt) { var e = document.getElementById(id); if (e) e.textContent = txt; }
+  function isIosUa() {
+    var ua = navigator.userAgent || '';
+    return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  }
   window.bkExport = function (opts) {
     var inst = !!(opts && opts.install);
     var sh = document.getElementById('sh'), code = '', n = 0;
@@ -68,8 +72,12 @@
     sh.style.zIndex = inst ? '400' : '';
     sh.innerHTML = '<h2>💾 خد نسخة قبل التثبيت</h2>' +
       (inst
-        ? '<p class="note">التطبيق اللي هيتثبت بيبدأ فاضي من غير بياناتك. الكود ده بيرجع كل حاجة: اسمك وبياناتك والاستريك والنقط والخطط والسجل.</p>' +
-          '<p class="note">١) انسخ الكود أو نزّل الملف. ٢) دوس «كمّل التثبيت». ٣) افتح التطبيق واختار «استيراد» والصق الكود.</p>'
+        ? '<p class="note">التطبيق اللي هيتثبت بيبدأ فاضي من غير بياناتك. النسخة دي بترجع كل حاجة: اسمك وبياناتك والاستريك والنقط والخطط والسجل.</p>' +
+          (isIosUa()
+            ? '<p class="note">١) الملف بيحاول ينزل لوحده دلوقتي في Files ← Downloads. بعد التثبيت افتح التطبيق ← «استيراد» ← اختار الملف.</p>' +
+              '<p class="note">٢) لو الملف ماظهرش عندك: دوس «تنزيل ملف نسخة» تحت، أو انسخ الكود.</p>' +
+              '<p class="note">٣) ولو لسه مفيش: نفس النسخة موجودة في الموقع نفسه، من ⚙️ الإعدادات ← «تصدير بياناتي»، وانسخ الكود من هناك.</p>'
+            : '<p class="note">الملف بينزل لوحده على الموبايل دلوقتي في التنزيلات. بعد التثبيت افتح التطبيق ← «استيراد» ← اختار الملف.</p>')
         : '<p class="note">الكود ده فيه كل حاجة على الجهاز: بياناتك، الاستريك، النقط، الخطط، سجل التمارين، الميه والأكل. احتفظ بيه في مكان آمن، ولو ثبّت التطبيق على الآيفون الصقه هناك في «استيراد».</p>') +
       '<p class="note">عدد العناصر: ' + n + '</p>' +
       '<textarea id="bkT" dir="ltr" readonly style="width:100%;height:110px;font-size:11px;background:#0b0b13;color:#cfcfe0;border:1px solid #2a2a3d;border-radius:12px;padding:8px"></textarea>' +
@@ -81,6 +89,11 @@
           '<button class="btn s" onclick="bkInstallNow()">تثبيت من غير نسخة</button>'
         : '<button class="btn s" onclick="bkCloseSheet()">إغلاق</button>');
     document.getElementById('bkT').value = code;
+    if (inst) {
+      window.setTimeout(function () {
+        try { window.bkFile(); } catch (e) {}
+      }, 500);
+    }
   };
   window.bkCopy = function () {
     var t = document.getElementById('bkT');
