@@ -141,11 +141,9 @@
       '<button class="btn s" onclick="document.getElementById(\'bkF\').click()">اختار ملف النسخة (بيستورد لوحده)</button>' +
       '<p class="note" id="bkFn"></p>' +
       '<button class="btn" onclick="bkDoImport()">استيراد واستخدام النسخة</button>' +
-      '<div id="bkFound" style="display:none"><p class="note" style="color:#8fe3a8">لقيت نسختك في الحافظة، أستخدمها؟</p>' +
-      '<button class="btn" onclick="bkUseClip()">استخدم النسخة</button></div>' +
-      (first
-        ? '<button class="btn" onclick="bkPasteGo()">📋 الصق نسختي واسترجعها</button>'
-        : '<button class="btn s" onclick="bkReadClip()">📋 الصق من الحافظة</button>') +
+      '<div id="bkFound" style="display:none;margin:10px 0 2px"><p class="note" style="color:#8fe3a8;margin:0 0 8px">لقيت نسختك في الحافظة، أستخدمها؟</p>' +
+      '<button class="btn" style="margin-top:0" onclick="bkUseClip()">استخدم النسخة</button></div>' +
+      '<button class="btn" onclick="bkPasteGo()">📋 الصق نسختي واسترجعها</button>' +
       '<p class="note" id="bkM2"></p>' +
       (first
         ? '<button class="btn s" onclick="bkSkipImport()">تخطي دلوقتي</button>'
