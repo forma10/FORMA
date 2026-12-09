@@ -236,7 +236,7 @@
       try { e.preventDefault(); } catch (err) {}
       if (iosBrowser()) return;
       deferred = e;
-      if (!shown) show('chrome');
+      if (!shown) show(muted() ? 'installed' : 'chrome');
     });
 
     window.addEventListener('appinstalled', function () {
