@@ -133,6 +133,9 @@
     sh.style.zIndex = first ? '400' : '';
     sh.innerHTML = '<h2>📥 استيراد نسخة</h2>' +
       '<p class="note">الصق الكود اللي صدّرته من الجهاز التاني، أو اختار ملف النسخة. الاستيراد بيستبدل بيانات الجهاز ده بالنسخة.</p>' +
+      (first && isIosUa()
+        ? '<p class="note">مش معاك الكود؟ هاته من الموقع: افتح فورمة من سفاري ← ⚙️ الإعدادات ← «تصدير بياناتي» ← «نسخ الكود»، وارجع هنا والصقه. ولو نزّلت ملف النسخة: Files ← Downloads ← «اختار ملف النسخة» تحت.</p>'
+        : '') +
       '<textarea id="bkI" dir="ltr" placeholder="FORMA1:..." style="width:100%;height:110px;font-size:11px;background:#0b0b13;color:#cfcfe0;border:1px solid #2a2a3d;border-radius:12px;padding:8px"></textarea>' +
       '<input type="file" id="bkF" accept=".json,.txt,application/json" style="display:none">' +
       '<button class="btn s" onclick="document.getElementById(\'bkF\').click()">اختار ملف النسخة</button>' +
@@ -140,7 +143,9 @@
       '<button class="btn" onclick="bkDoImport()">استيراد واستخدام النسخة</button>' +
       '<div id="bkFound" style="display:none"><p class="note" style="color:#8fe3a8">لقيت نسختك في الحافظة، أستخدمها؟</p>' +
       '<button class="btn" onclick="bkUseClip()">استخدم النسخة</button></div>' +
-      '<button class="btn s" onclick="bkReadClip()">📋 الصق من الحافظة</button>' +
+      (first
+        ? '<button class="btn" onclick="bkPasteGo()">📋 الصق نسختي واسترجعها</button>'
+        : '<button class="btn s" onclick="bkReadClip()">📋 الصق من الحافظة</button>') +
       '<p class="note" id="bkM2"></p>' +
       (first
         ? '<button class="btn s" onclick="bkSkipImport()">تخطي دلوقتي</button>'
@@ -218,6 +223,21 @@
     } catch (e) {
       if (!silent) msg('bkM2', 'مش متاح، الصق الكود بإيدك');
     }
+  };
+  window.bkPasteGo = function () {
+    try {
+      if (!navigator.clipboard || !navigator.clipboard.readText) { msg('bkM2', 'المتصفح مش بيسمح بالقراءة، الصق الكود بإيدك'); return; }
+      navigator.clipboard.readText().then(function (t) {
+        t = String(t || '').trim();
+        if (t.indexOf('FORMA1:') !== 0 && t.indexOf('{"app":"FORMA"') !== 0) { msg('bkM2', 'مفيش نسخة في الحافظة، الصق الكود بإيدك'); return; }
+        var ta = document.getElementById('bkI');
+        if (ta) ta.value = t;
+        if (!applyBackup(t)) { msg('bkM2', '❌ الكود مش سليم'); return; }
+        msg('bkM2', '✅ لقيتها، جاري إعادة التشغيل...');
+        sync();
+        window.setTimeout(function () { location.reload(); }, 600);
+      }, function () { msg('bkM2', 'المتصفح رفض القراءة، الصق الكود بإيدك أو اختار الملف'); });
+    } catch (e) { msg('bkM2', 'مش متاح، الصق الكود بإيدك'); }
   };
   window.bkUseClip = function () {
     var t = window.__bkClip || '';
