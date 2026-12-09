@@ -89,18 +89,16 @@
           '<button class="btn s" onclick="bkInstallNow()">تثبيت من غير نسخة</button>'
         : '<button class="btn s" onclick="bkCloseSheet()">إغلاق</button>');
     document.getElementById('bkT').value = code;
-    if (inst) {
-      window.setTimeout(function () {
-        try { window.bkFile(); } catch (e) {}
-        try {
-          if (navigator.clipboard && navigator.clipboard.writeText && code) {
-            navigator.clipboard.writeText(code).then(function () {
-              msg('bkM', 'الملف نزل، والكود اتنسخ كمان. الصقه في التطبيق بعد التثبيت.');
-            }, function () {});
-          }
-        } catch (e) {}
-      }, 500);
-    }
+    window.setTimeout(function () {
+      try { if (inst) window.bkFile(); } catch (e) {}
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText && code) {
+          navigator.clipboard.writeText(code).then(function () {
+            msg('bkM', inst ? 'الملف نزل، والكود اتنسخ كمان. التطبيق هيلاقيه لوحده بعد التثبيت.' : 'الكود اتنسخ على الحافظة.');
+          }, function () {});
+        }
+      } catch (e) {}
+    }, 500);
   };
   window.bkCopy = function () {
     var t = document.getElementById('bkT');
@@ -161,16 +159,13 @@
       rd.readAsText(fl);
     };
   };
-  window.bkDoImport = function () {
-    var raw = (document.getElementById('bkI').value || '').trim();
-    if (!raw) { msg('bkM2', 'الصق الكود أو اختار الملف الأول'); return; }
+  function applyBackup(raw) {
     var obj = null;
     try {
       if (raw.indexOf('FORMA1:') === 0) obj = JSON.parse(b64d(raw.slice(7).trim()));
       else obj = JSON.parse(raw);
     } catch (e) { obj = null; }
-    if (!obj || !obj.keys || typeof obj.keys !== 'object') { msg('bkM2', '❌ الكود مش سليم'); return; }
-    if (!window.confirm('هيتم استبدال بيانات الجهاز ده بالنسخة. نكمل؟')) return;
+    if (!obj || !obj.keys || typeof obj.keys !== 'object') return 0;
     var n = 0;
     try {
       for (var k in obj.keys) {
@@ -179,10 +174,29 @@
         si.call(localStorage, k, obj.keys[k]);
         n++;
       }
-    } catch (e) { msg('bkM2', '❌ فشل الاستيراد'); return; }
-    msg('bkM2', '✅ اتستورد ' + n + ' عنصر، جاري إعادة التشغيل...');
+    } catch (e) { return 0; }
+    return n;
+  }
+  window.bkDoImport = function () {
+    var raw = (document.getElementById('bkI').value || '').trim();
+    if (!raw) { msg('bkM2', 'الصق الكود أو اختار الملف الأول'); return; }
+    if (!applyBackup(raw)) { msg('bkM2', '❌ الكود مش سليم'); return; }
+    msg('bkM2', '✅ جاري إعادة التشغيل...');
     sync();
-    setTimeout(function () { location.reload(); }, 700);
+    setTimeout(function () { location.reload(); }, 600);
+  };
+  window.bkAutoRestore = function (fallback) {
+    var go = function () { try { fallback(); } catch (e) {} };
+    try {
+      if (!navigator.clipboard || !navigator.clipboard.readText) { go(); return; }
+      navigator.clipboard.readText().then(function (t) {
+        t = String(t || '').trim();
+        if (t.indexOf('FORMA1:') !== 0 && t.indexOf('{"app":"FORMA"') !== 0) { go(); return; }
+        if (!applyBackup(t)) { go(); return; }
+        sync();
+        setTimeout(function () { location.reload(); }, 500);
+      }, function () { go(); });
+    } catch (e) { go(); }
   };
   window.__bkClip = '';
   window.bkReadClip = function (silent) {
@@ -235,10 +249,15 @@
     if (standaloneMode() && noLocalData() && !localStorage.getItem('forma_import_skip')) {
       window.setTimeout(function () {
         try {
-          var sh = document.getElementById('sh');
-          if (!sh || !window.bkImport) return;
-          if (sh.className.indexOf('show') > -1) return;
-          window.bkImport({ firstRun: true });
+          if (!window.bkImport) return;
+          window.bkAutoRestore(function () {
+            try {
+              var sh = document.getElementById('sh');
+              if (!sh) return;
+              if (sh.className.indexOf('show') > -1) return;
+              window.bkImport({ firstRun: true });
+            } catch (e) {}
+          });
         } catch (e) {}
       }, 1400);
     }
