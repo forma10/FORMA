@@ -76,6 +76,10 @@
           '<div class="pw-t"><b>ثبّت فورمة على موبايلك</b><span>دوس على زر المشاركة ⬆️ تحت، وبعدين اختار «إضافة إلى الشاشة الرئيسية»</span></div>' +
           '<div class="pw-sh" aria-hidden="true">⬆️</div>' +
           '<button class="pw-x" type="button" aria-label="إغلاق">✕</button>';
+      } else if (mode === 'installed') {
+        b.innerHTML = '<img class="pw-ico" src="icon-192.png" alt="">' +
+          '<div class="pw-t"><b>فورمة متثبتة على موبايلك</b><span>افتحها من الشاشة الرئيسية. ولو عايز تثبتها تاني، شيلها الأول من هناك</span></div>' +
+          '<button class="pw-x" type="button" aria-label="إغلاق">✕</button>';
       } else if (mode === 'iosx') {
         b.innerHTML = '<img class="pw-ico" src="icon-192.png" alt="">' +
           '<div class="pw-t"><b>ثبّت فورمة على موبايلك</b><span>التثبيت على الآيفون من سفاري بس. انسخ اللينك وافتحه في سفاري، وبعدين زرار المشاركة ⬆️ و«إضافة إلى الشاشة الرئيسية»</span></div>' +
@@ -214,8 +218,9 @@
     }
 
     function show(mode) {
-      if (shown || standalone() || muted()) return;
+      if (shown || standalone()) return;
       var m = mode || (iosBrowser() === 'safari' ? 'ios' : (iosBrowser() === 'other' ? 'iosx' : 'chrome'));
+      if (!mode && muted()) m = 'installed';
       if (!m) return;
       el = build(m);
       if (gateOpen()) {
@@ -255,14 +260,15 @@
     };
 
     function tick() {
-      if (shown || standalone() || muted()) return;
-      show('chrome');
+      if (shown || standalone()) return;
+      show(muted() ? 'installed' : 'chrome');
     }
 
     function start() {
       try { localStorage.removeItem(KEY_DISMISS); } catch (e) {}
-      if (standalone() || muted()) return;
+      if (standalone()) return;
       var ib = iosBrowser();
+      if (muted()) { window.setTimeout(function () { show('installed'); }, 1200); return; }
       if (ib === 'safari') window.setTimeout(function () { show('ios'); }, 1200);
       else if (ib === 'other') window.setTimeout(function () { show('iosx'); }, 1200);
       else window.setTimeout(tick, 900);
