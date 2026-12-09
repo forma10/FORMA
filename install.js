@@ -217,6 +217,7 @@
 
     window.addEventListener('beforeinstallprompt', function (e) {
       try { e.preventDefault(); } catch (err) {}
+      if (iosBrowser()) return;
       deferred = e;
       if (!shown) show('chrome');
     });
