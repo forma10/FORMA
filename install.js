@@ -133,8 +133,20 @@
       } catch (e) {}
     }
 
+    function sheetOpen() {
+      try {
+        var sh = document.getElementById('sh');
+        return !!(sh && sh.className.indexOf('show') > -1);
+      } catch (e) { return false; }
+    }
+
     function syncGate() {
       if (!el) return;
+      if (sheetOpen()) {
+        el.style.display = 'none';
+        return;
+      }
+      if (el.style.display === 'none') el.style.display = '';
       var open = gateOpen();
       if (open) {
         el.style.zIndex = '310';
