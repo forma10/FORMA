@@ -98,7 +98,6 @@
       b.style.zIndex = '310';
       gateT = window.setInterval(syncGate, 400);
       syncGate();
-      autoT = window.setTimeout(function () { if (!prompted) hide(); }, 4500);
       return b;
     }
 
