@@ -150,10 +150,26 @@
       }
     }
 
+    function menuHelp() {
+      hide();
+      var sh = document.getElementById('sh');
+      if (!sh) return;
+      sh.className = 'sheet show';
+      sh.style.zIndex = '400';
+      sh.innerHTML = '<h2>تثبيت فورمة</h2>' +
+        '<p class="note">افتح قائمة كروم (⋮) اللي فوق على اليمين، واختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</p>' +
+        '<p class="note">بعد التثبيت افتح فورمة من الشاشة الرئيسية. ولو بياناتك مش موجودة، دوس «استيراد» والصق الكود اللي اتنسخ لك.</p>' +
+        '<button class="btn" onclick="window.formaInstallClose()">تمام</button>';
+    }
+    window.formaInstallClose = function () {
+      var sh = document.getElementById('sh');
+      if (sh) { sh.className = 'sheet'; sh.style.zIndex = ''; }
+    };
+
     function promptInstall() {
       prompted = true;
       window.clearTimeout(autoT);
-      if (!deferred || typeof deferred.prompt !== 'function') { hide(); return; }
+      if (!deferred || typeof deferred.prompt !== 'function') { menuHelp(); return; }
       var ev = deferred;
       deferred = null;
       try { ev.prompt(); } catch (e) { hide(); return; }
@@ -188,9 +204,8 @@
 
     function show(mode) {
       if (shown || standalone() || muted()) return;
-      var m = mode || (deferred ? 'chrome' : (iosBrowser() === 'safari' ? 'ios' : (iosBrowser() === 'other' ? 'iosx' : '')));
+      var m = mode || (iosBrowser() === 'safari' ? 'ios' : (iosBrowser() === 'other' ? 'iosx' : 'chrome'));
       if (!m) return;
-      if (m === 'chrome' && !deferred) return;
       el = build(m);
       if (gateOpen()) {
         el.style.zIndex = '310';
@@ -217,6 +232,7 @@
     window.formaInstall = {
       show: function (m) { shown = false; show(m || (ios() ? 'ios' : 'chrome')); },
       hide: function () { hide(); },
+      menuHelp: function () { menuHelp(); },
       reset: function () {
         try { localStorage.removeItem(KEY_DISMISS); localStorage.removeItem(KEY_DONE); } catch (e) {}
         shown = false;
@@ -226,14 +242,8 @@
       }
     };
 
-    var tries = 0;
     function tick() {
-      tries += 1;
       if (shown || standalone() || muted()) return;
-      if (!deferred) {
-        if (tries < 40) window.setTimeout(tick, 1200);
-        return;
-      }
       show('chrome');
     }
 
@@ -243,7 +253,7 @@
       var ib = iosBrowser();
       if (ib === 'safari') window.setTimeout(function () { show('ios'); }, 1200);
       else if (ib === 'other') window.setTimeout(function () { show('iosx'); }, 1200);
-      window.setTimeout(tick, 800);
+      else window.setTimeout(tick, 900);
     }
 
     if (document.readyState === 'loading') {
