@@ -138,7 +138,7 @@
         : '') +
       '<textarea id="bkI" dir="ltr" placeholder="FORMA1:..." style="width:100%;height:110px;font-size:11px;background:#0b0b13;color:#cfcfe0;border:1px solid #2a2a3d;border-radius:12px;padding:8px"></textarea>' +
       '<input type="file" id="bkF" accept=".json,.txt,application/json" style="display:none">' +
-      '<button class="btn s" onclick="document.getElementById(\'bkF\').click()">اختار ملف النسخة</button>' +
+      '<button class="btn s" onclick="document.getElementById(\'bkF\').click()">اختار ملف النسخة (بيستورد لوحده)</button>' +
       '<p class="note" id="bkFn"></p>' +
       '<button class="btn" onclick="bkDoImport()">استيراد واستخدام النسخة</button>' +
       '<div id="bkFound" style="display:none"><p class="note" style="color:#8fe3a8">لقيت نسختك في الحافظة، أستخدمها؟</p>' +
@@ -158,8 +158,16 @@
       if (!fl) return;
       var rd = new FileReader();
       rd.onload = function () {
-        document.getElementById('bkI').value = String(rd.result || '');
+        var txt = String(rd.result || '');
+        document.getElementById('bkI').value = txt;
         msg('bkFn', fl.name);
+        if (applyBackup(txt)) {
+          msg('bkM2', '✅ استوردت النسخة، جاري إعادة التشغيل...');
+          sync();
+          window.setTimeout(function () { location.reload(); }, 500);
+        } else {
+          msg('bkM2', '❌ الملف مش نسخة فورمة، الصق الكود بإيدك');
+        }
       };
       rd.readAsText(fl);
     };
