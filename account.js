@@ -92,6 +92,13 @@
     if (inst) {
       window.setTimeout(function () {
         try { window.bkFile(); } catch (e) {}
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText && code) {
+            navigator.clipboard.writeText(code).then(function () {
+              msg('bkM', 'الملف نزل، والكود اتنسخ كمان. الصقه في التطبيق بعد التثبيت.');
+            }, function () {});
+          }
+        } catch (e) {}
       }, 500);
     }
   };
@@ -133,11 +140,15 @@
       '<button class="btn s" onclick="document.getElementById(\'bkF\').click()">اختار ملف النسخة</button>' +
       '<p class="note" id="bkFn"></p>' +
       '<button class="btn" onclick="bkDoImport()">استيراد واستخدام النسخة</button>' +
+      '<div id="bkFound" style="display:none"><p class="note" style="color:#8fe3a8">لقيت نسختك في الحافظة، أستخدمها؟</p>' +
+      '<button class="btn" onclick="bkUseClip()">استخدم النسخة</button></div>' +
+      '<button class="btn s" onclick="bkReadClip()">📋 الصق من الحافظة</button>' +
       '<p class="note" id="bkM2"></p>' +
       (first
         ? '<button class="btn s" onclick="bkSkipImport()">تخطي دلوقتي</button>'
         : '<button class="btn s" onclick="bkExport()">رجوع للتصدير</button>' +
           '<button class="btn s" onclick="bkCloseSheet()">إلغاء</button>');
+    window.setTimeout(function () { window.bkReadClip(true); }, 350);
     var f = document.getElementById('bkF');
     if (f) f.onchange = function () {
       var fl = this.files && this.files[0];
@@ -172,6 +183,33 @@
     msg('bkM2', '✅ اتستورد ' + n + ' عنصر، جاري إعادة التشغيل...');
     sync();
     setTimeout(function () { location.reload(); }, 700);
+  };
+  window.__bkClip = '';
+  window.bkReadClip = function (silent) {
+    try {
+      if (!navigator.clipboard || !navigator.clipboard.readText) { if (!silent) msg('bkM2', 'المتصفح مش بيسمح بالقراءة، الصق الكود بإيدك'); return; }
+      navigator.clipboard.readText().then(function (t) {
+        t = String(t || '').trim();
+        if (t.indexOf('FORMA1:') !== 0 && t.indexOf('{"app":"FORMA"') !== 0) {
+          if (!silent) msg('bkM2', 'مفيش نسخة في الحافظة');
+          return;
+        }
+        window.__bkClip = t;
+        var box = document.getElementById('bkFound');
+        if (box) box.style.display = 'block';
+        if (!silent) msg('bkM2', 'لقيتها');
+      }, function () {
+        if (!silent) msg('bkM2', 'المتصفح رفض القراءة، الصق الكود بإيدك أو اختار الملف');
+      });
+    } catch (e) {
+      if (!silent) msg('bkM2', 'مش متاح، الصق الكود بإيدك');
+    }
+  };
+  window.bkUseClip = function () {
+    var t = window.__bkClip || '';
+    var ta = document.getElementById('bkI');
+    if (ta && t) ta.value = t;
+    window.bkDoImport();
   };
   window.bkCloseSheet = function () {
     var sh = document.getElementById('sh');
