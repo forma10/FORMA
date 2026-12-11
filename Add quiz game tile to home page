@@ -11,6 +11,15 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="فورمة">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Lalezar&display=swap" rel="stylesheet">
+<style id="forma-quiz-tile">
+.quiz-tile{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:14px 16px;border-radius:18px;text-decoration:none;background:linear-gradient(135deg,#2a0b14,#0b1020 55%,#0a1b3a);border:1px solid #ff163b66;box-shadow:0 0 18px #ff163b33,inset 0 0 22px #087cff14;color:#fff;position:relative;overflow:hidden}
+.quiz-tile:active{transform:scale(.985)}
+.quiz-tile .qt-ico{font-size:26px;filter:drop-shadow(0 0 10px #ffd47988)}
+.quiz-tile .qt-tx{flex:1;text-align:right}
+.quiz-tile .qt-tx b{display:block;font-size:15px}
+.quiz-tile .qt-tx small{display:block;color:#aeb8d0;font-size:11px;margin-top:2px}
+.quiz-tile .qt-go{font-size:12px;font-weight:700;color:#fff;background:linear-gradient(135deg,#ff163b,#b20f27);border-radius:999px;padding:7px 13px;box-shadow:0 6px 16px #ff163b55;white-space:nowrap}
+</style>
 <style>
 :root{color-scheme:dark;--bg:#07070c;--card:#13131d;--red:#e11d2e;--blue:#2b6bff;--tx:#f3f3f6;--mu:#9a9ab0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -2758,6 +2767,7 @@ function homeHtml(){
   <button onclick="go('lab')"><span>🍽️</span><b>تحليل الأكل</b><small>تقدير من الصورة</small></button>
   <button onclick="go('foods')"><span>📚</span><b>موسوعة الأكل</b><small>ابحث عن أي طعام</small></button>
  </div>
+ <a class="quiz-tile" href="quiz.html"><span class="qt-ico">🏆</span><span class="qt-tx"><b>لعبة فورمة</b><small>١٥ سؤال… وطريقك للمليون نقطة</small></span><span class="qt-go">العب ›</span></a>
  ${hmChamps()}${hmGoal()}${hmWeek()}${hmAch()}${hmTip()}
  <div class="card"><h2>🚀 اختصارات فورمة</h2><div class="g2">
   <button class="btn" onclick="go('lab')">🍽️ تحليل الأكل</button>
