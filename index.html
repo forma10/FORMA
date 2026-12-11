@@ -651,6 +651,17 @@ nav#nav button.on span{filter:drop-shadow(0 0 7px #ff3158)!important}
 <style>
 .hm-streak{width:100%;display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:14px 16px;border-radius:18px;color:#fff;text-align:right;border:1px solid #e11d2e99;background:linear-gradient(110deg,#2a0b14ee,#0a1226ee);box-shadow:0 0 16px #e11d2e30}
 .hm-streak .hm-fl{font-size:30px}.hm-streak b{display:block;font-size:16px}.hm-streak small{display:block;color:#b8c3d7;font-size:11px;margin-top:2px}.hm-streak i{margin-inline-start:auto;font-style:normal;font-size:24px;color:#9fb0c9}
+.hm-quiz{width:100%;display:flex;align-items:stretch;margin:0 0 14px;border-radius:18px;overflow:hidden;color:#fff;text-align:right;text-decoration:none;border:1px solid #2b6bff99;background:linear-gradient(110deg,#0a1226f2,#12213cf2 55%,#2a0b14f2);box-shadow:0 0 18px #2b6bff33,inset 0 1px 0 #ffffff1f;position:relative}
+.hm-quiz:before{content:"";position:absolute;inset:0;background:radial-gradient(120% 140% at 6% 0,#e11d2e33,transparent 55%),radial-gradient(120% 140% at 94% 100%,#2b6bff3d,transparent 55%);pointer-events:none}
+.hm-quiz .qz-art{flex:0 0 104px;display:grid;place-items:center;background:linear-gradient(160deg,#2b6bff3d,#e11d2e2e);border-inline-start:1px solid #ffffff14}
+.hm-quiz .qz-art b{font-size:40px;filter:drop-shadow(0 0 12px #ffd479aa)}
+.hm-quiz .qz-body{flex:1;padding:15px 16px;position:relative;z-index:1;display:flex;flex-direction:column;justify-content:center;gap:11px}
+.hm-quiz b.qz-t{display:block;font-size:19px;line-height:1.35}
+.hm-quiz .qz-foot{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.hm-quiz .qz-cta{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:900;color:#fff;background:linear-gradient(120deg,#e11d2e,#2b6bff);border-radius:999px;padding:8px 18px;box-shadow:0 6px 16px #0007;white-space:nowrap}
+.hm-quiz .qz-bars{display:flex;align-items:flex-end;gap:4px}
+.hm-quiz .qz-bars i{display:block;width:9px;border-radius:2px;background:linear-gradient(180deg,#ffd479,#e11d2e)}
+@media(max-width:420px){.hm-quiz .qz-art{flex:0 0 84px}.hm-quiz .qz-art b{font-size:32px}.hm-quiz b.qz-t{font-size:16px}.hm-quiz .qz-body{padding:14px 14px;gap:10px}}
 .hm-greet h2{font-size:26px;margin:0}.hm-st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;text-align:center}.hm-st div{background:#05070d;border:1px solid #ffffff14;border-radius:14px;padding:12px 4px}.hm-st b{display:block;font-size:24px;color:#3b82f6}.hm-st span{font-size:11px;color:var(--mu)}
 .hm-champs{position:relative;overflow:hidden;isolation:isolate;border-radius:22px;border:1px solid #ff3556aa;min-height:210px;padding:18px;margin:0 0 14px;display:flex;flex-direction:column;justify-content:flex-end;background:#05060d;box-shadow:0 0 18px #e11d2e33}
 .hm-strip{position:absolute;inset:0;display:flex;z-index:-2}.hm-strip i{flex:1;background-size:cover;background-position:center 20%;opacity:.5;filter:brightness(.55) saturate(.8)}
@@ -2726,6 +2737,7 @@ HOME_TIPS.push('اشرب كوب مياه أول ما تصحى، جسمك بيب�
 function hRing(p,col,val,lab,sub){const o=(213.6*(1-Math.max(0,Math.min(1,p)))).toFixed(1);return `<div class="hr"><div class="hw"><svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="34" class="rb"/><circle cx="42" cy="42" r="34" class="rg" stroke="${col}" style="stroke-dashoffset:${o}"/></svg><div class="hv"><b>${val}</b><span>${lab}</span></div></div><small>${sub}</small></div>`}
 const CHAMP_HOME_IMAGES={cbum:'img/e0ea22ec97.webp',ronnie:'img/c2d0482c05.webp',sam:'img/98885b3a42.webp',ramy:'img/44f2a99ce7.webp'};
 function hmStreakCard(){return `<button class="hm-streak" onclick="go('streak')"><span class="hm-fl">🔥</span><span><b>الالتزام اليومي</b><small>مهامك وستريك وإنجازاتك في صفحة مستقلة</small></span><i>‹</i></button>`}
+function hmQuizCard(){return `<a class="hm-quiz" href="https://forma10.github.io/forma-quiz/" target="_blank" rel="noopener"><span class="qz-art"><b>🏆</b></span><span class="qz-body"><b class="qz-t">لعبة فورمة — طريق المليون</b><span class="qz-foot"><span class="qz-bars"><i style="height:9px"></i><i style="height:15px"></i><i style="height:22px"></i><i style="height:30px"></i><i style="height:38px;background:linear-gradient(180deg,#ffe9a8,#ffb01f)"></i></span><span class="qz-cta">العب دلوقتي ‹</span></span></span></a>`}
 function hmStats(){let tot={k:0,p:0},c={k:0,pr:0,bmi:0};try{tot=labTotals();c=calc(P)}catch(e){}
  const h=new Date().getHours(),sc=stScore(),sk=stStreak(),b=+c.bmi,cat=b<18.5?'نحافة':b<25?'وزن طبيعي':b<30?'وزن زائد':'سمنة';
  const date=new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
@@ -2748,7 +2760,7 @@ function homeHtml(){
  const date=new Date().toLocaleDateString(LG=='en'?'en-US':'ar-EG',{weekday:'long',day:'numeric',month:'long'});
  return `<section class="home-hero forma-brand-hero" style="padding:0;overflow:hidden;border:1px solid #e11d2e88;box-shadow:0 0 22px #e11d2e33,0 0 22px #2b6bff33"><img src="img/4744e883c3.webp" alt="فورمة مش كلام… فورمة فعل" style="display:block;width:100%;height:auto;max-height:310px;object-fit:cover;object-position:center 48%"><div class="home-hero-copy" style="padding:12px 16px;text-align:center"><div class="home-kicker">🏆 FORMA DAILY PERFORMANCE</div><p style="margin:0">${date}</p></div></section>
 
- ${hmStreakCard()}${hmStats()}
+ ${hmStreakCard()}${hmQuizCard()}${hmStats()}
  <div class="home-launch" aria-label="اختصارات فورمة">
   
   <button onclick="go('inbody')"><span>🧬</span><b>تحليل الجسم</b><small>قياساتك وتطورك</small></button>
