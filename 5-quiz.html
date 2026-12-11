@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>لعبة فورمة | طريق المليون</title>
+<meta name="theme-color" content="#07070c">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Lalezar&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07070c;--card:#0c1020;--card2:#13131d;--red:#ff163b;--blue:#087cff;--tx:#f3f3f6;--mu:#c2cadb;--ok:#22c55e;--bad:#ef4444}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--tx);font-family:Cairo,system-ui,sans-serif}
+body{min-height:100vh;min-height:100dvh;background:
+ radial-gradient(900px 420px at 80% -10%,#ff163b26,transparent 60%),
+ radial-gradient(800px 420px at 10% 0%,#087cff24,transparent 60%),var(--bg);
+ padding:0 0 calc(14px + env(safe-area-inset-bottom)) 0;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+.top{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;position:sticky;top:0;z-index:20;
+ background:linear-gradient(#07070cf2,#07070cbb 70%,transparent);backdrop-filter:blur(8px)}
+.top .back{font-size:13px;color:var(--mu);border:1px solid #ffffff26;border-radius:999px;padding:6px 12px;background:#ffffff0d}
+.top .brand{font-family:Lalezar,Cairo,sans-serif;font-size:20px;letter-spacing:.3px;flex:1;text-align:center;
+ background:linear-gradient(90deg,#ff5c72,#ff163b 40%,#4d8dff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.top .best{font-size:11px;color:var(--mu);white-space:nowrap}
+.top .best b{color:#fff;font-size:12px}
+main{max-width:640px;margin:0 auto;padding:0 14px}
+.screen{display:none;animation:fade .28s ease}
+.screen.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card{background:linear-gradient(160deg,#141a2ecc,#080b16ee);border:1px solid #ffffff1f;border-radius:20px;padding:16px;
+ box-shadow:0 10px 30px #00000066,inset 0 0 24px #ffffff08}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:15px 16px;font-family:inherit;font-size:16px;font-weight:700;color:#fff;
+ background:linear-gradient(135deg,#ff163b,#b20f27);box-shadow:0 8px 22px #ff163b4d;cursor:pointer;transition:transform .12s ease,box-shadow .12s ease}
+.btn:active{transform:scale(.97)}
+.btn.s{background:#ffffff14;border:1px solid #ffffff2b;box-shadow:none;color:var(--tx)}
+.btn.blue{background:linear-gradient(135deg,#087cff,#0646a8);box-shadow:0 8px 22px #087cff4d}
+.btn:disabled{opacity:.45;cursor:default}
+h2{margin:0 0 8px;font-size:19px}
+.note{color:var(--mu);font-size:13px;line-height:1.75;margin:8px 0 0}
+
+/* ===== شاشة البداية ===== */
+.hero{text-align:center;padding:22px 16px 18px;margin-top:6px;position:relative;overflow:hidden}
+.hero .cup{font-size:52px;filter:drop-shadow(0 0 22px #ff163b80);animation:float 3s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.hero h1{font-family:Lalezar,Cairo,sans-serif;font-size:30px;margin:6px 0 4px;line-height:1.3}
+.hero h1 span{background:linear-gradient(90deg,#ff5c72,#ff163b 45%,#4d8dff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mu);font-size:13px;margin:0 0 16px;line-height:1.8}
+.pill{display:inline-block;font-size:11px;color:#fff;background:#ffffff14;border:1px solid #ffffff2b;border-radius:999px;padding:5px 11px;margin:0 3px 8px}
+.ladder-preview{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:12px 0 0}
+.ladder-preview i{font-style:normal;font-size:11px;color:var(--mu);background:#ffffff0d;border:1px solid #ffffff1a;border-radius:8px;padding:4px 7px}
+.ladder-preview i.mid{color:#fff;border-color:#087cff66;background:#087cff1f}
+.ladder-preview i.top{color:#fff;border-color:#ff163b88;background:#ff163b26}
+.rules{display:grid;gap:8px;margin:12px 0 0}
+.rules div{display:flex;gap:9px;align-items:flex-start;font-size:13px;color:var(--mu);line-height:1.6}
+.rules div b{color:#fff;font-weight:700}
+.rules div:before{content:"";flex:0 0 7px;height:7px;margin-top:8px;border-radius:50%;background:linear-gradient(135deg,#ff163b,#087cff)}
+
+/* ===== اللعبة ===== */
+.ladder{display:flex;gap:6px;overflow-x:auto;padding:10px 2px;scrollbar-width:none;margin:2px 0 10px;scroll-behavior:smooth}
+.ladder::-webkit-scrollbar{display:none}
+.ladder b{flex:0 0 auto;font-size:11px;font-weight:700;color:#8d97b1;background:#ffffff0a;border:1px solid #ffffff14;border-radius:9px;padding:6px 9px;transition:.25s}
+.ladder b.done{color:#fff;border-color:#22c55e66;background:#22c55e1a}
+.ladder b.now{color:#fff;border-color:#ff163b;background:#ff163b2e;box-shadow:0 0 14px #ff163b66;transform:scale(1.06)}
+.qmeta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 2px 8px;font-size:11px;color:var(--mu)}
+.qmeta span{background:#ffffff0d;border:1px solid #ffffff1a;border-radius:999px;padding:4px 10px}
+.qmeta .tier{color:#fff;border-color:#087cff55;background:#087cff1f}
+.qcard{position:relative;overflow:hidden}
+.qcard:before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--red),var(--blue))}
+.qtext{font-size:17px;line-height:1.7;font-weight:700;margin:6px 0 14px;min-height:52px}
+.answers{display:grid;gap:9px}
+.ans{position:relative;display:flex;align-items:center;gap:10px;width:100%;text-align:right;font-family:inherit;font-size:14.5px;font-weight:700;color:var(--tx);
+ background:#ffffff0f;border:1px solid #ffffff24;border-radius:14px;padding:13px 12px;cursor:pointer;overflow:hidden;
+ transition:transform .12s ease,background .2s,border-color .2s,box-shadow .2s}
+.ans:active{transform:scale(.98)}
+.ans i{flex:0 0 26px;height:26px;display:grid;place-items:center;border-radius:8px;background:#ffffff1a;font-style:normal;font-size:12px;color:#fff}
+.ans span{flex:1}
+.ans .bar{position:absolute;inset:auto 0 0 0;height:4px;background:linear-gradient(90deg,#087cff,#5aa2ff);width:0;transition:width .7s ease}
+.ans .pct{font-size:11px;color:#9ec3ff;min-width:30px;text-align:left}
+.ans.gone{opacity:.28;filter:grayscale(1);pointer-events:none}
+.ans.pick{border-color:#ff163b;background:#ff163b26}
+.ans.ok{border-color:var(--ok);background:#22c55e26;box-shadow:0 0 20px #22c55e4d;animation:pop .35s ease}
+.ans.bad{border-color:var(--bad);background:#ef444426;animation:shake .4s ease}
+.ans.ok i{background:var(--ok)}
+.ans.bad i{background:var(--bad)}
+@keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.045)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.explain{margin-top:12px;padding:12px 13px;border-radius:14px;background:#087cff14;border:1px solid #087cff40;font-size:13px;line-height:1.8;color:#dbe6ff;display:none;animation:fade .3s ease}
+.explain.on{display:block}
+.explain b{color:#fff}
+.explain a{color:#9ec3ff;font-size:11px;display:inline-block;margin-top:6px;border-bottom:1px dotted #9ec3ff}
+.lifelines{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.life{font-family:inherit;font-size:12px;font-weight:700;color:#fff;background:#ffffff0f;border:1px solid #ffffff2b;border-radius:14px;padding:10px 6px;cursor:pointer;transition:.2s}
+.life svg{width:21px;height:21px;display:block;margin:0 auto 4px}
+.life:active{transform:scale(.96)}
+.life.used{opacity:.3;pointer-events:none;text-decoration:line-through}
+.life.arm{border-color:#ff163b;background:#ff163b2e;animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 #ff163b66}50%{box-shadow:0 0 0 8px #ff163b00}}
+.hintbar{margin-top:10px;font-size:12px;color:#ffd7dd;background:#ff163b1f;border:1px solid #ff163b55;border-radius:12px;padding:9px 11px;display:none}
+.hintbar.on{display:block}
+.gamefoot{display:flex;gap:8px;margin-top:12px}
+.gamefoot .btn{font-size:14px;padding:12px}
+.win-glow{position:fixed;inset:0;pointer-events:none;z-index:5;opacity:0;transition:opacity .4s}
+.win-glow.on{opacity:1;background:radial-gradient(circle at 50% 45%,#22c55e33,transparent 60%)}
+
+/* ===== النتيجة ===== */
+.result{text-align:center;padding:20px 16px;margin-top:8px}
+.result .big{font-family:Lalezar,Cairo,sans-serif;font-size:46px;line-height:1.1;
+ background:linear-gradient(90deg,#ffd479,#ff163b 50%,#4d8dff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.result .lvl{font-size:14px;color:var(--mu);margin-top:6px}
+.result .row{display:flex;gap:8px;margin-top:14px}
+.result .row>div{flex:1;background:#ffffff0d;border:1px solid #ffffff1a;border-radius:14px;padding:10px}
+.result .row b{display:block;font-size:17px}
+.result .row small{color:var(--mu);font-size:11px}
+.result img{width:100%;border-radius:16px;margin-top:14px;border:1px solid #ffffff1f;display:none}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:40}
+.spin{width:26px;height:26px;border-radius:50%;border:3px solid #ffffff26;border-top-color:#ff163b;margin:18px auto;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(min-width:560px){.hero h1{font-size:34px}.qtext{font-size:19px}}
+</style>
+</head>
+<body>
+<div class="top">
+  <a class="back" href="./index.html">‹ فورمة</a>
+  <div class="brand">لعبة فورمة</div>
+  <div class="best">أفضل نتيجة <b id="bestTop">0</b></div>
+</div>
+<main>
+  <!-- البداية -->
+  <section class="screen on" id="scr-start">
+    <div class="card hero">
+      <div class="cup">🏆</div>
+      <h1>طريقك لـ<span>المليون</span></h1>
+      <p>١٥ سؤال… كل ما تطلع الدرجة قيمتها بتعلى.<br>تغذية، تمارين، أناتومي، تاريخ الحديد وأكل بلدنا.</p>
+      <div>
+        <span class="pill">٤ اختيارات</span>
+        <span class="pill">٣ وسائل مساعدة</span>
+        <span class="pill" id="bankPill">…</span>
+      </div>
+      <div class="ladder-preview">
+        <i>1,000</i><i>10,000</i><i class="mid">100,000</i><i class="mid">320,000</i><i class="top">1,000,000</i>
+      </div>
+      <div style="margin-top:16px"><button class="btn" id="btnStart" disabled>ابدأ اللعب</button></div>
+      <p class="note" id="startNote">أسئلة مختلفة وترتيب مختلف في كل مرة.</p>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <h2>إزاي تلعب</h2>
+      <div class="rules">
+        <div><b>إجابة صح</b> تطلعك للدرجة اللي بعدها، والغلط بيوقفك وبتقبض قيمة آخر درجة وصلتها.</div>
+        <div><b>٥٠:٥٠</b> بيشيل إجابتين غلط.</div>
+        <div><b>حذف إجابتين</b> إنت اللي تختار إجابتين تشيلهم بنفسك.</div>
+        <div><b>سؤال الجمهور</b> بيوريك تصويت الجمهور على الاختيارات.</div>
+        <div><b>صورة النتيجة</b> تقدر تشاركها بعد ما تخلص.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- اللعب -->
+  <section class="screen" id="scr-game">
+    <div class="ladder" id="ladder"></div>
+    <div class="qmeta">
+      <span id="qcat">—</span>
+      <span class="tier" id="qtier">—</span>
+    </div>
+    <div class="card qcard">
+      <div class="qtext" id="qtext">…</div>
+      <div class="answers" id="answers"></div>
+    </div>
+    <div class="explain" id="explain"></div>
+    <div class="hintbar" id="hint"></div>
+    <div class="lifelines">
+      <button class="life" id="life-fifty" onclick="useFifty()"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg>٥٠:٥٠</button>
+      <button class="life" id="life-del" onclick="armDel()"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><path d="M8.2 7.6 20 18M8.2 16.4 20 6"/></svg>حذف إجابتين</button>
+      <button class="life" id="life-aud" onclick="useAudience()"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.4 14.4c2.8.2 5 2.1 5 4.6"/></svg>سؤال الجمهور</button>
+    </div>
+    <div class="gamefoot">
+      <button class="btn s" id="btnNext" style="display:none">كمّل ›</button>
+      <button class="btn s" id="btnQuit">انسحاب</button>
+    </div>
+  </section>
+
+  <!-- النتيجة -->
+  <section class="screen" id="scr-end">
+    <div class="card result">
+      <div id="endIcon" style="font-size:46px">🏆</div>
+      <div class="big" id="endScore">0</div>
+      <div class="lvl" id="endLevel">—</div>
+      <div class="row">
+        <div><b id="endBest">0</b><small>أفضل نتيجة</small></div>
+        <div><b id="endStep">0</b><small>أسئلة صح</small></div>
+      </div>
+      <img id="endImg" alt="صورة نتيجتك في لعبة فورمة">
+      <div style="margin-top:14px"><button class="btn blue" id="btnShare">شارك صورة نتيجتك</button></div>
+      <div style="margin-top:9px"><button class="btn s" id="btnAgain">العب تاني</button></div>
+      <div style="margin-top:9px"><a class="btn s" href="./index.html" style="text-align:center">رجوع لفورمة</a></div>
+    </div>
+  </section>
+</main>
+<canvas id="fx"></canvas>
+<div class="win-glow" id="glow"></div>
+
+<script>
+/* ===== لعبة فورمة — طريق المليون ===== */
+const LADDER=[1000,2000,3000,4000,5000,6000,8000,10000,20000,40000,80000,160000,320000,500000,1000000];
+const STEPS_PER_TIER=[4,4,4,3]; // 15 سؤال: 4 مبتدئ، 4 متوسط، 4 متقدم، 3 خبير
+const CAT={nut:'تغذية',ex:'تمارين وأجهزة',hist:'تاريخ كمال الأجسام',food:'أكل مصري وعربي'};
+const TIER={1:'مبتدئ',2:'متوسط',3:'متقدم',4:'خبير'};
+const LET=['أ','ب','ج','د'];
+const BANK_URL='./questions-1.json';
+const KEY_BEST='formaQuizBest', KEY_SEEN='formaQuizSeen';
+
+let bank=[], round=[], step=0, score=0, correctCount=0;
+let locked=false, nextReady=false, delArmed=false, delPicked=[];
+let used={fifty:false,del:false,aud:false};
+
+const $=s=>document.querySelector(s);
+const fmt=n=>n.toLocaleString('en-US');
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const show=id=>{document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo({top:0,behavior:'smooth'});};
+const best=()=>+(localStorage.getItem(KEY_BEST)||0);
+const setBest=v=>{if(v>best())localStorage.setItem(KEY_BEST,String(v));$('#bestTop').textContent=fmt(best());};
+const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+
+/* ===== تحميل البنك ===== */
+async function loadBank(){
+  $('#bankPill').textContent='بيحمّل الأسئلة…';
+  try{
+    const r=await fetch(BANK_URL,{cache:'no-cache'});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const d=await r.json();
+    bank=(d.questions||[]).filter(q=>q&&q.q&&Array.isArray(q.o)&&q.o.length===4);
+    if(bank.length<15) throw new Error('البنك صغير');
+    $('#bankPill').textContent=bank.length+' سؤال';
+    $('#startNote').textContent='أسئلة مختلفة وترتيب مختلف في كل مرة. البنك بيزيد كل دفعة.';
+    $('#btnStart').disabled=false;
+  }catch(e){
+    $('#bankPill').textContent='الأسئلة مش راضية تحمّل';
+    $('#startNote').textContent='في مشكلة في تحميل الأسئلة. اتأكد من النت وحدّث الصفحة.';
+    $('#btnStart').disabled=true;
+  }
+}
+
+/* ===== تجهيز الجولة ===== */
+function takeTier(tier,n,seen){
+  const all=bank.filter(q=>+q.d===tier);
+  let pool=shuffle(all.filter(q=>!seen.has(q.id)));
+  if(pool.length<n) pool=pool.concat(shuffle(all));
+  return pool.slice(0,n);
+}
+function buildRound(){
+  let seen=new Set();
+  try{seen=new Set(JSON.parse(localStorage.getItem(KEY_SEEN)||'[]'))}catch(e){}
+  let picked=[];
+  STEPS_PER_TIER.forEach((n,i)=>{picked=picked.concat(takeTier(i+1,n,seen))});
+  // ضمان تنويع: مفيش ٣ أسئلة ورا بعض من نفس الفئة
+  const out=[];
+  const rest=picked.slice();
+  while(rest.length){
+    const prev2=out.slice(-2).map(q=>q.c);
+    let idx=rest.findIndex(q=>!(prev2.length===2&&prev2[0]===q.c&&prev2[1]===q.c));
+    if(idx<0) idx=0;
+    out.push(rest.splice(idx,1)[0]);
+  }
+  try{
+    const ids=out.map(q=>q.id).concat([...seen]);
+    localStorage.setItem(KEY_SEEN,JSON.stringify([...new Set(ids)].slice(0,80)));
+  }catch(e){}
+  return out.map(q=>{
+    const opts=shuffle(q.o.map((t,i)=>({t,ok:i===q.a})));
+    return {id:q.id,q:q.q,c:q.c,d:+q.d,e:q.e||'',ref:q.ref||'',opts,ans:opts.findIndex(o=>o.ok)};
+  });
+}
+
+/* ===== شاشة اللعب ===== */
+function startGame(){
+  if(!bank.length){ $('#startNote').textContent='استنى ثانية… الأسئلة لسه بتحمّل.'; return; }
+  round=buildRound();
+  if(round.length<15){ $('#startNote').textContent='مشكلة في تجهيز الأسئلة. حدّث الصفحة وجرب تاني.'; return; } step=0; score=0; correctCount=0;
+  used={fifty:false,del:false,aud:false};
+  ['fifty','del','aud'].forEach(k=>$('#life-'+k).classList.remove('used'));
+  show('scr-game');
+  renderStep();
+}
+function renderLadder(){
+  $('#ladder').innerHTML=LADDER.map((v,i)=>{
+    const cls=i<step?'done':(i===step?'now':'');
+    return '<b class="'+cls+'">'+fmt(v)+'</b>';
+  }).join('');
+  const cur=$('#ladder .now');
+  if(cur&&cur.scrollIntoView) cur.scrollIntoView({inline:'center',block:'nearest'});
+}
+function renderStep(){
+  const q=round[step];
+  locked=false; nextReady=false; delArmed=false; delPicked=[];
+  $('#btnNext').style.display='none';
+  $('#btnQuit').style.display='block';
+  $('#hint').classList.remove('on'); $('#hint').textContent='';
+  $('#explain').classList.remove('on');
+  renderLadder();
+  $('#qcat').textContent=CAT[q.c]||'عام';
+  $('#qtier').textContent='درجة '+TIER[q.d]+' · سؤال '+(step+1)+' من 15';
+  $('#qtext').textContent=q.q;
+  $('#answers').innerHTML=q.opts.map((o,i)=>
+    '<button class="ans" data-i="'+i+'" onclick="pick('+i+')"><i>'+LET[i]+'</i><span>'+o.t+'</span><em class="pct"></em><div class="bar"></div></button>'
+  ).join('');
+  ['fifty','del','aud'].forEach(k=>{
+    const b=$('#life-'+k); b.classList.toggle('used',used[k]); b.classList.remove('arm');
+  });
+}
+function pick(i){
+  if(locked) return;
+  if(delArmed){
+    if(delPicked.includes(i)) return;
+    const el=document.querySelector('.ans[data-i="'+i+'"]');
+    el.classList.add('gone'); delPicked.push(i); buzz(15);
+    if(delPicked.length===2){ finishDel(); }
+    return;
+  }
+  answer(i);
+}
+function answer(i){
+  const q=round[step];
+  locked=true; delArmed=false;
+  $('#life-del').classList.remove('arm');
+  document.querySelectorAll('.ans').forEach((el,idx)=>{
+    el.style.pointerEvents='none';
+    if(idx===q.ans) el.classList.add('ok');
+    if(idx===i&&i!==q.ans) el.classList.add('bad');
+  });
+  const right=(i===q.ans);
+  if(right){
+    correctCount++; score=LADDER[step]; buzz(35);
+    burst(18,'#22c55e');
+  }else{
+    buzz([30,60,30]);
+  }
+  const ex=$('#explain');
+  if(q.e||q.ref){
+    ex.innerHTML='<b>'+(right?'صح ✓':'غلط ✗')+'</b> '+(q.e||'')+
+      (q.ref?'<br><a href="'+q.ref+'" target="_blank" rel="noopener">المصدر</a>':'');
+    ex.classList.add('on');
+  }
+  if(right&&step===LADDER.length-1){ setTimeout(()=>finish(true),900); return; }
+  if(!right){ setTimeout(()=>finish(false),1100); return; }
+  nextReady=true;
+  $('#btnNext').style.display='block';
+  $('#btnNext').textContent='السؤال اللي بعده ›';
+}
+function next(){
+  if(!nextReady) return;
+  step++; renderStep();
+}
+
+/* ===== وسائل المساعدة ===== */
+function useFifty(){
+  if(used.fifty||locked) return;
+  used.fifty=true; $('#life-fifty').classList.add('used');
+  const q=round[step];
+  const wrong=q.opts.map((o,i)=>i).filter(i=>i!==q.ans);
+  shuffle(wrong).slice(0,2).forEach(i=>document.querySelector('.ans[data-i="'+i+'"]').classList.add('gone'));
+  buzz(20);
+}
+function armDel(){
+  if(used.del||locked) return;
+  if(delArmed){ delArmed=false; $('#life-del').classList.remove('arm'); $('#hint').classList.remove('on'); return; }
+  delArmed=true; delPicked=[];
+  $('#life-del').classList.add('arm');
+  $('#hint').textContent='اختار إجابتين تشيلهم — خلي بالك، لو شلت الصح مش هتقدر تجاوب صح. دوس ✂️ تاني للإلغاء.';
+  $('#hint').classList.add('on');
+  buzz(15);
+}
+function finishDel(){
+  used.del=true; delArmed=false;
+  $('#life-del').classList.add('used'); $('#life-del').classList.remove('arm');
+  $('#hint').textContent='اتشالت إجابتين. يلا اختار.';
+  setTimeout(()=>$('#hint').classList.remove('on'),1400);
+}
+function useAudience(){
+  if(used.aud||locked) return;
+  used.aud=true; $('#life-aud').classList.add('used');
+  const q=round[step];
+  const base=q.d===1?0.72:q.d===2?0.58:q.d===3?0.45:0.34;
+  let pct=new Array(4).fill(0);
+  const conf=base+Math.random()*0.14;
+  pct[q.ans]=Math.round(conf*100);
+  let left=100-pct[q.ans];
+  const others=[0,1,2,3].filter(i=>i!==q.ans);
+  const w=others.map(()=>Math.random()+0.15);
+  const sum=w.reduce((a,b)=>a+b,0);
+  others.forEach((i,k)=>{pct[i]=Math.round(left*w[k]/sum)});
+  const diff=100-pct.reduce((a,b)=>a+b,0);
+  pct[q.ans]+=diff;
+  document.querySelectorAll('.ans').forEach((el,i)=>{
+    el.querySelector('.pct').textContent=pct[i]+'%';
+    el.querySelector('.bar').style.width=pct[i]+'%';
+  });
+  buzz(20);
+}
+
+/* ===== النهاية ===== */
+function finish(won){
+  const gained=won?LADDER[LADDER.length-1]:(step>0?LADDER[step-1]:0);
+  score=gained; setBest(gained);
+  $('#endIcon').textContent=won?'🏆':'';$('#endIcon').style.display=won?'block':'none';
+  $('#endScore').textContent=fmt(gained);
+  $('#endLevel').textContent=won?'وصلت للمليون نقطة!':(step===0?'محصلش حظ المرة دي':'وصلت للدرجة '+step+' من 15 — '+fmt(gained)+' نقطة');
+  $('#endBest').textContent=fmt(best());
+  $('#endStep').textContent=correctCount+'/15';
+  show('scr-end');
+  if(won){ $('#glow').classList.add('on'); burst(90,'#ffd479'); setTimeout(()=>$('#glow').classList.remove('on'),1600); }
+  else if(gained>0) burst(26,'#087cff');
+  makeCard().then(url=>{const im=$('#endImg');im.src=url;im.style.display='block';}).catch(()=>{});
+}
+
+/* ===== صورة النتيجة ===== */
+function makeCard(){
+  return new Promise((res,rej)=>{
+    const W=1080,H=1350,c=document.createElement('canvas');
+    c.width=W;c.height=H;const x=c.getContext('2d');
+    const g=x.createLinearGradient(0,0,W,H);
+    g.addColorStop(0,'#0b0d18');g.addColorStop(.55,'#07070c');g.addColorStop(1,'#101a2e');
+    x.fillStyle=g;x.fillRect(0,0,W,H);
+    const r1=x.createRadialGradient(880,120,10,880,120,620);r1.addColorStop(0,'#ff163b55');r1.addColorStop(1,'#ff163b00');
+    x.fillStyle=r1;x.fillRect(0,0,W,H);
+    const r2=x.createRadialGradient(180,1180,10,180,1180,600);r2.addColorStop(0,'#087cff44');r2.addColorStop(1,'#087cff00');
+    x.fillStyle=r2;x.fillRect(0,0,W,H);
+    x.direction='rtl';x.textAlign='center';
+    x.fillStyle='#ffffff';x.font='900 84px Cairo,sans-serif';
+    x.fillText('لعبة فورمة',W/2,150);
+    x.fillStyle='#9aa6c4';x.font='700 34px Cairo,sans-serif';
+    x.fillText('طريق المليون',W/2,205);
+    x.strokeStyle='#ffffff22';x.lineWidth=2;
+    x.beginPath();x.moveTo(120,250);x.lineTo(W-120,250);x.stroke();
+    x.fillStyle='#ffd479';x.font='900 150px Cairo,sans-serif';
+    x.fillText(fmt(score),W/2,430);
+    x.fillStyle='#c2cadb';x.font='700 40px Cairo,sans-serif';
+    x.fillText('نقطة',W/2,490);
+    x.fillStyle='#ffffff';x.font='900 52px Cairo,sans-serif';
+    x.fillText(score>=1000000?'وصلت للمليون نقطة':'وصلت للدرجة '+(step||0)+' من 15',W/2,600);
+    x.fillStyle='#9aa6c4';x.font='700 34px Cairo,sans-serif';
+    x.fillText(correctCount+' إجابات صح من 15',W/2,660);
+    // كارت إحصاء
+    x.fillStyle='#ffffff10';x.strokeStyle='#ffffff22';
+    const bx=140,by=740,bw=W-280,bh=170;
+    x.beginPath();x.roundRect(bx,by,bw,bh,34);x.fill();x.stroke();
+    x.fillStyle='#c2cadb';x.font='700 32px Cairo,sans-serif';
+    x.fillText('أفضل نتيجة ليك',W/2,805);
+    x.fillStyle='#ffffff';x.font='900 64px Cairo,sans-serif';
+    x.fillText(fmt(best())+' نقطة',W/2,875);
+    x.fillStyle='#8d97b1';x.font='700 30px Cairo,sans-serif';
+    x.fillText('تغذية · تمارين · أناتومي · تاريخ الحديد · أكل بلدنا',W/2,1010);
+    x.fillStyle='#ffffff';x.font='900 40px Cairo,sans-serif';
+    x.fillText('جرّب انت كمان',W/2,1120);
+    x.fillStyle='#ff5c72';x.font='900 44px Cairo,sans-serif';
+    x.fillText('forma10.github.io/FORMA',W/2,1180);
+    x.fillStyle='#6f7896';x.font='700 26px Cairo,sans-serif';
+    x.fillText('فورمة مش كلام… فورمة فعل',W/2,1260);
+    c.toBlob(b=>b?res(URL.createObjectURL(b)):rej(new Error('blob')),'image/png');
+  });
+}
+async function shareResult(){
+  try{
+    const c=document.querySelector('#endImg');
+    const blob=await (await fetch(c.src)).blob();
+    const file=new File([blob],'forma-quiz.png',{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],text:'لعبت لعبة فورمة وجبت '+fmt(score)+' نقطة 🏆 جرّب انت كمان'});
+      return;
+    }
+  }catch(e){}
+  const a=document.createElement('a');
+  a.href=$('#endImg').src||'#';a.download='forma-quiz.png';a.click();
+}
+
+/* ===== مؤثرات ===== */
+const fx=$('#fx'),cx=fx.getContext('2d');
+let parts=[],raf=null;
+function sizeFx(){fx.width=innerWidth*devicePixelRatio;fx.height=innerHeight*devicePixelRatio;cx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);}
+addEventListener('resize',sizeFx);sizeFx();
+function burst(n,color){
+  for(let i=0;i<n;i++){
+    parts.push({x:innerWidth/2,y:innerHeight*0.42,vx:(Math.random()-.5)*9,vy:-Math.random()*9-2,
+      s:3+Math.random()*5,c:Math.random()<.5?color:(Math.random()<.5?'#ff163b':'#087cff'),life:1});
+  }
+  if(!raf) raf=requestAnimationFrame(tick);
+}
+function tick(){
+  cx.clearRect(0,0,innerWidth,innerHeight);
+  parts=parts.filter(p=>p.life>0);
+  parts.forEach(p=>{
+    p.vy+=0.28;p.x+=p.vx;p.y+=p.vy;p.life-=0.012;
+    cx.globalAlpha=Math.max(0,p.life);cx.fillStyle=p.c;
+    cx.beginPath();cx.arc(p.x,p.y,p.s,0,7);cx.fill();
+  });
+  cx.globalAlpha=1;
+  if(parts.length){raf=requestAnimationFrame(tick)}else{raf=null;cx.clearRect(0,0,innerWidth,innerHeight)}
+}
+
+/* ===== ربط ===== */
+$('#btnStart').addEventListener('click',startGame);
+$('#btnNext').addEventListener('click',next);
+$('#btnAgain').addEventListener('click',startGame);
+$('#btnShare').addEventListener('click',shareResult);
+$('#btnQuit').addEventListener('click',()=>{
+  if(!locked&&step>0){ if(confirm('تنسحب وتقبض '+fmt(LADDER[step-1])+' نقطة؟')){ finish(false); } }
+  else if(!locked){ show('scr-start'); }
+});
+document.addEventListener('keydown',e=>{
+  if($('#scr-game').classList.contains('on')){
+    const k=['1','2','3','4'].indexOf(e.key);
+    if(k>-1) pick(k);
+    if(e.key==='Enter'&&nextReady) next();
+  }
+});
+$('#bestTop').textContent=fmt(best());
+loadBank();
+</script>
+</body>
+</html>
