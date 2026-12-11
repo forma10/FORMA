@@ -272,8 +272,8 @@ body{background:#04060c}
 .shieldwrap:after{background:linear-gradient(165deg,#12213c 0%,#0a1424 55%,#0f1e36 100%)}
 .shield{padding:16px 16px;min-height:84px}
 .qtext{font-size:clamp(17px,5.1vw,21px);line-height:1.55;font-weight:800;text-shadow:0 2px 10px #000c}
-#scr-game .ribbons{position:relative;left:auto;right:auto;top:auto;display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 0 8px;flex:1 1 auto;min-height:0;grid-auto-rows:minmax(min-content,1fr)}
-.rb{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;min-width:0;overflow-wrap:break-word;word-break:normal;overflow-wrap:break-word;font-size:clamp(13px,4.1vw,16.5px);font-weight:800;color:#fff;padding:10px 34px;min-height:clamp(52px,7.5vh,84px);height:auto;
+#scr-game .ribbons{position:relative;left:auto;right:auto;top:auto;display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 0 8px;flex:1 1 auto;min-height:0;grid-auto-rows:minmax(0,1fr)}
+.rb{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;min-width:0;overflow-wrap:break-word;word-break:normal;font-size:clamp(12.5px,3.9vw,16.5px);font-weight:800;color:#fff;padding:10px 42px 10px 20px;min-height:clamp(52px,7.5vh,84px);height:auto;
  border:1px solid #2f6bb5;border-radius:0;
  background:linear-gradient(165deg,#122744 0%,#0a1626 55%,#102138 100%);
  clip-path:polygon(6% 0,94% 0,100% 50%,94% 100%,6% 100%,0 50%);
@@ -284,7 +284,7 @@ body{background:#04060c}
  box-shadow:inset 0 1px 0 #ffffff66,inset 0 -10px 18px #001a3d66,0 0 26px #087cffe6,0 0 44px #087cff66}
 .rb.bad{background:linear-gradient(165deg,#8c1024 0%,#5c0a17 55%,#a8132b 100%);border-color:#ff6b82;
  box-shadow:inset 0 1px 0 #ffffff4d,inset 0 -10px 18px #2a000066,0 0 26px #ff163bcc}
-.rb .lt{position:absolute;right:3px;top:50%;transform:translateY(-50%);left:auto;width:26px;height:26px;display:grid;place-items:center;
+.rb .lt{position:absolute;right:7px;top:50%;transform:translateY(-50%);left:auto;width:24px;height:24px;display:grid;place-items:center;
  font-size:12px;font-weight:900;color:#fff;background:linear-gradient(160deg,#ff3b58,#b30f2c);
  clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);filter:drop-shadow(0 0 8px #ff163b99)}
 #scr-game .lifelines{position:relative;left:auto;right:auto;top:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:0;width:auto;flex:0 0 auto}
@@ -310,7 +310,7 @@ body{background:#04060c}
  .timer{width:78px;height:78px}.timer b{font-size:25px}
  .life{font-size:10px;padding:10px 2px}.mute{font-size:10px;padding:7px 14px}
  .qtext{font-size:16px}.shield{padding:12px 12px;min-height:70px}
- .rb{font-size:13px;padding:8px 28px}
+ .rb{font-size:12.5px;padding:8px 38px 8px 16px}.rb .lt{width:22px;height:22px;right:6px;font-size:11px}
 }
 </style>
 </head>
@@ -404,7 +404,7 @@ const STEPS_PER_TIER=[4,4,4,3]; // 15 سؤال: 4 مبتدئ، 4 متوسط، 4 
 const CAT={nut:'تغذية',ex:'تمارين وأجهزة',hist:'تاريخ كمال الأجسام',food:'أكل وأرقام غذائية'};
 const TIER={1:'مبتدئ',2:'متوسط',3:'متقدم',4:'خبير'};
 const LET=['أ','ب','ج','د'];
-const BANK_URLS=['./questions-1.json','./questions-2.json','./questions-3.json'];
+const BANK_URLS=['./questions-1.json','./questions-2.json','./questions-3.json','./questions-4.json'];
 const KEY_BEST='formaQuizBest', KEY_SEEN='formaQuizSeen';
 
 let bank=[], round=[], step=0, score=0, correctCount=0;
