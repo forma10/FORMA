@@ -205,7 +205,7 @@ const STEPS_PER_TIER=[4,4,4,3]; // 15 سؤال: 4 مبتدئ، 4 متوسط، 4 
 const CAT={nut:'تغذية',ex:'تمارين وأجهزة',hist:'تاريخ كمال الأجسام',food:'أكل مصري وعربي'};
 const TIER={1:'مبتدئ',2:'متوسط',3:'متقدم',4:'خبير'};
 const LET=['أ','ب','ج','د'];
-const BANK_URL='./questions-1.json';
+const BANK_URLS=['./questions-1.json','./questions-2.json'];
 const KEY_BEST='formaQuizBest', KEY_SEEN='formaQuizSeen';
 
 let bank=[], round=[], step=0, score=0, correctCount=0;
@@ -224,10 +224,11 @@ const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 async function loadBank(){
   $('#bankPill').textContent='بيحمّل الأسئلة…';
   try{
-    const r=await fetch(BANK_URL,{cache:'no-cache'});
-    if(!r.ok) throw new Error('HTTP '+r.status);
-    const d=await r.json();
-    bank=(d.questions||[]).filter(q=>q&&q.q&&Array.isArray(q.o)&&q.o.length===4);
+    const all=[];
+    for(const u of BANK_URLS){
+      try{ const r=await fetch(u,{cache:'no-cache'}); if(r.ok){ const d=await r.json(); all.push(...(d.questions||[])); } }catch(e){}
+    }
+    bank=all.filter(q=>q&&q.q&&Array.isArray(q.o)&&q.o.length===4);
     if(bank.length<15) throw new Error('البنك صغير');
     $('#bankPill').textContent=bank.length+' سؤال';
     $('#startNote').textContent='أسئلة مختلفة وترتيب مختلف في كل مرة. البنك بيزيد كل دفعة.';
