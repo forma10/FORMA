@@ -215,6 +215,8 @@ body{background:#05070f}
 .ladder b.done{color:#cfe0ff;border-color:#22c55e55;background:#0d2418}
 .ladder b.now{color:#fff;background:linear-gradient(135deg,#ff163b,#a80e28);border-color:#ff6076;box-shadow:0 0 16px #ff163b99}
 .logo{display:none}
+.scol:before{content:"";display:block;height:13vh;flex:0 0 auto}
+.scol>*{flex:0 0 auto}
 .logo b{font-family:Lalezar,Cairo,sans-serif;font-size:26px;letter-spacing:1px;color:#fff;text-shadow:0 0 16px #ff163bcc,0 0 30px #087cff99}
 .logo i{display:block;font-style:normal;font-size:10px;color:#ffd7dd;margin-top:1px}
 .timer{position:absolute;left:50%;transform:translateX(-50%);top:29%;width:66px;height:66px;margin:0;display:grid;place-items:center;z-index:3}
@@ -240,6 +242,68 @@ body{background:#05070f}
 #flash.bad{animation:flbad .7s ease}
 @keyframes flok{0%{opacity:.9;background:radial-gradient(circle at 50% 55%,#087cffcc,transparent 72%)}100%{opacity:0}}
 @keyframes flbad{0%{opacity:.9;background:radial-gradient(circle at 50% 55%,#ff163bcc,transparent 72%)}100%{opacity:0}}
+</style>
+<style id="v12">
+.top{display:none!important}
+body{background:#04060c}
+#scr-game{position:relative;z-index:2;height:100dvh;min-height:100dvh;display:flex;flex-direction:column;align-items:stretch;
+ padding:calc(env(safe-area-inset-top) + 6px) 9px calc(env(safe-area-inset-bottom) + 8px);overflow:hidden}
+.srow{display:flex;flex:1;min-height:0;align-items:stretch}
+.scol{flex:1;min-height:0;height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;padding:0 8px 0 92px;
+ direction:rtl;background:none;border:0;box-shadow:none}
+.logo{display:none}
+.ladder{position:absolute;left:2px;top:8%;bottom:12%;width:74px;max-width:74px;display:flex;flex-direction:column-reverse;justify-content:space-between;gap:1px;
+ background:linear-gradient(180deg,#0a1322d9,#05070fd9);border:1px solid #ffffff24;border-radius:14px;padding:5px 4px;
+ box-shadow:inset 0 1px 0 #ffffff1f,0 6px 18px #000000a6;backdrop-filter:blur(3px);max-height:none;overflow:hidden}
+.ladder b{font-size:8px;padding:2px 0;border-radius:6px;text-align:center;white-space:nowrap;letter-spacing:-.2px;overflow:hidden;
+ color:#9fb0cc;background:#ffffff08;border:1px solid #ffffff14;box-shadow:inset 0 1px 0 #ffffff12}
+.ladder b.done{color:#d7e6ff;background:#0e2b1e;border-color:#22c55e66}
+.ladder b.now{color:#fff;background:linear-gradient(160deg,#ff2b4d,#a80e28);border-color:#ff6076;
+ box-shadow:0 0 16px #ff163ba8,inset 0 1px 0 #ffffff4d}
+.timer{position:relative;left:auto;top:auto;transform:none;width:96px;height:96px;margin:0 auto 10px;display:grid;place-items:center;z-index:3}
+.timer .ring{position:absolute;inset:0;border-radius:50%;
+ background:conic-gradient(from -90deg,#ff2b4d,#ff2b4d 50%,#2f9bff 50%,#2f9bff);
+ -webkit-mask:radial-gradient(circle,transparent 60%,#000 62%);mask:radial-gradient(circle,transparent 60%,#000 62%);
+ filter:drop-shadow(0 0 14px #087cffaa)}
+.timer b{font-size:30px;font-weight:900;color:#fff;text-shadow:0 0 16px #ffd479aa,0 2px 6px #000}
+.timer small{position:absolute;bottom:10px;font-size:9px;color:#a9bad6}
+#scr-game .shieldwrap{position:relative;left:auto;right:auto;top:auto;margin:0 0 12px;filter:drop-shadow(0 0 26px #087cff88) drop-shadow(0 14px 30px #000c)}
+.shieldwrap:before{background:linear-gradient(90deg,#ff2b4d,#ffd479 48%,#2f9bff)}
+.shieldwrap:after{background:linear-gradient(165deg,#12213c 0%,#0a1424 55%,#0f1e36 100%)}
+.shield{padding:16px 16px;min-height:84px}
+.qtext{font-size:clamp(16px,4.7vw,20px);line-height:1.55;font-weight:800;text-shadow:0 2px 10px #000c}
+#scr-game .ribbons{position:relative;left:auto;right:auto;top:auto;display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 0 8px;flex:0 0 auto}
+.rb{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;min-width:0;overflow-wrap:break-word;word-break:normal;overflow-wrap:break-word;font-size:clamp(11px,3.5vw,14px);font-weight:800;color:#fff;padding:10px 28px 10px 8px;min-height:clamp(56px,10vh,104px);height:auto;
+ border:1px solid #2f6bb5;border-radius:0;
+ background:linear-gradient(165deg,#122744 0%,#0a1626 55%,#102138 100%);
+ clip-path:polygon(6% 0,94% 0,100% 50%,94% 100%,6% 100%,0 50%);
+ box-shadow:inset 0 1px 0 #ffffff2b,inset 0 -10px 18px #00000066;
+ text-shadow:0 1px 6px #000b}
+.rb:after{content:"";position:absolute;inset:0 0 52% 0;background:linear-gradient(#ffffff1f,transparent);pointer-events:none}
+.rb .lt{position:absolute;right:3px;top:50%;transform:translateY(-50%);left:auto;width:26px;height:26px;display:grid;place-items:center;
+ font-size:12px;font-weight:900;color:#fff;background:linear-gradient(160deg,#ff3b58,#b30f2c);
+ clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);filter:drop-shadow(0 0 8px #ff163b99)}
+#scr-game .lifelines{position:relative;left:auto;right:auto;top:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:0;width:auto;flex:0 0 auto}
+.life{font-size:11.5px;padding:14px 4px;border-radius:14px;color:#eaf2ff;
+ background:linear-gradient(165deg,#122744cc,#0a1626e6);border:1px solid #2f6bb5;
+ box-shadow:inset 0 1px 0 #ffffff2b,0 6px 16px #0009,0 0 14px #087cff33}
+.life svg{width:22px;height:22px;margin:0 auto 4px}
+.mute{position:relative;left:auto;top:auto;transform:none;display:block;margin:10px auto 0;font-family:inherit;font-size:11.5px;color:#dbe6ff;
+ background:linear-gradient(165deg,#122744cc,#0a1626e6);border:1px solid #2f6bb5;border-radius:999px;padding:9px 20px;
+ box-shadow:inset 0 1px 0 #ffffff2b,0 6px 14px #0009}
+.explain{margin:0}
+@media (max-height:780px){
+ .qtext{font-size:18px}.rb{min-height:58px;font-size:12px}.timer{width:86px;height:86px}.timer b{font-size:26px}
+ .ladder{width:64px}.ladder b{font-size:7.5px}.scol{padding:0 6px 0 80px}
+}
+@media (max-width:374px){
+ .ladder{width:60px;left:1px}.ladder b{font-size:7px}
+ .scol{padding:0 4px 0 74px}
+ .timer{width:78px;height:78px}.timer b{font-size:25px}
+ .life{font-size:10px;padding:10px 2px}.mute{font-size:10px;padding:7px 14px}
+ .qtext{font-size:16px}.shield{padding:12px 12px;min-height:70px}
+ .rb{font-size:12px;padding:6px 26px 6px 6px}
+}
 </style>
 </head>
 <body>
