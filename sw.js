@@ -1,10 +1,11 @@
 /* FORMA service worker - offline app shell */
-const VERSION = 'forma-2026-12-09-5';
+const VERSION = 'forma-2026-12-12-6';
 const PRECACHE = 'forma-precache-' + VERSION;
 const RUNTIME = 'forma-runtime-' + VERSION;
 const CORE = [
 "./",
 "./index.html",
+"./quiz.html",
 "./manifest.json",
 "./config.json",
 "./plans.json",
