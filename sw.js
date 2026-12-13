@@ -1,5 +1,5 @@
 /* FORMA service worker - offline app shell */
-const VERSION = 'forma-2026-12-13-9';
+const VERSION = 'forma-2026-12-13-10';
 const PRECACHE = 'forma-precache-' + VERSION;
 const RUNTIME = 'forma-runtime-' + VERSION;
 const CORE = [
@@ -219,6 +219,19 @@ async function networkFirst(request, fallbackUrl) {
   }
 }
 
+async function cacheThenUpdate(request, fallbackUrl) {
+  const cache = await caches.open(PRECACHE);
+  let hit = await cache.match(request, { ignoreSearch: true });
+  if (!hit && fallbackUrl) hit = await cache.match(fallbackUrl);
+  const net = fetch(request).then(function (fresh) {
+    if (fresh && fresh.ok) cache.put(request, fresh.clone()).catch(function () {});
+    return fresh;
+  }).catch(function () { return null; });
+  if (hit) return hit;
+  const fresh = await net;
+  return fresh || new Response('', { status: 503, statusText: 'offline' });
+}
+
 async function cacheFirst(request) {
   const cache = await caches.open(PRECACHE);
   const hit = await cache.match(request, { ignoreSearch: true });
@@ -249,7 +262,7 @@ self.addEventListener('fetch', function (event) {
 
   if (request.mode === 'navigate') {
     const fb = /\/quiz\.html$/.test(url.pathname) ? './quiz.html' : './index.html';
-    event.respondWith(networkFirst(request, fb));
+    event.respondWith(cacheThenUpdate(request, fb));
     return;
   }
 
