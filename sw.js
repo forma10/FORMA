@@ -1,5 +1,5 @@
 /* FORMA service worker - offline app shell */
-const VERSION = 'forma-2026-12-13-11';
+const VERSION = 'forma-2026-12-13-12';
 const PRECACHE = 'forma-precache-' + VERSION;
 const RUNTIME = 'forma-runtime-' + VERSION;
 const CORE = [
@@ -223,14 +223,18 @@ async function cacheThenUpdate(request, fallbackUrl) {
   const cache = await caches.open(PRECACHE);
   let hit = await cache.match(request, { ignoreSearch: true });
   if (!hit && fallbackUrl) hit = await cache.match(fallbackUrl);
-  if (!hit && fallbackUrl !== './index.html') hit = await cache.match('./index.html');
   const net = fetch(request).then(function (fresh) {
     if (fresh && fresh.ok) cache.put(request, fresh.clone()).catch(function () {});
     return fresh;
   }).catch(function () { return null; });
   if (hit) return hit;
   const fresh = await net;
-  return fresh || new Response('', { status: 503, statusText: 'offline' });
+  if (fresh) return fresh;
+  if (fallbackUrl !== './index.html') {
+    const fb = await cache.match('./index.html');
+    if (fb) return fb;
+  }
+  return new Response('', { status: 503, statusText: 'offline' });
 }
 
 async function cacheFirst(request) {
