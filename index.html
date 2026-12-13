@@ -2109,7 +2109,10 @@ function logo(){return `<img src="img/5ce9acb668.webp" alt="فورمة" style="w
 
 /* ===== شاشة البداية + أول مرة ===== */
 const SPIMG='img/e23e3bc99e.webp';
-function splash(){const s=$('#sp');s.style.display='flex';s.classList.remove('out');s.classList.add('spl');s.innerHTML=`<div class=spx><img src="${SPIMG}" alt=""><div class=spc><div class=spb><i id=spf></i></div><b id=spn>0%</b><p>${LG=='en'?'Loading the app ...':'جاري تحميل التطبيق ...'}</p></div></div>`;let n=0;const iv=setInterval(()=>{n=Math.min(100,n+4);const f=$('#spf'),e=$('#spn');if(f)f.style.width=n+'%';if(e)e.textContent=n+'%';if(n>=100)clearInterval(iv)},90);setTimeout(()=>{if(P)hideSp();else onboard()},2400)}
+function splash(){
+  let spSeen=0;try{spSeen=sessionStorage.getItem('forma_sp')?1:0;sessionStorage.setItem('forma_sp','1')}catch(e){}
+  if(P&&spSeen){const e0=$('#sp');if(e0){e0.style.display='none';e0.classList.add('out')}return}
+  const s=$('#sp');s.style.display='flex';s.classList.remove('out');s.classList.add('spl');s.innerHTML=`<div class=spx><img src="${SPIMG}" alt=""><div class=spc><div class=spb><i id=spf></i></div><b id=spn>0%</b><p>${LG=='en'?'Loading the app ...':'جاري تحميل التطبيق ...'}</p></div></div>`;let n=0;const iv=setInterval(()=>{n=Math.min(100,n+4);const f=$('#spf'),e=$('#spn');if(f)f.style.width=n+'%';if(e)e.textContent=n+'%';if(n>=100)clearInterval(iv)},90);setTimeout(()=>{if(P)hideSp();else onboard()},2400)}
 function hideSp(){const s=$('#sp');s.classList.add('out');setTimeout(()=>{s.style.display='none'},500)}
 function onboard(cur){onb=true;const s=$('#sp');s.style.display='flex';s.classList.remove('out');s.classList.remove('spl');s.innerHTML=`<div class=sp-in><div style="width:min(55vw,220px)">${logo()}</div><div class="card ob"><h2>${t('intro')}</h2><p class=note>${t('intro2')}</p>${lgSel()}${form(cur||{})}<button class=btn onclick="save(1)">${t('calc')}</button><p class=note style="margin-top:10px">${t('disc')}</p></div></div>`}
 
