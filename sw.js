@@ -1,11 +1,10 @@
 /* FORMA service worker - offline app shell */
-const VERSION = 'forma-2026-12-12-8';
+const VERSION = 'forma-2026-12-13-9';
 const PRECACHE = 'forma-precache-' + VERSION;
 const RUNTIME = 'forma-runtime-' + VERSION;
 const CORE = [
 "./",
 "./index.html",
-"./quiz.html",
 "./manifest.json",
 "./config.json",
 "./plans.json",
@@ -249,7 +248,8 @@ self.addEventListener('fetch', function (event) {
   }
 
   if (request.mode === 'navigate') {
-    event.respondWith(networkFirst(request, './index.html'));
+    const fb = /\/quiz\.html$/.test(url.pathname) ? './quiz.html' : './index.html';
+    event.respondWith(networkFirst(request, fb));
     return;
   }
 
