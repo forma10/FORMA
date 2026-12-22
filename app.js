@@ -1538,6 +1538,38 @@ async function photoHasFace(src){
   return false;
  }catch(e){return false}
 }
+const POSE_MODEL='https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
+let poseDetP=null;
+function poseDetLoad(){
+ if(poseDetP)return poseDetP;
+ poseDetP=(async()=>{
+  let mod;
+  try{mod=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0/+esm')}
+  catch(e){mod=await import('https://esm.sh/@mediapipe/tasks-vision@1.5.0')}
+  let fs;
+  try{fs=await mod.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0/wasm')}
+  catch(e){fs=await mod.FilesetResolver.forVisionTasks('https://esm.sh/@mediapipe/tasks-vision@1.5.0/wasm')}
+  const mk=async(del)=>await mod.PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:POSE_MODEL,delegate:del},runningMode:'IMAGE',numPoses:1,minPoseDetectionConfidence:0.3});
+  try{return await mk('GPU')}catch(e){return await mk('CPU')}
+ })().catch(e=>{poseDetP=null;throw e});
+ return poseDetP;
+}
+async function poseInfo(src){
+ try{
+  const det=await poseDetLoad();
+  const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
+  const r=det.detect(im);
+  const L=(r&&r.landmarks&&r.landmarks[0])||null;
+  if(!L)return null;
+  const smx=(L[11].x+L[12].x)/2,smy=(L[11].y+L[12].y)/2;
+  const hmx=(L[23].x+L[24].x)/2,hmy=(L[23].y+L[24].y)/2;
+  const torso=Math.hypot(smx-hmx,smy-hmy);
+  if(!(torso>0.02))return null;
+  const sw=Math.hypot(L[11].x-L[12].x,L[11].y-L[12].y)/torso;
+  const nose=(L[0].x-smx)/torso;
+  return {sw,nose,side:sw<0.45&&Math.abs(nose)>0.16,dir:nose>0?'right':'left'};
+ }catch(e){return null}
+}
 async function saveProgressPhoto(id,file){
  if(!file)return;
  if(!file.type.startsWith('image/')){alert('اختار صورة فقط');return}
@@ -1551,8 +1583,19 @@ async function saveProgressPhoto(id,file){
   if(id==='back'){
     st('⏳ بيفحص الصورة…');
     const bad=await photoHasFace(data);
+    let frontal=false;
+    if(!bad){const pi=await poseInfo(data);frontal=!!(pi&&pi.sw>=0.8&&Math.abs(pi.nose)<0.12)}
     st('');
-    if(bad){alert('الرجاء وضع الصورة بالظهر وليس بالوجه');return}
+    if(bad||frontal){alert('الرجاء وضع الصورة بالظهر وليس بالوجه');return}
+  }
+  if(id==='right'||id==='left'){
+    st('⏳ بيفحص الصورة…');
+    const pi=await poseInfo(data);
+    st('');
+    if(pi&&pi.side&&pi.dir!==id){
+      alert(id==='right'?'الصورة دي من الجنب الشمال — الرجاء وضع صورة الجنب اليمين':'الصورة دي من الجنب اليمين — الرجاء وضع صورة الجنب الشمال');
+      return;
+    }
   }
   formaPhotos[id]=data;
   try{localStorage.setItem('forma_progress_photos',JSON.stringify(formaPhotos));render()}
@@ -1566,7 +1609,7 @@ function deleteProgressPhoto(id){delete formaPhotos[id];localStorage.setItem('fo
 let inbodyResultVisible=false,inbodyData=null;
 async function inbodyAnalyze(){
  const rq=bodyReq();
- if(!rq.ok){alert('لسه ناقص: '+rq.miss.join(' · '));return}
+ if(!rq.ok){alert(bodyReqMsg());return}
  if(!P){alert('احفظ بيانات العميل الأول من صفحة الملف الشخصي.');return}
  const waistRaw=Number(document.getElementById('ib-waist')?.value||0);
  const waist=(waistRaw>=20&&waistRaw<=200)?waistRaw:null; // محيط الخصر اختياري
@@ -1642,7 +1685,7 @@ function blendFat(vis,h,w,age,isMale,waist){
 }
 async function bodyPhotoEstimate(){
   const rq=bodyReq();
-  if(!rq.ok){alert('لسه ناقص: '+rq.miss.join(' · '));return}
+  if(!rq.ok){alert(bodyReqMsg());return}
   const src=formaPhotos.front||formaPhotos.back||formaPhotos.right||formaPhotos.left;
   if(bodyBusy)return;bodyBusy=true;
   bodyStatus('⏳ بفحص الصورة… قد يستغرق أول تشغيل وقتًا أطول');
@@ -1677,22 +1720,21 @@ async function bodyPhotoEstimate(){
 }
 
 function bodyReq(){
- const miss=[];
- const ph=FORMA_VIEWS.filter(([id])=>!formaPhotos[id]).map(x=>x[2]);
- if(ph.length)miss.push('صور: '+ph.join('، '));
+ const photosOk=FORMA_VIEWS.every(([id])=>!!formaPhotos[id]);
  const h=Number(P&&P.h),w=Number(P&&P.w),age=Number(P&&P.a);
- const bad=[];
- if(!(h>=50&&h<=250))bad.push('الطول');
- if(!(w>=2&&w<=350))bad.push('الوزن');
- if(!(age>=2))bad.push('السن');
- if(!P||(P.sx!=='m'&&P.sx!=='f'))bad.push('النوع');
- if(bad.length)miss.push('بيانات الملف: '+bad.join('، '));
- return {ok:!miss.length,miss};
+ const dataOk=(h>=50&&h<=250)&&(w>=2&&w<=350)&&(age>=2)&&!!P&&(P.sx==='m'||P.sx==='f');
+ return {ok:photosOk&&dataOk,photosOk,dataOk};
+}
+function bodyReqMsg(){
+ const r=bodyReq();
+ if(r.ok)return '';
+ if(!r.photosOk)return 'الرجاء وضع جميع الصور المطلوبة';
+ return 'الرجاء استكمال بيانات الملف الشخصي أول';
 }
 function bodyReqHtml(){
  const r=bodyReq();
  if(r.ok)return '<p class=note id="ib-req" style="color:#34d399">✅ كل الصور والبيانات مكتملة — اضغط «احسب».</p>';
- return '<p class=note id="ib-req" style="color:#fbbf24">⚠️ لسه ناقص: '+r.miss.join(' · ')+'</p>';
+ return '<p class=note id="ib-req" style="color:#fbbf24">⚠️ '+bodyReqMsg()+'</p>';
 }
 function inBodyHtml(){
  const esc=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1825,7 +1867,7 @@ function render(){const v=$('#v');if(!P){v.innerHTML='';return}
 if(tab=='lab'){v.innerHTML=labHtml()}
 if(tab=='food'){v.innerHTML=nfFoodTab()}
 if(tab=='recipes'){v.innerHTML=nfLibHtml()}
-if(tab=='foods'){v.innerHTML=foodDbHtml()} if(tab=='progress'){v.innerHTML=progressHtml()} if(tab=='inbody'){v.innerHTML=inBodyHtml();faceDetLoad().catch(()=>{})}
+if(tab=='foods'){v.innerHTML=foodDbHtml()} if(tab=='progress'){v.innerHTML=progressHtml()} if(tab=='inbody'){v.innerHTML=inBodyHtml();faceDetLoad().catch(()=>{});poseDetLoad().catch(()=>{})}
 if(tab=='food'&&canWeek())v.innerHTML+=`<div class=card><div id=fo class=ai></div><button class=btn onclick="weekPlan()">${t('aiweek')}</button></div>`;
 if(tab=='split'){const r=rec(P);v.innerHTML=SP.map((s,i)=>`<div class=card><h2>${tr(SPN,s.n)}<span class=tag>${LG=='en'?s.d.replace('أيام','days'):s.d}</span>${i==r?`<span class=rec>${t('rec')}</span>`:''}</h2>${s.days.map((d,j)=>`<p style="margin:6px 0"><b>${j+1}. ${tr(DN,d[0])}</b><br><span class=chips>${d[1].split(',').map(g=>`<button class=chip onclick="fg='${g}';go('ex')">${gn(g)}</button>`).join('')}</span></p>`).join('')}</div>`).join('')}
 if(tab=='ex'){const tg=`<div class=chips><button class="chip ${xm=='gym'?'on':''}" onclick="xm='gym';render()">🏋️ ${R('الجيم','Gym')}</button><button class="chip ${xm=='home'?'on':''}" onclick="xm='home';render()">🏠 ${R('البيت','Home')}</button></div>`;
