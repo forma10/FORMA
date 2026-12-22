@@ -1550,7 +1550,7 @@ async function bodyPhotoEstimate(){
   let src=null;for(const id of ids){if(formaPhotos[id]){src=formaPhotos[id];break}}
   if(!src){bodyStatus('ارفع صورة الجسم الأول.');return}
   if(bodyBusy)return;bodyBusy=true;
-  bodyStatus('⏳ بفحص الصورة بموديل الأكلات العالمي… قد يستغرق أول تشغيل وقتًا أطول لتحميل النموذج');
+  bodyStatus('⏳ بفحص الصورة… قد يستغرق أول تشغيل وقتًا أطول');
   try{
     await labPrime();
     const isMale=P?P.sx!=='f':true;
