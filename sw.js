@@ -1,5 +1,5 @@
 /* FORMA service worker - offline app shell */
-const VERSION = 'forma-2026-12-17-13';
+const VERSION = 'forma-2026-12-22-fast';
 const PRECACHE = 'forma-precache-' + VERSION;
 const RUNTIME = 'forma-runtime-' + VERSION;
 const CORE = [
@@ -12,6 +12,10 @@ const CORE = [
 "./icon-512.png",
 "./icon-maskable-512.png",
 "./apple-touch-icon-180.png",
+"./app.js?v=fast-2026-12-22"
+];
+
+const CORE_IMG = [
 "./img/00efd22d2f.webp",
 "./img/0199d48f0a.webp",
 "./img/0351a32632.webp",
@@ -184,6 +188,15 @@ self.addEventListener('install', function (event) {
     await Promise.all(CORE.map(function (url) {
       return cache.add(new Request(url, { cache: 'reload' })).catch(function () {});
     }));
+    // الصور: تتحمّل بعد شل التطبيق وبعدد تحميلات محدود، عشان ماتزاحمش فتح الموقع
+    var i = 0;
+    async function worker() {
+      while (i < CORE_IMG.length) {
+        var url = CORE_IMG[i++];
+        try { await cache.add(new Request(url, { cache: 'reload' })); } catch (e) {}
+      }
+    }
+    await Promise.all([worker(), worker(), worker()]);
     await self.skipWaiting();
   })());
 });
