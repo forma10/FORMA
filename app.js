@@ -1492,13 +1492,12 @@ function photoGalleryHtml(){
 async function photoHasFace(src){
   try{
     await labPrime();
-    const LB='a photo of a person seen from behind showing their back';
-    const LF1="a photo of a person's face";
-    const LF2='a close-up photo of a face';
-    const out=await clipPipe(src,[LB,LF1,LF2],{hypothesis_template:'this is {}'});
-    const g={};out.forEach(o=>{g[o.label]=o.score});
-    const back=g[LB]||0,face=Math.max(g[LF1]||0,g[LF2]||0);
-    return face>0.4&&face>back*1.2;
+    const BODY=['a photo of a very lean body with visible muscle definition','a photo of a lean body with a flat stomach','a photo of a body with average body fat','a photo of a body with a large belly','a photo of a body with a very large belly'];
+    const FACE=['a close-up photo of a human face','a headshot portrait of a person'];
+    const out=await clipPipe(src,BODY.concat(FACE),{hypothesis_template:'this is {}'});
+    let body=0,face=0;
+    out.forEach(o=>{ if(FACE.indexOf(o.label)>=0) face+=o.score; else body+=o.score });
+    return face>0.5&&face>body*1.5;
   }catch(e){return false}
 }
 function saveProgressPhoto(id,file){
