@@ -1,5 +1,5 @@
 /* FORMA service worker - offline app shell */
-const VERSION = 'forma-2026-12-22-fast7';
+const VERSION = 'forma-2026-12-22-fast8';
 const PRECACHE = 'forma-precache-' + VERSION;
 const RUNTIME = 'forma-runtime-' + VERSION;
 const CORE = [
@@ -199,6 +199,11 @@ self.addEventListener('activate', function (event) {
       if (k !== PRECACHE && k !== RUNTIME) return caches.delete(k);
     }));
     await self.clients.claim();
+    // أي صفحة مفتوحة دلوقتي تتحدّث فورًا على النسخة الجديدة
+    try {
+      const cls = await self.clients.matchAll({ type: 'window' });
+      for (const c of cls) { try { await c.navigate(c.url); } catch (e) {} }
+    } catch (e) {}
     // الصور: تتحمّل بعد ما التطبيق يشتغل وبعدد تحميلات محدود، عشان ماتزاحمش فتح الموقع
     const cache = await caches.open(PRECACHE);
     var i = 0;
