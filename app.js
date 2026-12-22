@@ -1554,20 +1554,38 @@ function poseDetLoad(){
  })().catch(e=>{poseDetP=null;throw e});
  return poseDetP;
 }
+function poseRead(im,det){
+ const r=det.detect(im);
+ const L=(r&&r.landmarks&&r.landmarks[0])||null;
+ if(!L)return null;
+ const smx=(L[11].x+L[12].x)/2,smy=(L[11].y+L[12].y)/2;
+ const hmx=(L[23].x+L[24].x)/2,hmy=(L[23].y+L[24].y)/2;
+ const torso=Math.hypot(smx-hmx,smy-hmy);
+ if(!(torso>0.02))return null;
+ return {sw:Math.hypot(L[11].x-L[12].x,L[11].y-L[12].y)/torso,nose:(L[0].x-smx)/torso};
+}
+function poseSquare(im){
+ const w=im.naturalWidth||im.width,h=im.naturalHeight||im.height;
+ const s=Math.min(w,h);
+ const c=document.createElement('canvas');
+ c.width=c.height=Math.max(1,Math.round(s));
+ c.getContext('2d').drawImage(im,(w-s)/2,(h-s)/2,s,s,0,0,c.width,c.height);
+ return c;
+}
 async function poseInfo(src){
  try{
   const det=await poseDetLoad();
   const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
-  const r=det.detect(im);
-  const L=(r&&r.landmarks&&r.landmarks[0])||null;
-  if(!L)return null;
-  const smx=(L[11].x+L[12].x)/2,smy=(L[11].y+L[12].y)/2;
-  const hmx=(L[23].x+L[24].x)/2,hmy=(L[23].y+L[24].y)/2;
-  const torso=Math.hypot(smx-hmx,smy-hmy);
-  if(!(torso>0.02))return null;
-  const sw=Math.hypot(L[11].x-L[12].x,L[11].y-L[12].y)/torso;
-  const nose=(L[0].x-smx)/torso;
-  return {sw,nose,side:sw<0.45&&Math.abs(nose)>0.16,dir:nose>0?'right':'left'};
+  const reads=[poseRead(poseSquare(im),det),poseRead(im,det)].filter(Boolean);
+  if(!reads.length)return null;
+  const cand=reads.filter(r=>r.sw<0.5&&Math.abs(r.nose)>=0.2);
+  let side=false,dir=null;
+  if(cand.length){
+    const dirs=Array.from(new Set(cand.map(r=>r.nose>0?'right':'left')));
+    if(dirs.length===1){side=true;dir=dirs[0]}
+  }
+  const frontal=reads.some(r=>r.sw>=0.8&&Math.abs(r.nose)<0.12);
+  return {sw:reads[0].sw,nose:reads[0].nose,side,dir,frontal};
  }catch(e){return null}
 }
 async function saveProgressPhoto(id,file){
@@ -1584,7 +1602,7 @@ async function saveProgressPhoto(id,file){
     st('⏳ بيفحص الصورة…');
     const bad=await photoHasFace(data);
     let frontal=false;
-    if(!bad){const pi=await poseInfo(data);frontal=!!(pi&&pi.sw>=0.8&&Math.abs(pi.nose)<0.12)}
+    if(!bad){const pi=await poseInfo(data);frontal=!!(pi&&pi.frontal)}
     st('');
     if(bad||frontal){alert('الرجاء وضع الصورة بالظهر وليس بالوجه');return}
   }
