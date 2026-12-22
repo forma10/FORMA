@@ -1580,7 +1580,12 @@ async function clipBodyBand(src){
     if(bi<0)return null;
     const score=top.score||0,pad=score<0.35?3:0;
     const lo=Math.max(3,bands[bi][1]-pad),hi=Math.min(55,bands[bi][2]+pad);
-    return {lo,hi,mid:(lo+hi)/2,score};
+    // مركز موزون بدرجات كل النطاقات بدل ما نقفز على النطاق الأعلى
+    let wsum=0,msum=0;
+    out.forEach(o=>{const b=bands.find(x=>x[0]===o.label);if(b){wsum+=o.score;msum+=o.score*((b[1]+b[2])/2)}});
+    let wmid=wsum>0?msum/wsum:(lo+hi)/2;
+    wmid=Math.max(lo-1,Math.min(hi+1,wmid));
+    return {lo,hi,mid:wmid,top:(lo+hi)/2,score};
   }catch(e){return null}
 }
 function blendFat(vis,h,w,age,isMale,waist){
