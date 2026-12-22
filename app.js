@@ -1492,134 +1492,39 @@ function photoGalleryHtml(){
  ${formaPhotos[id]?`<img src="${formaPhotos[id]}" alt="${label}" style="width:100%;max-height:230px;object-fit:contain">`:`<span class=note>لم تتم إضافة صورة</span>`}
  </div>
  <input type=file accept="image/*" onchange="saveProgressPhoto('${id}',this.files[0])" aria-label="اختيار صورة من المعرض">
- <span class=note id="ph-st-${id}" style="display:block;margin-top:6px"></span>
  ${formaPhotos[id]?`<button class="btn s" onclick="deleteProgressPhoto('${id}')">حذف الصورة</button>`:''}
  </div>`).join('')}</div>
  <p class=note>اضغط «اختيار ملف» ثم اختر الصور من معرض الصور على جهازك. الصور تبقى على هذا الجهاز والمتصفح فقط.</p>
  </div>`;
 }
-/* كاشف وجوه حقيقي (MediaPipe BlazeFace) — يتحمّل بس لما تفتح شاشة تحليل الجسم */
-let faceDetP=null;
-const FACE_MODEL='https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_full_range/float16/1/blaze_face_full_range.tflite';
-function faceDetLoad(){
- if(faceDetP)return faceDetP;
- faceDetP=(async()=>{
-  let mod;
-  try{mod=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0/+esm')}
-  catch(e){mod=await import('https://esm.sh/@mediapipe/tasks-vision@1.5.0')}
-  let fs;
-  try{fs=await mod.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0/wasm')}
-  catch(e){fs=await mod.FilesetResolver.forVisionTasks('https://esm.sh/@mediapipe/tasks-vision@1.5.0/wasm')}
-  const mk=async(del)=>await mod.FaceDetector.createFromOptions(fs,{baseOptions:{modelAssetPath:FACE_MODEL,delegate:del},runningMode:'IMAGE',minDetectionConfidence:0.3});
-  try{return await mk('GPU')}catch(e){return await mk('CPU')}
- })().catch(e=>{faceDetP=null;throw e});
- return faceDetP;
-}
-function faceSquare(im,fx,fy,fw,fh){
- const w=im.width,h=im.height;
- let sx=w*fx,sy=h*fy,sw=w*fw,sh=h*fh;
- const s=Math.min(sw,sh);
- sx+=(sw-s)/2;sy+=(sh-s)/2;
- const c=document.createElement('canvas');
- c.width=c.height=Math.max(1,Math.round(s));
- c.getContext('2d').drawImage(im,sx,sy,s,s,0,0,c.width,c.height);
- return c;
-}
-async function photoHasFace(src){
+async function decodePhoto(file){
  try{
-  const det=await faceDetLoad();
-  const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
-  const passes=[[0,0,1,1],[0,0,1,0.5],[0.15,0.15,0.7,0.6]];
-  for(const p of passes){
-   const r=det.detect(faceSquare(im,p[0],p[1],p[2],p[3]));
-   const ds=(r&&r.detections)||[];
-   for(const d of ds){const sc=(d.categories&&d.categories[0]&&d.categories[0].score)||0;if(sc>=0.72)return true}
-  }
-  return false;
- }catch(e){return false}
-}
-const POSE_MODEL='https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
-let poseDetP=null;
-function poseDetLoad(){
- if(poseDetP)return poseDetP;
- poseDetP=(async()=>{
-  let mod;
-  try{mod=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0/+esm')}
-  catch(e){mod=await import('https://esm.sh/@mediapipe/tasks-vision@1.5.0')}
-  let fs;
-  try{fs=await mod.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0/wasm')}
-  catch(e){fs=await mod.FilesetResolver.forVisionTasks('https://esm.sh/@mediapipe/tasks-vision@1.5.0/wasm')}
-  const mk=async(del)=>await mod.PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:POSE_MODEL,delegate:del},runningMode:'IMAGE',numPoses:1,minPoseDetectionConfidence:0.3});
-  try{return await mk('GPU')}catch(e){return await mk('CPU')}
- })().catch(e=>{poseDetP=null;throw e});
- return poseDetP;
-}
-function poseRead(im,det){
- const r=det.detect(im);
- const L=(r&&r.landmarks&&r.landmarks[0])||null;
- if(!L)return null;
- const smx=(L[11].x+L[12].x)/2,smy=(L[11].y+L[12].y)/2;
- const hmx=(L[23].x+L[24].x)/2,hmy=(L[23].y+L[24].y)/2;
- const torso=Math.hypot(smx-hmx,smy-hmy);
- if(!(torso>0.02))return null;
- return {sw:Math.hypot(L[11].x-L[12].x,L[11].y-L[12].y)/torso,nose:(L[0].x-smx)/torso};
-}
-function poseSquare(im){
- const w=im.naturalWidth||im.width,h=im.naturalHeight||im.height;
- const s=Math.min(w,h);
- const c=document.createElement('canvas');
- c.width=c.height=Math.max(1,Math.round(s));
- c.getContext('2d').drawImage(im,(w-s)/2,(h-s)/2,s,s,0,0,c.width,c.height);
- return c;
-}
-async function poseInfo(src){
- try{
-  const det=await poseDetLoad();
-  const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
-  const reads=[poseRead(poseSquare(im),det),poseRead(im,det)].filter(Boolean);
-  if(!reads.length)return null;
-  const cand=reads.filter(r=>r.sw<0.5&&Math.abs(r.nose)>=0.2);
-  let side=false,dir=null;
-  if(cand.length){
-    const dirs=Array.from(new Set(cand.map(r=>r.nose>0?'right':'left')));
-    if(dirs.length===1){side=true;dir=dirs[0]}
-  }
-  const frontal=reads.some(r=>r.sw>=0.8&&Math.abs(r.nose)<0.12);
-  return {sw:reads[0].sw,nose:reads[0].nose,side,dir,frontal};
- }catch(e){return null}
+  if(window.createImageBitmap){return await createImageBitmap(file,{imageOrientation:'from-image'})}
+ }catch(e){}
+ return await new Promise((ok,no)=>{
+  const i=new Image();
+  i.onload=()=>ok(i);
+  i.onerror=()=>no(new Error('decode'));
+  i.src=URL.createObjectURL(file);
+ });
 }
 async function saveProgressPhoto(id,file){
  if(!file)return;
  if(!file.type.startsWith('image/')){alert('اختار صورة فقط');return}
- const st=t=>{const el=document.getElementById('ph-st-'+id);if(el)el.textContent=t};
- const reader=new FileReader();
- reader.onload=()=>{const img=new Image();img.onload=async()=>{
-  const max=900,scale=Math.min(1,max/Math.max(img.width,img.height));
-  const c=document.createElement('canvas');c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
-  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-  const data=c.toDataURL('image/jpeg',.72);
-  if(id==='back'){
-    st('⏳ بيفحص الصورة…');
-    const bad=await photoHasFace(data);
-    let frontal=false;
-    if(!bad){const pi=await poseInfo(data);frontal=!!(pi&&pi.frontal)}
-    st('');
-    if(bad||frontal){alert('الرجاء وضع الصورة بالظهر وليس بالوجه');return}
-  }
-  if(id==='right'||id==='left'){
-    st('⏳ بيفحص الصورة…');
-    const pi=await poseInfo(data);
-    st('');
-    if(pi&&pi.side&&pi.dir!==id){
-      alert(id==='right'?'الصورة دي من الجنب الشمال — الرجاء وضع صورة الجنب اليمين':'الصورة دي من الجنب اليمين — الرجاء وضع صورة الجنب الشمال');
-      return;
-    }
-  }
-  formaPhotos[id]=data;
-  try{localStorage.setItem('forma_progress_photos',JSON.stringify(formaPhotos));render()}
-  catch(e){delete formaPhotos[id];alert('مساحة التخزين غير كافية. احذف صورة قديمة وجرب صورة أصغر.')}
- };img.src=reader.result};
- reader.readAsDataURL(file);
+ let src=null;
+ try{src=await decodePhoto(file)}catch(e){src=null}
+ if(!src){alert('مش قادر أفتح الصورة. جرّب صورة JPG أو PNG من الكاميرا أو المعرض.');return}
+ const w=src.width||src.naturalWidth||0,h=src.height||src.naturalHeight||0;
+ if(!w||!h){alert('مش قادر أفتح الصورة. جرّب صورة تانية.');return}
+ const max=1100,scale=Math.min(1,max/Math.max(w,h));
+ const c=document.createElement('canvas');
+ c.width=Math.max(1,Math.round(w*scale));c.height=Math.max(1,Math.round(h*scale));
+ c.getContext('2d').drawImage(src,0,0,c.width,c.height);
+ try{if(src.close)src.close()}catch(e){}
+ const data=c.toDataURL('image/jpeg',.8);
+ formaPhotos[id]=data;
+ try{localStorage.setItem('forma_progress_photos',JSON.stringify(formaPhotos));render()}
+ catch(e){delete formaPhotos[id];alert('مساحة التخزين غير كافية. احذف صورة قديمة وجرب صورة أصغر.')}
 }
 function deleteProgressPhoto(id){delete formaPhotos[id];localStorage.setItem('forma_progress_photos',JSON.stringify(formaPhotos));render()}
 
@@ -1673,8 +1578,11 @@ function bodyFatNum(h,w,age,isMale,waist){
 }
 function bodyStatus(t){const el=document.getElementById('ib-photo-status');if(el)el.textContent=t}
 async function clipBodyBand(src){
+  if(!clipPipe){
+    try{await labPrime()}
+    catch(e1){await new Promise(r=>setTimeout(r,900));await labPrime()}
+  }
   try{
-    await labPrime();
     const isMale=P?P.sx!=='f':true;
     const bands=isMale?BODY_M:BODY_F;
     const labels=bands.map(b=>b[0]).concat(BODY_NO);
@@ -1701,15 +1609,39 @@ function blendFat(vis,h,w,age,isMale,waist){
   let est=vis.mid*wv+numeric*(1-wv);
   return Math.max(vis.lo-2,Math.min(vis.hi+2,est));
 }
+async function bodySrc1024(src){
+ const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('decode'));i.src=src});
+ const w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,max=1024;
+ if(Math.max(w,h)<=max)return src;
+ const k=max/Math.max(w,h);
+ const c=document.createElement('canvas');
+ c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
+ c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+ return c.toDataURL('image/jpeg',.85);
+}
 async function bodyPhotoEstimate(){
   const rq=bodyReq();
   if(!rq.ok){alert(bodyReqMsg());return}
   const src=formaPhotos.front||formaPhotos.back||formaPhotos.right||formaPhotos.left;
+  if(!src){bodyStatus('ارفع صورة الجسم الأول.');return}
   if(bodyBusy)return;bodyBusy=true;
-  bodyStatus('⏳ بفحص الصورة… قد يستغرق أول تشغيل وقتًا أطول');
+  bodyStatus('⏳ بفحص الصورة… أول مرة بيحمّل الموديل فممكن تاخد شوية');
   try{
-    const vis=await clipBodyBand(src);
-    if(!vis){bodyStatus('مش جسم واضح، جرّب صورة كاملة من قدام.');bodyBusy=false;return}
+    let img;
+    try{img=await bodySrc1024(src)}
+    catch(e){bodyBusy=false;bodyStatus('مش قادر أقرا الصورة دي. جرّب صورة JPG من الكاميرا.');return}
+    let vis=null,loadFail=false;
+    for(let attempt=0;attempt<2&&!vis;attempt++){
+      try{vis=await clipBodyBand(img)}
+      catch(e){loadFail=true;await new Promise(r=>setTimeout(r,800))}
+    }
+    if(!vis){
+      bodyBusy=false;
+      bodyStatus(loadFail
+        ?'مش قادر أحمّل موديل التحليل. اتأكد إن النت شغال وجرّب تاني.'
+        :'مش لاقي جسم واضح في الصورة. جرّب صورة كاملة من قدام في نور كويس.');
+      return;
+    }
     const isMale=P?P.sx!=='f':true;
     const lo=vis.lo,hi=vis.hi,mid=vis.mid;
     const h=P?Number(P.h):0,w=P?Number(P.w):0,age=P?Number(P.a):0;
@@ -1723,7 +1655,7 @@ async function bodyPhotoEstimate(){
     const musclePct=haveW&&muscleMass!=null?muscleMass/w*100:(100-est)*muscleShare;
     const waterPct=haveW&&waterMass!=null?waterMass/w*100:(100-est)*0.73;
     const bmi=haveW&&haveH?w/((h/100)*(h/100)):null;
-    inbodyData={photos:ids.filter(id=>formaPhotos[id]).length,age:age||'—',height:haveH?h:'—',weight:haveW?w:'—',
+    inbodyData={photos:FORMA_VIEWS.filter(v=>!!formaPhotos[v[0]]).length,age:age||'—',height:haveH?h:'—',weight:haveW?w:'—',
       sex:P?(P.sx==='f'?'أنثى':'ذكر'):'—',waist:waist||'',
       bmi:bmi?bmi.toFixed(1):'—',waistHeight:waist&&haveH?(waist/h*100).toFixed(1):'—',
       fat:Math.round(est),fatRange:`بين ${Math.round(lo)}% و${Math.round(hi)}%`,fatMass:fatMass!=null?fatMass.toFixed(1):'—',
@@ -1734,9 +1666,12 @@ async function bodyPhotoEstimate(){
     inbodyResultVisible=true;bodyBusy=false;
     bodyStatus('');
     render();
-  }catch(e){bodyBusy=false;bodyStatus('مش قادر أقرا الصورة، جرّب تاني.')}
+  }catch(e){
+    bodyBusy=false;
+    try{console.error('bodyPhotoEstimate',e)}catch(_){}
+    bodyStatus('حصلت مشكلة وأنا بحسب. جرّب تاني أو ارفع صورة أوضح.');
+  }
 }
-
 function bodyReq(){
  const photosOk=FORMA_VIEWS.every(([id])=>!!formaPhotos[id]);
  const h=Number(P&&P.h),w=Number(P&&P.w),age=Number(P&&P.a);
@@ -1872,12 +1807,19 @@ function labManualHtml(){if(!L.calc||!L.picked)return '';const m=LAB_MEALS[L.d],
 function labCalc(){const m=LAB_MEALS[L.d],g=m[7]*L.n*L.s,z=g/100,f0=m[5]*z,f=f0*(1+(L.r-1)*2);return{g:Math.round(g),k:m[2]*z+(f-f0)*9,p:m[3]*z,c:m[4]*z,f}}
 function labRng(v,st){const a=Math.round(v*.85/st)*st,b=Math.round(v*1.15/st)*st;return a==b?String(a):a+'–'+b}
 function labAddDiary(){try{const _p=mealPhotoData,_d=L.d;if(_p)labSig(_p).then(sg=>labMemAdd(sg,_d))}catch(e){}const m=LAB_MEALS[L.d],r=labCalc();formaMeals.unshift({id:Date.now(),day:labToday(),name:m[1]+' ('+L.n+' '+m[6]+')',g:r.g,k:+r.k.toFixed(1),p:+r.p.toFixed(1),c:+r.c.toFixed(1),f:+r.f.toFixed(1)});labSave();L.added=true;render()}
+function labSearch(){
+ const el=document.getElementById('lab-q');
+ if(el)labQ=(el.value||'').trim();
+ render();
+ const r=document.getElementById('lab-list');
+ if(r&&r.scrollIntoView)r.scrollIntoView({block:'nearest'});
+}
 function labHtml0(){const m=LAB_MEALS[L.d],r=labCalc(),SZ=[['صغير',.75],['وسط',1],['كبير',1.3]],RC=[['خفيف',.9],['عادي',1],['دسم',1.15]],has=!!mealPhotoData;
 const res=has&&L.gem?labGemHtml():has&&!L.ok&&(L.busy||L.sug)?labSugHtml():has?`<div id="lab-res" style="margin-top:12px"><h2 style="font-size:20px">📋 تحليل الصورة (تقديري)</h2><p class="note">التعرّف يتم على جهازك بنماذج صور مجانية: Food-101 للأكلات العالمية المعروفة، وCLIP للأصناف الإقليمية. راجع اسم الأكلة والكمية قبل الحفظ؛ النتيجة تقديرية وليست قياسًا دقيقًا.</p><div class="m"><div><b style="font-size:17px;color:#22c55e">${labRng(r.p,1)}</b><span>بروتين (جم)</span></div><div><b style="font-size:15px">${labRng(r.k,5)}</b><span>سعرة</span></div><div><b style="font-size:15px">${labRng(r.c,1)}</b><span>كارب (جم)</span></div><div><b style="font-size:15px">${labRng(r.f,1)}</b><span>دهون (جم)</span></div></div><p class="note">${m[0]} ${esc(m[1])} • ${L.n} ${m[6]} • ≈ ${r.g} جم</p>${labExtra(r,m)}<button class="btn" onclick="labAddDiary()">${L.added?'✅ اتضافت ليوميات النهاردة':'➕ ضيفها ليوميات الأكل'}</button></div>`:'';
 const CUIS=[['all','الكل'],['intl','عالمي'],['eg','مصري'],['gulf','خليجي'],['lev','شامي'],['mag','مغربي'],['iq','عراقي']];
 if(!labCnSet)labCnInit();
 const labIdx=LAB_MEALS.map((x,i)=>i).filter(i=>labCn=='all'?true:(labCn=='intl'?!LAB_CN[i]:LAB_CN[i]==labCn)).filter(i=>{const q=nz(labQ);return !q||nz(LAB_MEALS[i][1]).includes(q)});
-const ctl=`<div class="card"><h2>✏️ اختار الصنف والكمية</h2><input placeholder="ابحث عن أكلة... (كبسة، محشي، شاورما)" value="${esc(labQ).replace(/"/g,'&quot;')}" oninput="labQ=this.value;render()" style="margin-bottom:8px"><div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:8px">${CUIS.map(c=>`<button class="chip ${labCn==c[0]?'on':''}" style="flex:none;white-space:nowrap" onclick="labCn='${c[0]}';render()">${c[1]}${c[0]=='all'?'':' ('+(c[0]=='intl'?LAB_CN.filter(x=>!x).length:labCuisineCount(c[0]))+')'}</button>`).join('')}</div><div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:8px">${labIdx.length?labIdx.map(i=>{const x=LAB_MEALS[i];return `<button class="chip ${L.picked&&L.d==i?'on':''}" style="flex:none;white-space:nowrap" onclick="labPick(${i})">${x[0]} ${x[1]}</button>`}).join(''):'<span class="note">مفيش نتايج، جرّب كلمة تانية</span>'}</div><label>الكمية (${m[6]})</label><div class="ctr"><button class="ck" onclick="labSet('n',Math.max(.5,L.n-.5))">−</button><b>${L.n}</b><button class="ck" onclick="labSet('n',Math.min(20,L.n+.5))">+</button></div><label>الحجم</label><div class="chips">${SZ.map(x=>`<button class="chip ${L.s==x[1]?'on':''}" onclick="labSet('s',${x[1]})">${x[0]}</button>`).join('')}</div><label>الدسامة</label><div class="chips">${RC.map(x=>`<button class="chip ${L.r==x[1]?'on':''}" onclick="labSet('r',${x[1]})">${x[0]}</button>`).join('')}</div><button class="btn lab-calc ${L.picked?'':'dim'}" ${L.picked?'':'disabled'} style="margin-top:14px;width:100%" onclick="L.calc=true;render();setTimeout(()=>{const e=document.getElementById('lab-manual');e&&e.scrollIntoView({behavior:'smooth',block:'center'})},60)">🧮 حساب الأكلة</button>${L.picked?'':'<p class="note" style="text-align:center;margin:6px 0 0">اختار الأكلة الأول عشان الزرار يشتغل</p>'}</div>${labManualHtml()}`;
+const ctl=`<div class="card"><h2>✏️ اختار الصنف والكمية</h2><input id="lab-q" placeholder="ابحث عن أكلة... (كبسة، محشي، شاورما)" value="${esc(labQ).replace(/"/g,'&quot;')}" onkeydown="if(event.key==='Enter'){event.preventDefault();labSearch()}" style="margin-bottom:8px"><button class="btn s" onclick="labSearch()">🔍 بحث</button><div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:8px">${CUIS.map(c=>`<button class="chip ${labCn==c[0]?'on':''}" style="flex:none;white-space:nowrap" onclick="labCn='${c[0]}';render()">${c[1]}${c[0]=='all'?'':' ('+(c[0]=='intl'?LAB_CN.filter(x=>!x).length:labCuisineCount(c[0]))+')'}</button>`).join('')}</div><div id="lab-list" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:8px">${labIdx.length?labIdx.map(i=>{const x=LAB_MEALS[i];return `<button class="chip ${L.picked&&L.d==i?'on':''}" style="flex:none;white-space:nowrap" onclick="labPick(${i})">${x[0]} ${x[1]}</button>`}).join(''):'<span class="note">الأكلة مش موجودة</span>'}</div><label>الكمية (${m[6]})</label><div class="ctr"><button class="ck" onclick="labSet('n',Math.max(.5,L.n-.5))">−</button><b>${L.n}</b><button class="ck" onclick="labSet('n',Math.min(20,L.n+.5))">+</button></div><label>الحجم</label><div class="chips">${SZ.map(x=>`<button class="chip ${L.s==x[1]?'on':''}" onclick="labSet('s',${x[1]})">${x[0]}</button>`).join('')}</div><label>الدسامة</label><div class="chips">${RC.map(x=>`<button class="chip ${L.r==x[1]?'on':''}" onclick="labSet('r',${x[1]})">${x[0]}</button>`).join('')}</div><button class="btn lab-calc ${L.picked?'':'dim'}" ${L.picked?'':'disabled'} style="margin-top:14px;width:100%" onclick="L.calc=true;render();setTimeout(()=>{const e=document.getElementById('lab-manual');e&&e.scrollIntoView({behavior:'smooth',block:'center'})},60)">🧮 حساب الأكلة</button>${L.picked?'':'<p class="note" style="text-align:center;margin:6px 0 0">اختار الأكلة الأول عشان الزرار يشتغل</p>'}</div>${labManualHtml()}`;
 
 return `<div class="card" style="background:radial-gradient(circle at 0 0,#e11d2e35,transparent 45%),radial-gradient(circle at 100% 100%,#2b6bff35,transparent 50%),#12121d;border:1px solid #2b6bff55"><h2>🍽️ تحليل الأكل</h2><div class="m m2" style="gap:10px"><label class="btn" style="display:block;text-align:center;cursor:pointer;margin-top:0">📷 صوّر الأكل<input type="file" accept="image/*" capture="environment" onchange="loadMealPhoto(this)" style="display:none"></label><label class="btn s" style="display:block;text-align:center;cursor:pointer;margin-top:0">🖼️ من الاستوديو<input type="file" accept="image/*" onchange="loadMealPhoto(this)" style="display:none"></label></div>${has?`<img src="${mealPhotoData}" alt="صورة الوجبة" style="width:100%;max-height:300px;object-fit:contain;border-radius:14px;margin-top:12px"><button class="btn s" style="margin-top:8px" onclick="mealPhotoData='';render()">حذف الصورة</button>`:''}${res}</div>${ctl}`}
 
@@ -1885,7 +1827,7 @@ function render(){const v=$('#v');if(!P){v.innerHTML='';return}
 if(tab=='lab'){v.innerHTML=labHtml()}
 if(tab=='food'){v.innerHTML=nfFoodTab()}
 if(tab=='recipes'){v.innerHTML=nfLibHtml()}
-if(tab=='foods'){v.innerHTML=foodDbHtml()} if(tab=='progress'){v.innerHTML=progressHtml()} if(tab=='inbody'){v.innerHTML=inBodyHtml();faceDetLoad().catch(()=>{});poseDetLoad().catch(()=>{})}
+if(tab=='foods'){v.innerHTML=foodDbHtml()} if(tab=='progress'){v.innerHTML=progressHtml()} if(tab=='inbody'){v.innerHTML=inBodyHtml()}
 if(tab=='food'&&canWeek())v.innerHTML+=`<div class=card><div id=fo class=ai></div><button class=btn onclick="weekPlan()">${t('aiweek')}</button></div>`;
 if(tab=='split'){const r=rec(P);v.innerHTML=SP.map((s,i)=>`<div class=card><h2>${tr(SPN,s.n)}<span class=tag>${LG=='en'?s.d.replace('أيام','days'):s.d}</span>${i==r?`<span class=rec>${t('rec')}</span>`:''}</h2>${s.days.map((d,j)=>`<p style="margin:6px 0"><b>${j+1}. ${tr(DN,d[0])}</b><br><span class=chips>${d[1].split(',').map(g=>`<button class=chip onclick="fg='${g}';go('ex')">${gn(g)}</button>`).join('')}</span></p>`).join('')}</div>`).join('')}
 if(tab=='ex'){const tg=`<div class=chips><button class="chip ${xm=='gym'?'on':''}" onclick="xm='gym';render()">🏋️ ${R('الجيم','Gym')}</button><button class="chip ${xm=='home'?'on':''}" onclick="xm='home';render()">🏠 ${R('البيت','Home')}</button></div>`;
