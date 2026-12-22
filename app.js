@@ -1489,15 +1489,31 @@ function photoGalleryHtml(){
  <p class=note>اضغط «اختيار ملف» ثم اختر الصور من معرض الصور على جهازك. الصور تبقى على هذا الجهاز والمتصفح فقط.</p>
  </div>`;
 }
+async function photoHasFace(src){
+  try{
+    await labPrime();
+    const LB='a photo of a person seen from behind showing their back';
+    const LF1="a photo of a person's face";
+    const LF2='a close-up photo of a face';
+    const out=await clipPipe(src,[LB,LF1,LF2],{hypothesis_template:'this is {}'});
+    const g={};out.forEach(o=>{g[o.label]=o.score});
+    const back=g[LB]||0,face=Math.max(g[LF1]||0,g[LF2]||0);
+    return face>0.4&&face>back*1.2;
+  }catch(e){return false}
+}
 function saveProgressPhoto(id,file){
  if(!file)return;
  if(!file.type.startsWith('image/')){alert('اختار صورة فقط');return}
  const reader=new FileReader();
- reader.onload=()=>{const img=new Image();img.onload=()=>{
+ reader.onload=()=>{const img=new Image();img.onload=async()=>{
   const max=900,scale=Math.min(1,max/Math.max(img.width,img.height));
   const c=document.createElement('canvas');c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
   c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-  formaPhotos[id]=c.toDataURL('image/jpeg',.72);
+  const data=c.toDataURL('image/jpeg',.72);
+  if(id==='back'){
+    try{ if(await photoHasFace(data)){ alert('الرجاء وضع الصورة بالظهر وليس بالوجه'); return } }catch(e){}
+  }
+  formaPhotos[id]=data;
   try{localStorage.setItem('forma_progress_photos',JSON.stringify(formaPhotos));render()}
   catch(e){delete formaPhotos[id];alert('مساحة التخزين غير كافية. احذف صورة قديمة وجرب صورة أصغر.')}
  };img.src=reader.result};
@@ -1511,14 +1527,14 @@ function inbodyAnalyze(){
  const missing=FORMA_VIEWS.filter(([id])=>!formaPhotos[id]).map(x=>x[2]);
  if(missing.length){alert('ارفع الصور الأربع الأول: '+missing.join('، '));return}
  if(!P){alert('احفظ بيانات العميل الأول من صفحة الملف الشخصي.');return}
- const waist=Number(document.getElementById('ib-waist')?.value||0);
- if(!(waist>=20&&waist<=200)){alert('اكتب محيط الخصر بالسنتيمتر (من 20 إلى 200).');return}
+ const waistRaw=Number(document.getElementById('ib-waist')?.value||0);
+ const waist=(waistRaw>=20&&waistRaw<=200)?waistRaw:null; // محيط الخصر اختياري
  const h=Number(P.h),w=Number(P.w),age=Number(P.a),heightM=h/100;
  if(!(h>=50&&h<=250&&w>=2&&w<=350&&age>=2)){alert('راجع السن والطول والوزن في الملف الشخصي.');return}
  const bmi=w/(heightM*heightM),isMale=P.sx==='m';
- // RFM-style waist/height estimate: changing waist now recalculates fat and all dependent masses.
- // This population formula is not validated for young children and is not a direct body-composition measurement.
- let fat=(isMale?64:76)-20*(h/waist);
+ // Body-fat estimate: waist/height (RFM) blended with BMI+age+sex when the waist is given,
+ // BMI+age+sex only when it is not. Population formulas, not a body-composition measurement.
+ let fat=bodyFatNum(h,w,age,isMale,waist).fat;
  fat=Math.max(3,Math.min(60,fat));
  const fatMass=w*fat/100,leanMass=w-fatMass;
  // Rough display estimates only; not measured skeletal muscle or total body water.
@@ -1526,9 +1542,9 @@ function inbodyAnalyze(){
  const muscleMass=leanMass*muscleShare;
  const waterMass=leanMass*0.73;
  const musclePct=muscleMass/w*100,waterPct=waterMass/w*100;
- const waistHeight=waist/h;
- const method='تقدير حسابي تجريبي يعتمد على الطول ومحيط الخصر والنوع. المعادلة ليست معتمدة لتقييم الأطفال، ولا تمثل قياس جهاز InBody.';
- inbodyData={photos:4,age,height:h,weight:w,sex:isMale?'ذكر':P.sx==='f'?'أنثى':'—',waist,bmi:bmi.toFixed(1),waistHeight:(waistHeight*100).toFixed(1),fat:fat.toFixed(1),fatMass:fatMass.toFixed(1),leanMass:leanMass.toFixed(1),musclePct:musclePct.toFixed(1),muscleMass:muscleMass.toFixed(1),waterPct:waterPct.toFixed(1),waterMass:waterMass.toFixed(1),method,created:new Date().toLocaleString(LG=='en'?'en-GB':'ar-EG')};
+ const waistHeight=waist?waist/h:null;
+ const method=(waist?'تقدير حسابي يعتمد على الطول والوزن والسن والنوع ومحيط الخصر. ':'تقدير حسابي يعتمد على الطول والوزن والسن والنوع (من غير محيط الخصر). ')+'المعادلة ليست معتمدة لتقييم الأطفال، ولا تمثل قياس جهاز InBody.';
+ inbodyData={photos:4,age,height:h,weight:w,sex:isMale?'ذكر':P.sx==='f'?'أنثى':'—',waist:waist||'',bmi:bmi.toFixed(1),waistHeight:waistHeight?(waistHeight*100).toFixed(1):'—',fat:fat.toFixed(1),fatMass:fatMass.toFixed(1),leanMass:leanMass.toFixed(1),musclePct:musclePct.toFixed(1),muscleMass:muscleMass.toFixed(1),waterPct:waterPct.toFixed(1),waterMass:waterMass.toFixed(1),method,created:new Date().toLocaleString(LG=='en'?'en-GB':'ar-EG')};
  inbodyResultVisible=true;render();
 }
 
@@ -1544,6 +1560,13 @@ const BODY_F=[['a photo of a very lean woman with extremely low body fat and vis
 ['a photo of a woman with a very large belly and very high body fat',37,45]];
 const BODY_NO=['a photo of food on a plate','a photo of a room or furniture','a photo of a landscape or street','a screenshot of a phone screen'];
 let bodyBusy=false;
+function bodyFatNum(h,w,age,isMale,waist){
+  const bmi=w/((h/100)*(h/100));
+  const deur=1.20*bmi+0.23*age-10.8*(isMale?1:0)-5.4;
+  let fat=deur,src='deur';
+  if(waist&&waist>=20&&waist<=200){const rfm=(isMale?64:76)-20*(h/waist);fat=rfm*0.6+deur*0.4;src='rfm'}
+  return {fat:Math.max(3,Math.min(55,fat)),bmi,deur,rfm:src=='rfm'?fat:null};
+}
 function bodyStatus(t){const el=document.getElementById('ib-photo-status');if(el)el.textContent=t}
 async function bodyPhotoEstimate(){
   const ids=FORMA_VIEWS.map(v=>v[0]);
@@ -1562,21 +1585,32 @@ async function bodyPhotoEstimate(){
     const score=top.score||0,pad=score<0.35?3:0;
     const lo=Math.max(3,bands[bi][1]-pad),hi=Math.min(55,bands[bi][2]+pad),mid=(lo+hi)/2;
     const h=P?Number(P.h):0,w=P?Number(P.w):0,age=P?Number(P.a):0;
-    const haveW=w>=2&&w<=350,haveH=h>=50&&h<=250;
-    const fatMass=haveW?w*mid/100:null,leanMass=haveW?w-fatMass:null;
+    const haveW=w>=2&&w<=350,haveH=h>=50&&h<=250,haveAge=age>=2;
+    const waistRaw=Number((document.getElementById('ib-waist')||{}).value||0);
+    const waist=(waistRaw>=20&&waistRaw<=200)?waistRaw:null;
+    let est=mid;
+    if(haveW&&haveH&&haveAge){
+      const bmiV=w/((h/100)*(h/100));
+      let numeric=bodyFatNum(h,w,age,isMale,waist).fat;
+      if(mid<=13&&bmiV>=23.5&&!waist) numeric=Math.min(numeric,mid+4);
+      const wv=0.55+0.3*Math.min(1,Math.max(0,(score-0.3)/0.4));
+      est=mid*wv+numeric*(1-wv);
+    }
+    est=Math.max(lo-2,Math.min(hi+2,est));
+    const fatMass=haveW?w*est/100:null,leanMass=haveW?w-fatMass:null;
     const muscleShare=isMale?0.50:0.45;
     const muscleMass=leanMass!=null?leanMass*muscleShare:null,waterMass=leanMass!=null?leanMass*0.73:null;
-    const musclePct=haveW&&muscleMass!=null?muscleMass/w*100:(100-mid)*muscleShare;
-    const waterPct=haveW&&waterMass!=null?waterMass/w*100:(100-mid)*0.73;
+    const musclePct=haveW&&muscleMass!=null?muscleMass/w*100:(100-est)*muscleShare;
+    const waterPct=haveW&&waterMass!=null?waterMass/w*100:(100-est)*0.73;
     const bmi=haveW&&haveH?w/((h/100)*(h/100)):null;
     inbodyData={photos:ids.filter(id=>formaPhotos[id]).length,age:age||'—',height:haveH?h:'—',weight:haveW?w:'—',
-      sex:P?(P.sx==='f'?'أنثى':'ذكر'):'—',waist:'',
-      bmi:bmi?bmi.toFixed(1):'—',waistHeight:'—',
-      fat:Math.round(mid),fatRange:`بين ${Math.round(lo)}% و${Math.round(hi)}%`,fatMass:fatMass!=null?fatMass.toFixed(1):'—',
+      sex:P?(P.sx==='f'?'أنثى':'ذكر'):'—',waist:waist||'',
+      bmi:bmi?bmi.toFixed(1):'—',waistHeight:waist&&haveH?(waist/h*100).toFixed(1):'—',
+      fat:Math.round(est),fatRange:`بين ${Math.round(lo)}% و${Math.round(hi)}%`,fatMass:fatMass!=null?fatMass.toFixed(1):'—',
       leanMass:leanMass!=null?leanMass.toFixed(1):'—',
       musclePct:musclePct.toFixed(1),muscleMass:muscleMass!=null?muscleMass.toFixed(1):'—',
       waterPct:waterPct.toFixed(1),waterMass:waterMass!=null?waterMass.toFixed(1):'—',
-      method:'تقدير من الصورة بالذكاء الاصطناعي. النطاق مبني على شكل الجسم في الصورة'+(haveW?' وعلى وزنك المسجل':'')+'. ده تقدير تقريبي وليس قياس جهاز.'};
+      method:'تقدير من شكل الجسم في الصورة'+(haveW&&haveH&&haveAge?' مع الوزن والطول والسن'+(waist?' ومحيط الخصر':''):'')+'. تقدير تقريبي وليس قياس جهاز.'};
     inbodyResultVisible=true;bodyBusy=false;
     bodyStatus('');
     render();
