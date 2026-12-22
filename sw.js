@@ -1,5 +1,5 @@
 /* FORMA service worker - offline app shell */
-const VERSION = 'forma-2026-12-22-fast4';
+const VERSION = 'forma-2026-12-22-fast5';
 const PRECACHE = 'forma-precache-' + VERSION;
 const RUNTIME = 'forma-runtime-' + VERSION;
 const CORE = [
@@ -188,15 +188,6 @@ self.addEventListener('install', function (event) {
     await Promise.all(CORE.map(function (url) {
       return cache.add(new Request(url, { cache: 'reload' })).catch(function () {});
     }));
-    // الصور: تتحمّل بعد شل التطبيق وبعدد تحميلات محدود، عشان ماتزاحمش فتح الموقع
-    var i = 0;
-    async function worker() {
-      while (i < CORE_IMG.length) {
-        var url = CORE_IMG[i++];
-        try { await cache.add(new Request(url, { cache: 'reload' })); } catch (e) {}
-      }
-    }
-    await Promise.all([worker(), worker(), worker()]);
     await self.skipWaiting();
   })());
 });
@@ -208,6 +199,16 @@ self.addEventListener('activate', function (event) {
       if (k !== PRECACHE && k !== RUNTIME) return caches.delete(k);
     }));
     await self.clients.claim();
+    // الصور: تتحمّل بعد ما التطبيق يشتغل وبعدد تحميلات محدود، عشان ماتزاحمش فتح الموقع
+    const cache = await caches.open(PRECACHE);
+    var i = 0;
+    async function worker() {
+      while (i < CORE_IMG.length) {
+        var url = CORE_IMG[i++];
+        try { await cache.add(new Request(url, { cache: 'reload' })); } catch (e) {}
+      }
+    }
+    await Promise.all([worker(), worker(), worker()]);
   })());
 });
 
@@ -266,6 +267,36 @@ async function cacheFirst(request) {
   }
 }
 
+async function networkFirstNav(request, fallbackUrl) {
+  const cache = await caches.open(PRECACHE);
+  try {
+    const fresh = await Promise.race([
+      fetch(request),
+      new Promise(function (_, rej) { setTimeout(function () { rej(new Error('timeout')); }, 3000); })
+    ]);
+    if (fresh && fresh.ok) cache.put(request, fresh.clone()).catch(function () {});
+    return fresh;
+  } catch (e) {
+    let hit = await cache.match(request, { ignoreSearch: true });
+    if (!hit && fallbackUrl) hit = await cache.match(fallbackUrl, { ignoreSearch: true });
+    if (hit) return hit;
+    return new Response('', { status: 503, statusText: 'offline' });
+  }
+}
+
+async function staleExact(request) {
+  const cache = await caches.open(PRECACHE);
+  const hit = await cache.match(request);
+  const net = fetch(request).then(function (r) {
+    if (r && r.ok) cache.put(request, r.clone()).catch(function () {});
+    return r;
+  }).catch(function () { return null; });
+  if (hit) return hit;
+  const fresh = await net;
+  if (fresh) return fresh;
+  return new Response('', { status: 503, statusText: 'offline' });
+}
+
 self.addEventListener('fetch', function (event) {
   const request = event.request;
   if (request.method !== 'GET') return;
@@ -280,12 +311,17 @@ self.addEventListener('fetch', function (event) {
 
   if (request.mode === 'navigate') {
     const fb = /\/quiz\.html$/.test(url.pathname) ? './quiz.html' : './index.html';
-    event.respondWith(cacheThenUpdate(request, fb));
+    event.respondWith(networkFirstNav(request, fb));
     return;
   }
 
   if (/(^|\/)(config|plans)\.json$|(^|\/)(install|account)\.js$/.test(url.pathname)) {
     event.respondWith(networkFirst(request));
+    return;
+  }
+
+  if (/(^|\/)(app|cen)\.js$/.test(url.pathname)) {
+    event.respondWith(staleExact(request));
     return;
   }
 

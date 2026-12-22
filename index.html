@@ -697,6 +697,16 @@ if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
     navigator.serviceWorker.register('sw.js').catch(function () {});
   });
+  var hadCtrl = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+    if (!hadCtrl) return;
+    try {
+      var last = +sessionStorage.getItem('forma_sw_u') || 0;
+      if (Date.now() - last < 15000) return;
+      sessionStorage.setItem('forma_sw_u', Date.now());
+    } catch (e) {}
+    location.reload();
+  });
 }
 </script>
 <script src="install.js?v=forma-2026-12-12-6" defer></script>
