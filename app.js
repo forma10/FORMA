@@ -1430,20 +1430,16 @@ function splash(){
   const setP=v=>{if(bar)bar.style.width=v+'%';if(num)num.textContent=Math.round(v)+'%'};
   const t0=window.__SP_T0||performance.now();
   const MIN=850,HOLD=90;
-  let finished=false;
   const iv=setInterval(()=>{
-    if(finished){clearInterval(iv);return}
     const el=performance.now()-t0;
+    if(el>=MIN){clearInterval(iv);return}
     setP(Math.min(HOLD,el/MIN*HOLD));
-    if(el>=MIN)clearInterval(iv);
   },50);
-  const done=()=>{
-    if(finished)return;finished=true;clearInterval(iv);
-    const el=performance.now()-t0;
-    const wait=Math.max(0,MIN-el);
-    setTimeout(()=>{setP(100);setTimeout(()=>{if(P)hideSp();else onboard()},150)},wait);
-  };
-  done();
+  const el0=performance.now()-t0;
+  setTimeout(()=>{
+    clearInterval(iv);setP(100);
+    setTimeout(()=>{if(P)hideSp();else onboard()},150);
+  },Math.max(0,MIN-el0));
 }
 function hideSp(){const s=$('#sp');s.classList.add('out');setTimeout(()=>{s.style.display='none'},500)}
 function onboard(cur){onb=true;const s=$('#sp');s.style.display='flex';s.classList.remove('out');s.classList.remove('spl');s.innerHTML=`<div class=sp-in><div style="width:min(55vw,220px)">${logo()}</div><div class="card ob"><h2>${t('intro')}</h2><p class=note>${t('intro2')}</p>${lgSel()}${form(cur||{})}<button class=btn onclick="save(1)">${t('calc')}</button><p class=note style="margin-top:10px">${t('disc')}</p></div></div>`}
