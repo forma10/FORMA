@@ -1431,18 +1431,17 @@ function splash(){
   const t0=window.__SP_T0||performance.now();
   const MIN=850,HOLD=90;
   let finished=false;
-  const paint=()=>{
-    if(finished)return;
+  const iv=setInterval(()=>{
+    if(finished){clearInterval(iv);return}
     const el=performance.now()-t0;
     setP(Math.min(HOLD,el/MIN*HOLD));
-    if(el<MIN)requestAnimationFrame(paint);
-  };
-  requestAnimationFrame(paint);
+    if(el>=MIN)clearInterval(iv);
+  },50);
   const done=()=>{
-    if(finished)return;finished=true;
+    if(finished)return;finished=true;clearInterval(iv);
     const el=performance.now()-t0;
     const wait=Math.max(0,MIN-el);
-    setTimeout(()=>{setP(100);setTimeout(()=>{if(P)hideSp();else onboard()},200)},wait);
+    setTimeout(()=>{setP(100);setTimeout(()=>{if(P)hideSp();else onboard()},150)},wait);
   };
   done();
 }
