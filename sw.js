@@ -1,5 +1,5 @@
 /* FORMA service worker - offline app shell */
-const VERSION = 'forma-2026-12-22-fast6';
+const VERSION = 'forma-2026-12-22-fast7';
 const PRECACHE = 'forma-precache-' + VERSION;
 const RUNTIME = 'forma-runtime-' + VERSION;
 const CORE = [
@@ -271,7 +271,7 @@ async function networkFirstNav(request, fallbackUrl) {
   const cache = await caches.open(PRECACHE);
   try {
     const fresh = await Promise.race([
-      fetch(request, { cache: 'reload' }),
+      fetch(new Request(request.url, { cache: 'reload' })),
       new Promise(function (_, rej) { setTimeout(function () { rej(new Error('timeout')); }, 3000); })
     ]);
     if (fresh && fresh.ok) cache.put(request, fresh.clone()).catch(function () {});
