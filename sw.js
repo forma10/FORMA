@@ -1,5 +1,5 @@
 /* FORMA service worker - offline app shell */
-const VERSION = 'forma-2026-12-22-fast9';
+const VERSION = 'forma-2026-12-22-fast10';
 const PRECACHE = 'forma-precache-' + VERSION;
 const RUNTIME = 'forma-runtime-' + VERSION;
 const CORE = [
@@ -199,8 +199,9 @@ self.addEventListener('activate', function (event) {
       if (k !== PRECACHE && k !== RUNTIME) return caches.delete(k);
     }));
     await self.clients.claim();
-    // أي صفحة مفتوحة دلوقتي تتحدّث فورًا على النسخة الجديدة
+    // أي صفحة مفتوحة دلوقتي تتحدّث فورًا على النسخة الجديدة (بعد ما التحميل يخلص)
     try {
+      await new Promise(function (r) { setTimeout(r, 2000); });
       const cls = await self.clients.matchAll({ type: 'window' });
       for (const c of cls) { try { await c.navigate(c.url); } catch (e) {} }
     } catch (e) {}
