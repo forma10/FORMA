@@ -1523,7 +1523,7 @@ function deleteProgressPhoto(id){delete formaPhotos[id];localStorage.setItem('fo
 
 
 let inbodyResultVisible=false,inbodyData=null;
-function inbodyAnalyze(){
+async function inbodyAnalyze(){
  const missing=FORMA_VIEWS.filter(([id])=>!formaPhotos[id]).map(x=>x[2]);
  if(missing.length){alert('ارفع الصور الأربع الأول: '+missing.join('، '));return}
  if(!P){alert('احفظ بيانات العميل الأول من صفحة الملف الشخصي.');return}
@@ -1532,9 +1532,11 @@ function inbodyAnalyze(){
  const h=Number(P.h),w=Number(P.w),age=Number(P.a),heightM=h/100;
  if(!(h>=50&&h<=250&&w>=2&&w<=350&&age>=2)){alert('راجع السن والطول والوزن في الملف الشخصي.');return}
  const bmi=w/(heightM*heightM),isMale=P.sx==='m';
- // Body-fat estimate: waist/height (RFM) blended with BMI+age+sex when the waist is given,
- // BMI+age+sex only when it is not. Population formulas, not a body-composition measurement.
- let fat=bodyFatNum(h,w,age,isMale,waist).fat;
+ // Body-fat estimate: photo shape (when the model can read it) blended with
+ // waist/height (RFM) + BMI/age/sex. Population formulas, not a body-composition measurement.
+ let vis=null;
+ if(clipPipe){ try{ toast('⏳ بقدّر من الصور…'); vis=await clipBodyBand(formaPhotos.front||formaPhotos.back); }catch(e){} }
+ let fat=vis?blendFat(vis,h,w,age,isMale,waist):bodyFatNum(h,w,age,isMale,waist).fat;
  fat=Math.max(3,Math.min(60,fat));
  const fatMass=w*fat/100,leanMass=w-fatMass;
  // Rough display estimates only; not measured skeletal muscle or total body water.
@@ -1543,7 +1545,7 @@ function inbodyAnalyze(){
  const waterMass=leanMass*0.73;
  const musclePct=muscleMass/w*100,waterPct=waterMass/w*100;
  const waistHeight=waist?waist/h:null;
- const method=(waist?'تقدير حسابي يعتمد على الطول والوزن والسن والنوع ومحيط الخصر. ':'تقدير حسابي يعتمد على الطول والوزن والسن والنوع (من غير محيط الخصر). ')+'المعادلة ليست معتمدة لتقييم الأطفال، ولا تمثل قياس جهاز InBody.';
+ const method=(vis?'تقدير من شكل الجسم في الصور':'تقدير حسابي')+(waist?' مع الطول والوزن والسن ومحيط الخصر':' مع الطول والوزن والسن (من غير محيط الخصر)')+'، تقدير تقريبي وليس قياس جهاز InBody.';
  inbodyData={photos:4,age,height:h,weight:w,sex:isMale?'ذكر':P.sx==='f'?'أنثى':'—',waist:waist||'',bmi:bmi.toFixed(1),waistHeight:waistHeight?(waistHeight*100).toFixed(1):'—',fat:fat.toFixed(1),fatMass:fatMass.toFixed(1),leanMass:leanMass.toFixed(1),musclePct:musclePct.toFixed(1),muscleMass:muscleMass.toFixed(1),waterPct:waterPct.toFixed(1),waterMass:waterMass.toFixed(1),method,created:new Date().toLocaleString(LG=='en'?'en-GB':'ar-EG')};
  inbodyResultVisible=true;render();
 }
@@ -1568,12 +1570,7 @@ function bodyFatNum(h,w,age,isMale,waist){
   return {fat:Math.max(3,Math.min(55,fat)),bmi,deur,rfm:src=='rfm'?fat:null};
 }
 function bodyStatus(t){const el=document.getElementById('ib-photo-status');if(el)el.textContent=t}
-async function bodyPhotoEstimate(){
-  const ids=FORMA_VIEWS.map(v=>v[0]);
-  let src=null;for(const id of ids){if(formaPhotos[id]){src=formaPhotos[id];break}}
-  if(!src){bodyStatus('ارفع صورة الجسم الأول.');return}
-  if(bodyBusy)return;bodyBusy=true;
-  bodyStatus('⏳ بفحص الصورة… قد يستغرق أول تشغيل وقتًا أطول');
+async function clipBodyBand(src){
   try{
     await labPrime();
     const isMale=P?P.sx!=='f':true;
@@ -1581,22 +1578,38 @@ async function bodyPhotoEstimate(){
     const labels=bands.map(b=>b[0]).concat(BODY_NO);
     const out=await clipPipe(src,labels,{hypothesis_template:'this is {}'});
     const top=out[0],bi=bands.findIndex(b=>b[0]===top.label);
-    if(bi<0){bodyStatus('مش جسم واضح، جرّب صورة كاملة من قدام.');bodyBusy=false;return}
+    if(bi<0)return null;
     const score=top.score||0,pad=score<0.35?3:0;
-    const lo=Math.max(3,bands[bi][1]-pad),hi=Math.min(55,bands[bi][2]+pad),mid=(lo+hi)/2;
+    const lo=Math.max(3,bands[bi][1]-pad),hi=Math.min(55,bands[bi][2]+pad);
+    return {lo,hi,mid:(lo+hi)/2,score};
+  }catch(e){return null}
+}
+function blendFat(vis,h,w,age,isMale,waist){
+  const num=bodyFatNum(h,w,age,isMale,waist).fat;
+  if(!vis)return num;
+  let numeric=num;
+  const bmiV=w/((h/100)*(h/100));
+  if(vis.mid<=13&&bmiV>=23.5&&!waist) numeric=Math.min(numeric,vis.mid+4);
+  const wv=0.55+0.3*Math.min(1,Math.max(0,(vis.score-0.3)/0.4));
+  let est=vis.mid*wv+numeric*(1-wv);
+  return Math.max(vis.lo-2,Math.min(vis.hi+2,est));
+}
+async function bodyPhotoEstimate(){
+  const ids=FORMA_VIEWS.map(v=>v[0]);
+  let src=null;for(const id of ids){if(formaPhotos[id]){src=formaPhotos[id];break}}
+  if(!src){bodyStatus('ارفع صورة الجسم الأول.');return}
+  if(bodyBusy)return;bodyBusy=true;
+  bodyStatus('⏳ بفحص الصورة… قد يستغرق أول تشغيل وقتًا أطول');
+  try{
+    const vis=await clipBodyBand(src);
+    if(!vis){bodyStatus('مش جسم واضح، جرّب صورة كاملة من قدام.');bodyBusy=false;return}
+    const isMale=P?P.sx!=='f':true;
+    const lo=vis.lo,hi=vis.hi,mid=vis.mid;
     const h=P?Number(P.h):0,w=P?Number(P.w):0,age=P?Number(P.a):0;
     const haveW=w>=2&&w<=350,haveH=h>=50&&h<=250,haveAge=age>=2;
     const waistRaw=Number((document.getElementById('ib-waist')||{}).value||0);
     const waist=(waistRaw>=20&&waistRaw<=200)?waistRaw:null;
-    let est=mid;
-    if(haveW&&haveH&&haveAge){
-      const bmiV=w/((h/100)*(h/100));
-      let numeric=bodyFatNum(h,w,age,isMale,waist).fat;
-      if(mid<=13&&bmiV>=23.5&&!waist) numeric=Math.min(numeric,mid+4);
-      const wv=0.55+0.3*Math.min(1,Math.max(0,(score-0.3)/0.4));
-      est=mid*wv+numeric*(1-wv);
-    }
-    est=Math.max(lo-2,Math.min(hi+2,est));
+    const est=(haveW&&haveH&&haveAge)?blendFat(vis,h,w,age,isMale,waist):mid;
     const fatMass=haveW?w*est/100:null,leanMass=haveW?w-fatMass:null;
     const muscleShare=isMale?0.50:0.45;
     const muscleMass=leanMass!=null?leanMass*muscleShare:null,waterMass=leanMass!=null?leanMass*0.73:null;
