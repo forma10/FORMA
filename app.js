@@ -1799,7 +1799,7 @@ return `<div class="card streak"><div class=flame>${sk>0?'🔥':'💤'}</div><di
 <div class="m m3" style="margin-top:12px"><div><b>${sc}</b><span>${t('st_score')}</span></div><div><b>${stBest()}</b><span>${t('st_best')}</span></div><div><b>${stLevel(sc)}</b><span>${t('st_lvl')}</span></div></div>
 <div class=pbar><i style="width:${(sc%500)/5}%"></i></div><p class=note style="margin:0">${sc%500} / 500</p></div>
 <div class=card><h2>✅ ${t('st_today')}</h2><div class=pbar><i style="width:${tasks/7*100}%"></i></div><p class=note>${tasks==7?t('st_done'):t('st_left',{n:7-tasks})} • +${dayPts(k)} ${t('st_pts')}</p>
-<div class=task><span>💧 ${t('st_water')}</span><button class="ck ${d.w>=g?'on':''}" onclick="stWater()">${d.w>=g?'✓':''}</button></div>
+<div class=task><span>💧 ${t('st_water')} <span class=note style="margin-inline-start:6px">≈ ${(g*.25).toFixed(1)} ${LG=='en'?'L':'لتر'}</span></span><button class="ck ${d.w>=g?'on':''}" onclick="stWater()">${d.w>=g?'✓':''}</button></div>
 ${[0,1,2,3].map(i=>`<div class=task><span>🍽️ ${t('st_m'+i)}</span><button class="ck ${d.m[i]?'on':''}" onclick="stM(${i})">${d.m[i]?'✓':''}</button></div>`).join('')}
 <div class=task style="display:block"><span>🏋️ ${t('st_work')}</span><div class=chips>${[0,1,2].map(v=>`<button class="chip ${d.t==v?'on':''}" onclick="stT(${v})">${t('st_wk'+v)}</button>`).join('')}</div></div>
 <div class=task><span>😴 ${t('st_sleep')}</span><button class="ck ${d.s?'on':''}" onclick="stS()">${d.s?'✓':''}</button></div></div>
