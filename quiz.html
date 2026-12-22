@@ -416,6 +416,7 @@ body[data-scr="game"] .pauseBtn{display:flex}
     <div class="eBtns">
       <button class="eb gold" id="btnShare">شارك صورة نتيجتك</button>
       <button class="eb" id="btnAgain">العب تاني</button>
+      <button class="eb" id="btnHome">الرئيسية</button>
     </div>
   </div>
 </section>
@@ -949,6 +950,7 @@ $('#intro').addEventListener('click',beginRound);
 $('#btnStart').addEventListener('click',()=>startGame());
 $('#btnAgain').addEventListener('click',()=>startGame());
 $('#btnShare').addEventListener('click',shareResult);
+$('#btnHome').addEventListener('click',pauseHome);
 $('#pauseBtn').addEventListener('click',pauseOpen);
 $('#pauseResume').addEventListener('click',()=>pauseClose());
 $('#pauseQuit').addEventListener('click',pauseWithdraw);
