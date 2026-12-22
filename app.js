@@ -1426,10 +1426,25 @@ function splash(){
   if(!s.innerHTML.trim()){s.innerHTML=`<div class=spx><img src="${spImg}" alt=""><div class=spc><div class=spb><i id=spf></i></div><b id=spn>0%</b><p>${LG=='en'?'Loading the app ...':'جاري تحميل التطبيق ...'}</p></div></div>`}
   s.style.display='flex';s.classList.remove('out');s.classList.add('spl');
   const ptxt=s.querySelector('.spc p');if(ptxt)ptxt.textContent=(LG=='en'?'Loading the app ...':'جاري تحميل التطبيق ...');
-  let n=0;const iv=setInterval(()=>{n=Math.min(100,n+8);const f=$('#spf'),e=$('#spn');if(f)f.style.width=n+'%';if(e)e.textContent=n+'%';if(n>=100)clearInterval(iv)},60);
-  const done=()=>{clearInterval(iv);const f=$('#spf'),e=$('#spn');if(f)f.style.width='100%';if(e)e.textContent='100%';if(P)hideSp();else onboard()};
-  const t0=window.__SP_T0||0,el=t0?Math.max(0,performance.now()-t0):0;
-  setTimeout(done, el<320?320-el:0);
+  const bar=$('#spf'),num=$('#spn');
+  const setP=v=>{if(bar)bar.style.width=v+'%';if(num)num.textContent=Math.round(v)+'%'};
+  const t0=window.__SP_T0||performance.now();
+  const MIN=850,HOLD=90;
+  let finished=false;
+  const paint=()=>{
+    if(finished)return;
+    const el=performance.now()-t0;
+    setP(Math.min(HOLD,el/MIN*HOLD));
+    if(el<MIN)requestAnimationFrame(paint);
+  };
+  requestAnimationFrame(paint);
+  const done=()=>{
+    if(finished)return;finished=true;
+    const el=performance.now()-t0;
+    const wait=Math.max(0,MIN-el);
+    setTimeout(()=>{setP(100);setTimeout(()=>{if(P)hideSp();else onboard()},200)},wait);
+  };
+  done();
 }
 function hideSp(){const s=$('#sp');s.classList.add('out');setTimeout(()=>{s.style.display='none'},500)}
 function onboard(cur){onb=true;const s=$('#sp');s.style.display='flex';s.classList.remove('out');s.classList.remove('spl');s.innerHTML=`<div class=sp-in><div style="width:min(55vw,220px)">${logo()}</div><div class="card ob"><h2>${t('intro')}</h2><p class=note>${t('intro2')}</p>${lgSel()}${form(cur||{})}<button class=btn onclick="save(1)">${t('calc')}</button><p class=note style="margin-top:10px">${t('disc')}</p></div></div>`}
