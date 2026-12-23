@@ -290,12 +290,12 @@ nav#nav button.on span{color:#ff253f;filter:drop-shadow(0 0 7px #ff284f)}
 .sheet-cancel:active{transform:scale(.97)}
 
 #sp{background:#000!important;align-items:center;justify-content:center}#sp.spl{padding:0!important;overflow:hidden}#sp:not(.spl){justify-content:flex-start;-webkit-overflow-scrolling:touch}#sp:not(.spl) .sp-in{margin:auto;padding-bottom:30px}
-.spx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max(100vw,calc(100vh*390/844));height:max(100vh,calc(100vw*844/390));width:max(100vw,calc(100dvh*390/844));height:max(100dvh,calc(100vw*844/390))}
+.spx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max(100vw,calc(100vh*738/1600));height:max(100vh,calc(100vw*1600/738));width:max(100vw,calc(100dvh*738/1600));height:max(100dvh,calc(100vw*1600/738))}
 .spx img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
-.spb{position:absolute;left:20%;top:78.9%;width:59.75%;height:.95%;box-sizing:border-box;border-radius:99px;border:1px solid #4b4761;background:#07070f;overflow:hidden;box-shadow:0 0 6px #e11d2e45,0 0 8px #2b6bff45}
-.spb i{position:absolute;right:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#e11d2e,#a855f7,#2b6bff)}
-.spb u{position:absolute;left:0;top:0;bottom:0;width:100%;background:#07070f;text-decoration:none}
-#spn{position:absolute;left:50%;top:82.9%;transform:translate(-50%,-50%);font:800 18px Cairo,system-ui,-apple-system,sans-serif;color:#fff;line-height:1;letter-spacing:.5px;text-shadow:0 0 10px #ffffff40}
+.spc{position:absolute;left:14%;right:14%;top:79%;height:9.5%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#05050a 60%,#05050a00 78%);text-align:center}
+.spb{width:84%;height:14px;border-radius:9px;border:2px solid #3a3a52;background:#0a0a12;overflow:hidden;box-shadow:0 0 12px #e11d2e66,0 0 12px #2b6bff66}
+.spb i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e11d2e,#a855f7,#2b6bff);transition:width .09s linear}
+.spc b{font-size:20px;margin-top:8px}.spc p{margin:2px 0 0;color:#cfcfe0;font-size:15px}
 body{background:radial-gradient(circle at 0 20%,#e11d2e40,transparent 45%),radial-gradient(circle at 100% 60%,#2b6bff40,transparent 45%),var(--bg) fixed}
 .card{position:relative;border:0;border-radius:18px;background:linear-gradient(180deg,#12131fd9,#07080fe6);backdrop-filter:blur(10px);box-shadow:0 0 18px #e11d2e30,0 0 18px #2b6bff30}
 .card::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:linear-gradient(135deg,#ff2a3d,#2a2f55 45%,#2b6bff);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
@@ -695,33 +695,9 @@ nav#nav button.on span{filter:drop-shadow(0 0 7px #ff3158)!important}
 <main id="v"></main>
 <div id="bgb"></div><div class="sheet" id="sh"></div>
 <nav id="nav"></nav>
-<div id="sp" class="spl"><div class="spx"><img src="img/f0a2c6d914.webp" alt="" fetchpriority="high"><div class="spb"><i id="spf"></i><u id="spm"></u></div><b id="spn">0%</b></div></div>
-<script>
-/* شاشة التحميل: الصورة تغطي الشاشة، والبار والنسبة بيتحركوا 0% -> 100% في 3 ثواني */
-(function(){
-  var s=document.getElementById('sp');if(!s)return;
-  var art=s.querySelector('.spx'),img=s.querySelector('.spx img'),bar=document.getElementById('spf'),mask=document.getElementById('spm'),num=document.getElementById('spn');
-  var fired=false;
-  window.formaSplashDone=function(f){if(!f)return;if(fired){try{f()}catch(e){}}else{(window.__spQ=window.__spQ||[]).push(f)}};
-  function fin(){if(fired)return;fired=true;var q=window.__spQ||[];window.__spQ=[];for(var i=0;i<q.length;i++){try{q[i]()}catch(e){}}}
-  function fit(){if(art&&num)num.style.fontSize=Math.max(11,Math.round(art.clientWidth*0.0465))+'px'}
-  function setP(v){if(bar)bar.style.width=v+'%';if(mask)mask.style.width=(100-v)+'%';if(num)num.textContent=Math.round(v)+'%'}
-  fit();window.addEventListener('resize',fit);setP(0);
-  var t0=0,DUR=3000,go=false;
-  function step(){
-    var p=Math.min(100,(performance.now()-t0)/DUR*100);
-    setP(p);
-    if(p<100){requestAnimationFrame(step);return}
-    s.classList.add('out');
-    setTimeout(function(){s.style.display='none';fin()},480);
-  }
-  function start(){if(go)return;go=true;t0=performance.now();requestAnimationFrame(step)}
-  if(img){if(img.complete&&img.naturalWidth){start()}else{img.addEventListener('load',start);img.addEventListener('error',start)}}
-  setTimeout(start,1200);
-})();
-</script>
-<script src="account.js?v=restore2-2026-12-23" defer></script>
-<script src="app.js?v=splash3-2026-12-23" defer></script><script>
+<div id="sp" class="spl"><div class="spx"><img src="img/e23e3bc99e.webp" alt="" fetchpriority="high"><div class="spc"><div class="spb"><i id="spf"></i></div><b id="spn">0%</b><p>جاري تحميل التطبيق ...</p></div></div></div>
+<script src="account.js?v=import1-2026-12-23" defer></script>
+<script src="app.js?v=restore2-2026-12-23" defer></script><script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
     navigator.serviceWorker.register('sw.js').catch(function () {});
