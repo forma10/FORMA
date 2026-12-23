@@ -1417,29 +1417,11 @@ async function run(el,prompt){el.innerHTML=`<span class=note>${t('coachth')}</sp
 function logo(){return `<img src="img/5ce9acb668.webp" alt="فورمة" style="width:100%;display:block;-webkit-mask-image:radial-gradient(ellipse at center,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse at center,#000 62%,transparent 100%)">`}
 
 /* ===== شاشة البداية + أول مرة ===== */
-const SPIMG='img/e23e3bc99e.webp';
-function splash(){
-  let spSeen=0;try{spSeen=sessionStorage.getItem('forma_sp')?1:0;sessionStorage.setItem('forma_sp','1')}catch(e){}
-  const s=$('#sp');if(!s)return;
-  if(P&&spSeen){s.style.display='none';s.classList.add('out');return}
-  const spImg='img/e23e3bc99e.webp';
-  if(!s.innerHTML.trim()){s.innerHTML=`<div class=spx><img src="${spImg}" alt=""><div class=spc><div class=spb><i id=spf></i></div><b id=spn>0%</b><p>${LG=='en'?'Loading the app ...':'جاري تحميل التطبيق ...'}</p></div></div>`}
-  s.style.display='flex';s.classList.remove('out');s.classList.add('spl');
-  const ptxt=s.querySelector('.spc p');if(ptxt)ptxt.textContent=(LG=='en'?'Loading the app ...':'جاري تحميل التطبيق ...');
-  const bar=$('#spf'),num=$('#spn');
-  const setP=v=>{if(bar)bar.style.width=v+'%';if(num)num.textContent=Math.round(v)+'%'};
-  const t0=window.__SP_T0||performance.now();
-  const MIN=850,HOLD=90;
-  const iv=setInterval(()=>{
-    const el=performance.now()-t0;
-    if(el>=MIN){clearInterval(iv);return}
-    setP(Math.min(HOLD,el/MIN*HOLD));
-  },50);
-  const el0=performance.now()-t0;
-  setTimeout(()=>{
-    clearInterval(iv);setP(100);
-    setTimeout(()=>{if(P)hideSp();else onboard()},150);
-  },Math.max(0,MIN-el0));
+/* شاشة التحميل بقت في index.html نفسه (٣ ثواني)، وهنا بنستنى بس خلاصها قبل ما نكمل */
+function splash(done){
+  if(!done)return;
+  if(window.formaSplashDone){window.formaSplashDone(done);return}
+  try{done()}catch(e){}
 }
 function hideSp(){const s=$('#sp');s.classList.add('out');setTimeout(()=>{s.style.display='none'},500)}
 function onboard(cur){onb=true;const s=$('#sp');s.style.display='flex';s.classList.remove('out');s.classList.remove('spl');s.innerHTML=`<div class=sp-in><div style="width:min(55vw,220px)">${logo()}</div><div class="card ob"><h2>${t('intro')}</h2><p class=note>${t('intro2')}</p>${lgSel()}${form(cur||{})}<button class=btn onclick="save(1)">${t('calc')}</button><p class=note style="margin-top:10px">${t('disc')}</p></div></div>`}
@@ -2004,9 +1986,10 @@ function fmt(ms){ms=Math.max(0,ms);const s=Math.floor(ms/1e3);return`${Math.floo
 function subHtml(){if(AUTH&&AUTH.dev)return`<div class=card><h2>🎫 اشتراكاتي</h2><p>حساب المطور بدون مدة.</p><button class=btn onclick=devPanel()>🛠️ لوحة المطور</button></div>`;
 return`<div class="card streak"><h2>🎫 اشتراكاتي</h2><div class=snum id=cd style="font-size:24px">${fmt(left())}</div><p class=note>الوقت المتبقي</p><p>ينتهي في: <b>${new Date(AUTH.exp*1000).toLocaleDateString(LG=='en'?'en-GB':'ar-EG')}</b></p><button class=btn onclick=support()>📨 التواصل مع المطور</button><button class="btn s" onclick="go('home')">إلغاء / رجوع</button><button class="btn s" onclick=logout()>تسجيل الخروج</button></div>`}
 setInterval(()=>{if(LOGIN_ON&&AUTH&&!AUTH.dev&&left()<=0){expired();return}const e=$('#cd');if(e)e.textContent=fmt(left())},1000);
-function enter(){const g=$('#gate');if(g)g.style.display='none';ST=null;nav();if(P)render();splash()}
+function enter(){const g=$('#gate');if(g)g.style.display='none';ST=null;nav();if(P)render()}
 function canWeek(){if(!LOGIN_ON)return true;if(!AUTH)return false;if(AUTH.dev)return true;const r=LS.g('forma_sub_'+AUTH.user,null);return !!r&&subMins(r)>=30*1440}
-function boot(){if(SITE_OFF){offPage();return}if(!LOGIN_ON){if(needRestore()){restoreAsk();return}enter();return}if(!AUTH){gate();return}if(AUTH.dev){enter();return}const r=LS.g('forma_sub_'+AUTH.user,null);if(!r){AUTH=null;saveAuth();gate();return}AUTH.exp=Math.floor((r.start+subMins(r)*6e4)/1000);if(left()<=0){expired();return}if(needRestore()){restoreAsk();return}enter()}
+function boot(){splash(bootNow)}
+function bootNow(){if(SITE_OFF){offPage();return}if(!LOGIN_ON){if(needRestore()){restoreAsk();return}enter();return}if(!AUTH){gate();return}if(AUTH.dev){enter();return}const r=LS.g('forma_sub_'+AUTH.user,null);if(!r){AUTH=null;saveAuth();gate();return}AUTH.exp=Math.floor((r.start+subMins(r)*6e4)/1000);if(left()<=0){expired();return}if(needRestore()){restoreAsk();return}enter()}
 
 function weekPlan(){let el=$('#fo');if(!el){if(!canWeek()){toast(nfT('جدول الأسبوع الكامل متاح للاشتراك لمدة شهر أو أكتر','The full weekly plan needs a 1-month+ subscription'));return}const d=document.createElement('div');d.className='card';d.innerHTML='<div id=fo class=ai></div>';$('#v').appendChild(d);el=$('#fo')}const c=calc(P);if(CFG.key)run(el,t('weekp',{m:c.pr+'/'+c.c+'/'+c.f})+nfProfExtra());else el.innerHTML=md(weekLocal());el.scrollIntoView({behavior:'smooth',block:'start'})}
 function lst(){const ql=q.toLowerCase();if(xm=='home')return lstH(ql);const l=EX.filter(e=>(fg=='الكل'||e.g==fg)&&(e.n.includes(q)||e.en.toLowerCase().includes(ql)));$('#lst').innerHTML=l.map(e=>`<button class=ex onclick="info('${e.n}','${e.e}')"><span>${nm(e)}</span><span><span class=tag>${eq(e.e)}</span><span class=tag>${gn(e.g)}</span></span></button>`).join('')||`<p class=note>${t('nores')}</p>`}
