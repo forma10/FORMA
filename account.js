@@ -129,21 +129,28 @@
   window.bkImport = function (opts) {
     var first = !!(opts && opts.firstRun);
     var sh = document.getElementById('sh');
+    var brw = isIosUa() ? 'سفاري' : 'كروم';
     sh.className = 'sheet show';
     sh.style.zIndex = first ? '400' : '';
-    sh.innerHTML = '<h2>📥 استيراد نسخة</h2>' +
-      '<p class="note">الصق الكود اللي صدّرته من الجهاز التاني، أو اختار ملف النسخة. الاستيراد بيستبدل بيانات الجهاز ده بالنسخة.</p>' +
-      (first && isIosUa()
-        ? '<p class="note">مش معاك الكود؟ هاته من الموقع: افتح فورمة من سفاري ← ⚙️ الإعدادات ← «تصدير بياناتي» ← «نسخ الكود»، وارجع هنا والصقه. ولو نزّلت ملف النسخة: Files ← Downloads ← «اختار ملف النسخة» تحت.</p>'
-        : '') +
-      '<textarea id="bkI" dir="ltr" placeholder="FORMA1:..." style="width:100%;height:110px;font-size:11px;background:#0b0b13;color:#cfcfe0;border:1px solid #2a2a3d;border-radius:12px;padding:8px"></textarea>' +
-      '<input type="file" id="bkF" accept=".json,.txt,application/json" style="display:none">' +
-      '<button class="btn s" onclick="document.getElementById(\'bkF\').click()">اختار ملف النسخة (بيستورد لوحده)</button>' +
-      '<p class="note" id="bkFn"></p>' +
-      '<button class="btn" onclick="bkDoImport()">استيراد واستخدام النسخة</button>' +
+    sh.innerHTML = '<h2>📥 استيراد نسختي</h2>' +
+      '<p class="note">هيستبدل بيانات الجهاز ده بالنسخة القديمة.</p>' +
+      '<div style="border:1px solid #3f5d8c;background:linear-gradient(160deg,#132542,#0a1526);border-radius:15px;padding:12px 14px;margin:10px 0 14px">' +
+        '<b style="display:block;color:#8ec3ff;font-size:15px;margin-bottom:9px">مش معاك الكود؟ هاته كده:</b>' +
+        '<p class="note" style="margin:0 0 7px;line-height:1.95">١) افتح فورمة من <b style="color:#fff">' + brw + '</b> على نفس الموبايل.</p>' +
+        '<p class="note" style="margin:0 0 7px;line-height:1.95">٢) دوس <b style="color:#fff">⚙️ الإعدادات</b>.</p>' +
+        '<p class="note" style="margin:0 0 7px;line-height:1.95">٣) دوس <b style="color:#fff">«تصدير بياناتي»</b>.</p>' +
+        '<p class="note" style="margin:0 0 7px;line-height:1.95">٤) دوس <b style="color:#fff">«نسخ الكود»</b>.</p>' +
+        '<p class="note" style="margin:0;line-height:1.95">٥) ارجع هنا، والصق الكود في الصندوق اللي تحت.</p>' +
+      '</div>' +
+      '<label>الصق الكود هنا</label>' +
+      '<textarea id="bkI" dir="ltr" placeholder="FORMA1:..." style="width:100%;height:104px;font-size:11px;background:#0b0b13;color:#cfcfe0;border:1px solid #2a2a3d;border-radius:12px;padding:8px"></textarea>' +
+      '<button class="btn" onclick="bkDoImport()">✅ استيراد واستخدام النسخة</button>' +
       '<div id="bkFound" style="display:none;margin:10px 0 2px"><p class="note" style="color:#8fe3a8;margin:0 0 8px">لقيت نسختك في الحافظة، أستخدمها؟</p>' +
       '<button class="btn" style="margin-top:0" onclick="bkUseClip()">استخدم النسخة</button></div>' +
-      '<button class="btn" onclick="bkPasteGo()">📋 الصق نسختي واسترجعها</button>' +
+      '<p class="note" style="margin:16px 0 6px">ولو معاك ملف النسخة، اختاره من هنا بدل ما تلصق:</p>' +
+      '<input type="file" id="bkF" accept=".json,.txt,application/json" style="display:none">' +
+      '<button class="btn s" onclick="document.getElementById(\'bkF\').click()">📂 اختار ملف النسخة</button>' +
+      '<p class="note" id="bkFn"></p>' +
       '<p class="note" id="bkM2"></p>' +
       (first
         ? '<button class="btn s" onclick="bkSkipImport()">ابدأ من جديد</button>'
