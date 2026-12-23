@@ -1,5 +1,5 @@
 /* FORMA service worker - offline app shell */
-const VERSION = 'forma-2026-12-23-icon1';
+const VERSION = 'forma-2026-12-23-restore1';
 const PRECACHE = 'forma-precache-' + VERSION;
 const RUNTIME = 'forma-runtime-' + VERSION;
 const CORE = [
@@ -13,7 +13,7 @@ const CORE = [
 "./icon-maskable-512.png",
 "./apple-touch-icon-180.png",
 "./favicon-32.png",
-"./app.js?v=fast-2026-12-22t"
+"./app.js?v=restore-2026-12-23"
 ];
 
 const CORE_IMG = [

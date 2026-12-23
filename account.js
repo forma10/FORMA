@@ -146,7 +146,7 @@
       '<button class="btn" onclick="bkPasteGo()">📋 الصق نسختي واسترجعها</button>' +
       '<p class="note" id="bkM2"></p>' +
       (first
-        ? '<button class="btn s" onclick="bkSkipImport()">تخطي دلوقتي</button>'
+        ? '<button class="btn s" onclick="bkSkipImport()">ابدأ من جديد</button>'
         : '<button class="btn s" onclick="bkExport()">رجوع للتصدير</button>' +
           '<button class="btn s" onclick="bkCloseSheet()">إلغاء</button>');
     window.setTimeout(function () { window.bkReadClip(true); }, 350);
@@ -262,30 +262,7 @@
   window.bkSkipImport = function () {
     try { localStorage.setItem('forma_import_skip', '1'); } catch (e) {}
     window.bkCloseSheet();
+    try { if (window.formaRestoreDone) window.formaRestoreDone(); } catch (e) {}
   };
-  function standaloneMode() {
-    try {
-      return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
-    } catch (e) { return false; }
-  }
-  function noLocalData() {
-    try { return !localStorage.getItem('forma') && !localStorage.getItem('forma_auth'); } catch (e) { return false; }
-  }
-  try {
-    if (standaloneMode() && noLocalData() && !localStorage.getItem('forma_import_skip')) {
-      window.setTimeout(function () {
-        try {
-          if (!window.bkImport) return;
-          window.bkAutoRestore(function () {
-            try {
-              var sh = document.getElementById('sh');
-              if (!sh) return;
-              if (sh.className.indexOf('show') > -1) return;
-              window.bkImport({ firstRun: true });
-            } catch (e) {}
-          });
-        } catch (e) {}
-      }, 1400);
-    }
-  } catch (e) {}
+  /* سؤال النسخة القديمة بقى جوه التطبيق بعد تسجيل الدخول (app.js -> restoreAsk) */
 })();
