@@ -6,7 +6,7 @@
   var SALT = 'forma-sync-2026';
   var ADM = 'forma_adm_k';
   var st = { v: null, at: 0, u: '' };
-  var lastBeat = 0, lastSig = '', lastSub = 0, gone = 0;
+  var lastBeat = 0, lastSig = '', lastSub = 0, gone = 0, susShown = 0, lastAuth = '';
 
   function hx(s) {
     var h1 = 0x9e3779b9, h2 = 0x85ebca6b;
@@ -95,6 +95,7 @@
   }
 
   function suspended() {
+    susShown = 1;
     hideSp();
     var g = document.getElementById('gate');
     if (!g) { g = document.createElement('div'); g.id = 'gate'; document.body.appendChild(g); }
@@ -291,6 +292,20 @@
   };
   window.subDash = dash;
 
+  function watchSusp() {
+    var u = authUser();
+    if (u && u !== lastAuth) {
+      lastAuth = u;
+      check(true, function (v) { if (v === 'off') suspended(); });
+      return;
+    }
+    if (!u) lastAuth = '';
+    if (blocked()) {
+      var g = document.getElementById('gate');
+      if (!susShown || !g || g.style.display === 'none') suspended();
+    }
+  }
+
   function init() {
     if (devOn()) return;
     beat(true);
@@ -304,15 +319,13 @@
     window.addEventListener('pagehide', bye);
     window.addEventListener('beforeunload', bye);
     window.addEventListener('pageshow', function (e) { if (e && e.persisted) beat(false); });
-    /* أي دخول بحساب جديد يتفحص على طول - الإيقاف مفيش منه طريق */
-    var lastAuth = authUser();
+    /* الإيقاف: أي دخول بحساب جديد يتفحص على طول، والشاشة مش بتتشال بأي حال */
+    lastAuth = authUser();
+    setInterval(watchSusp, 1000);
     setInterval(function () {
-      var u = authUser();
-      if (u && u !== lastAuth) {
-        lastAuth = u;
-        check(true, function (v) { if (v === 'off') suspended(); });
-      } else if (!u) lastAuth = '';
-    }, 2000);
+      if (!susShown) return;
+      check(true, function (v) { if (v && v !== 'off') { susShown = 0; location.reload(); } });
+    }, 60000);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
