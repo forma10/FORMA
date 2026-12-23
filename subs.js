@@ -140,13 +140,27 @@
     var d = new Date(ms);
     return d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear();
   }
-  function gset(html) {
+  function gset(html, panel) {
     var g = document.getElementById('gate');
     if (!g) { g = document.createElement('div'); g.id = 'gate'; document.body.appendChild(g); }
+    try { g.className = panel ? 'panel' : ''; } catch (e) {}
     g.style.display = 'flex';
     g.innerHTML = html;
   }
   function admKey() { return ls(ADM) || ''; }
+  function nDays(n) {
+    if (n === 1) return 'يوم واحد';
+    if (n === 2) return 'يومين';
+    if (n >= 3 && n <= 10) return n + ' أيام';
+    return n + ' يوم';
+  }
+  function leftTxt(days) {
+    if (days === null || days === undefined) return '—';
+    if (days > 0) return nDays(days);
+    if (days === 0) return 'بينتهي النهاردة';
+    if (days === -1) return 'خلص إمبارح';
+    return 'خلص من ' + nDays(Math.abs(days));
+  }
 
   function askKey() {
     gset('<div class="card" style="max-width:420px;margin:auto"><h2 style="text-align:center">🔑 كود اللوحة</h2>' +
@@ -174,7 +188,7 @@
 
   function dash() {
     if (!admKey()) { askKey(); return; }
-    gset('<div class="card" style="text-align:center;max-width:460px;margin:auto"><h2>📊 اشتراكات العملاء</h2><p class="note">بجيب الأرقام…</p></div>');
+    gset('<div class="card"><h2 style="text-align:center">📊 اشتراكات العملاء</h2><p class="note" style="text-align:center">بجيب الأرقام…</p></div>', 1);
     load();
   }
 
@@ -185,52 +199,48 @@
       if (!d || !d.ok) { askKey(); return; }
       render(d);
     }, function () {
-      gset('<div class="card" style="text-align:center;max-width:460px;margin:auto"><h2>📊 اشتراكات العملاء</h2>' +
-        '<p class="note">مفيش اتصال بالسيرفر.</p>' +
+      gset('<div class="card"><h2 style="text-align:center">📊 اشتراكات العملاء</h2>' +
+        '<p class="note" style="text-align:center">مفيش اتصال بالسيرفر.</p>' +
         '<button class="btn" onclick="FORMA_SUBS.reload()">🔄 جرب تاني</button>' +
-        '<button class="btn s" onclick="FORMA_SUBS.back()">رجوع</button></div>');
+        '<button class="btn s" onclick="FORMA_SUBS.back()">رجوع</button></div>', 1);
     }, 15000);
   }
 
   var LBL = { on: 'شغال', exp: 'خلص', sus: 'موقوف', none: 'مفيش بيانات' };
-  var CLR = { on: '#1f9d55', exp: '#c2410c', sus: '#b91c1c', none: '#4b5563' };
+  var CLR = { on: '#22c55e', exp: '#fb923c', sus: '#f87171', none: '#94a3b8' };
 
   function render(d) {
-    var cs = d.clients || [], rows = '';
-    for (var i = 0; i < cs.length; i++) {
-      var c = cs[i], days = '';
-      if (c.end > 0) {
-        days = c.days > 0 ? (c.days + ' يوم') : ('خلص من ' + Math.abs(c.days) + ' يوم');
-      } else days = '—';
+    var cs = d.clients || [], list = '', i;
+    for (i = 0; i < cs.length; i++) {
+      var c = cs[i];
       var btn = c.state === 'none' ? '' :
         (c.state === 'sus'
-          ? '<button class="chip" onclick="FORMA_SUBS.susp(\'' + esc(c.uid) + '\',0)">▶️ رجّعه</button>'
-          : '<button class="chip" onclick="FORMA_SUBS.susp(\'' + esc(c.uid) + '\',1)">⛔ وقفه</button>');
-      rows += '<tr>' +
-        '<td style="padding:8px 6px;border-bottom:1px solid #26263a">' + esc(c.user || '—') + '</td>' +
-        '<td style="padding:8px 6px;border-bottom:1px solid #26263a;white-space:nowrap">' + fmt(c.end) + '</td>' +
-        '<td style="padding:8px 6px;border-bottom:1px solid #26263a;white-space:nowrap">' + days + '</td>' +
-        '<td style="padding:8px 6px;border-bottom:1px solid #26263a"><b style="color:' + (CLR[c.state] || '#888') + '">' + (LBL[c.state] || c.state) + '</b></td>' +
-        '<td style="padding:8px 6px;border-bottom:1px solid #26263a">' + btn + '</td></tr>';
+          ? '<button class="pbtn on" onclick="FORMA_SUBS.susp(\'' + esc(c.uid) + '\',0)">▶️ رجّعه</button>'
+          : '<button class="pbtn off" onclick="FORMA_SUBS.susp(\'' + esc(c.uid) + '\',1)">⛔ وقفه</button>');
+      list += '<div class="pcl">' +
+        '<div class="pcl-n">' + esc(c.user || '—') + '</div>' +
+        '<div class="pcl-d"><span>ينتهي في: <b>' + fmt(c.end) + '</b></span>' +
+        '<span>فاضل: <b>' + leftTxt(c.days) + '</b></span></div>' +
+        '<div class="pcl-s"><b style="color:' + (CLR[c.state] || '#94a3b8') + '">' + (LBL[c.state] || '—') + '</b>' + btn + '</div></div>';
     }
-    if (!rows) rows = '<tr><td colspan="5" style="padding:14px;text-align:center;color:#9a9ab0">لسه مفيش عملاء متسجلين</td></tr>';
+    if (!list) list = '<p class="pempty">لسه مفيش عملاء متسجلين</p>';
     var upd = new Date(d.now || Date.now());
-    gset('<div class="card" style="max-width:640px;margin:auto">' +
-      '<h2 style="text-align:center">📊 اشتراكات العملاء</h2>' +
-      '<div class="m m3"><div><b>' + (d.online || 0) + '</b><span>متصلين دلوقتي</span></div>' +
-      '<div><b>' + (d.visitorsToday || 0) + '</b><span>زوار النهاردة</span></div>' +
-      '<div><b>' + (d.opensToday || 0) + '</b><span>فتحات النهاردة</span></div></div>' +
-      '<div class="m m3" style="margin-top:8px"><div><b style="color:#4ade80">' + (d.active || 0) + '</b><span>مشتركين شغالين</span></div>' +
-      '<div><b style="color:#fb923c">' + (d.expired || 0) + '</b><span>خلصوا</span></div>' +
-      '<div><b style="color:#f87171">' + (d.suspended || 0) + '</b><span>موقوفين</span></div></div>' +
-      '<p class="note" style="margin:10px 0 4px">إجمالي العملاء: ' + (d.totalClients || 0) + ' · آخر تحديث ' + upd.getHours() + ':' + ('0' + upd.getMinutes()).slice(-2) + '</p>' +
-      '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px">' +
-      '<thead><tr style="color:#9a9ab0;font-size:12px">' +
-      '<th style="text-align:start;padding:6px">العميل</th><th style="text-align:start;padding:6px">ينتهي في</th>' +
-      '<th style="text-align:start;padding:6px">فاضل</th><th style="text-align:start;padding:6px">الحالة</th><th></th></tr></thead>' +
-      '<tbody>' + rows + '</tbody></table></div>' +
+    var ST = [['online', 'متصلين دلوقتي', '#60a5fa'], ['visitorsToday', 'زوار النهاردة', '#a78bfa'],
+      ['visitorsAll', 'زوار ككل', '#c084fc'], ['opensToday', 'فتحات النهاردة', '#38bdf8'],
+      ['opensAll', 'فتحات ككل', '#7dd3fc'], ['active', 'مشتركين شغالين', '#4ade80'],
+      ['expired', 'خلصوا', '#fb923c'], ['suspended', 'موقوفين', '#f87171']];
+    var cells = '';
+    for (i = 0; i < ST.length; i++) {
+      cells += '<div><b style="color:' + ST[i][2] + '">' + (d[ST[i][0]] || 0) + '</b><span>' + ST[i][1] + '</span></div>';
+    }
+    gset('<div class="card">' +
+      '<h2 style="text-align:center;margin:0 0 3px">📊 اشتراكات العملاء</h2>' +
+      '<p class="note" style="text-align:center;margin:0">آخر تحديث ' + upd.getHours() + ':' + ('0' + upd.getMinutes()).slice(-2) +
+      ' · إجمالي العملاء ' + (d.totalClients || 0) + '</p>' +
+      '<div class="pst">' + cells + '</div>' +
+      list +
       '<button class="btn" onclick="FORMA_SUBS.reload()">🔄 تحديث الأرقام</button>' +
-      '<button class="btn s" onclick="FORMA_SUBS.back()">رجوع</button></div>');
+      '<button class="btn s" onclick="FORMA_SUBS.back()">رجوع</button></div>', 1);
   }
 
   function susp(id, on) {

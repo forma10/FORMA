@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build 2026-12-23 sub4 -->
+<!-- build 2026-12-23 sub5 -->
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <script>window.__SP_T0=performance.now();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -690,6 +690,26 @@ nav#nav button.on span{filter:drop-shadow(0 0 7px #ff3158)!important}
 
 
 
+<style id="panelcss">
+/* لوحة اشتراكات العملاء: من أول الصفحة + مقروءة على الموبايل */
+#gate.panel{align-items:flex-start;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 14px) 12px calc(env(safe-area-inset-bottom,0px) + 26px);overflow-y:auto}
+#gate.panel .card{width:100%;max-width:680px;margin:0 auto;padding:14px 13px}
+#gate.panel h2{font-size:20px}
+#gate.panel .pst{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 12px}
+#gate.panel .pst>div{background:#0b0b12;border:1px solid #26263a;border-radius:13px;padding:9px 3px;text-align:center}
+#gate.panel .pst b{display:block;font-size:19px;line-height:1.15}
+#gate.panel .pst span{display:block;font-size:10px;color:#9a9ab0;margin-top:3px;line-height:1.25}
+#gate.panel .pcl{border:1px solid #26263a;border-radius:15px;background:#0b0b12;padding:11px 12px;margin-bottom:9px}
+#gate.panel .pcl-n{font-size:16px;font-weight:900;color:#fff;word-break:break-word;margin-bottom:7px}
+#gate.panel .pcl-d{display:flex;flex-wrap:wrap;gap:5px 16px;font-size:12.5px;color:#b9b9cc}
+#gate.panel .pcl-d b{color:#fff;font-weight:800}
+#gate.panel .pcl-s{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:9px}
+#gate.panel .pbtn{border:1px solid #33334a;border-radius:11px;padding:8px 14px;font:inherit;font-size:12.5px;font-weight:900;background:#151522;color:#fff;cursor:pointer}
+#gate.panel .pbtn.off{border-color:#7f1d1d;background:#1d0b0b;color:#fca5a5}
+#gate.panel .pbtn.on{border-color:#14532d;background:#08170d;color:#86efac}
+#gate.panel .pempty{text-align:center;color:#9a9ab0;padding:18px 0;font-size:13px}
+@media(max-width:560px){#gate.panel{padding-left:10px;padding-right:10px}#gate.panel .pst{grid-template-columns:repeat(2,minmax(0,1fr))}#gate.panel .pst b{font-size:20px}}
+</style>
 </head><body>
 <div class="hero"><button class="gear" onclick="settings()" aria-label="settings">⚙️</button><img class="hb" alt="فورمة" src="img/88421f01b0.webp"><p id="tg" style="display:none"></p></div><div class="bar"></div>
 <main id="v"></main>
@@ -723,7 +743,7 @@ nav#nav button.on span{filter:drop-shadow(0 0 7px #ff3158)!important}
 <script src="account.js?v=sub3-2026-12-23" defer></script>
 <script src="app.js?v=sub4-2026-12-23" defer></script>
 <script src="sync.js?v=sync2-2026-12-23" defer></script>
-<script src="subs.js?v=sub4-2026-12-23" defer></script><script>
+<script src="subs.js?v=sub5-2026-12-23" defer></script><script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
     navigator.serviceWorker.register('sw.js').catch(function () {});
