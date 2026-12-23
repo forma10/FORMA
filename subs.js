@@ -6,7 +6,7 @@
   var SALT = 'forma-sync-2026';
   var ADM = 'forma_adm_k';
   var st = { v: null, at: 0, u: '' };
-  var lastBeat = 0, lastSig = '', lastSub = 0;
+  var lastBeat = 0, lastSig = '', lastSub = 0, gone = 0;
 
   function hx(s) {
     var h1 = 0x9e3779b9, h2 = 0x85ebca6b;
@@ -26,6 +26,13 @@
   function authUser() { var a = authObj(); return a && a.user && !a.dev ? String(a.user).toLowerCase() : ''; }
   function devOn() { var a = authObj(); return !!(a && a.dev); }
   function device() { var d = ls('forma_did'); try { var p = JSON.parse(d); if (typeof p === 'string') d = p; } catch (e) {} return d && d.length === 8 ? d : ''; }
+  var PAGE = (function () {
+    try {
+      var p = sessionStorage.getItem('forma_pid');
+      if (!p || p.length < 6) { p = Math.random().toString(36).slice(2, 8); sessionStorage.setItem('forma_pid', p); }
+      return p;
+    } catch (e) { return Math.random().toString(36).slice(2, 8); }
+  })();
   function esc(x) { return String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 
   var seq = 0;
@@ -97,8 +104,7 @@
       '<h2>اشتراكك موقوف</h2>' +
       '<p>اشتراكك متوقف دلوقتي. كلم المطور وهو يرجّعه.</p>' +
       '<p class="note">بياناتك كلها محفوظة زي ما هي، وأول ما الاشتراك يرجع هتدخل عادي.</p>' +
-      '<button class="btn" onclick="FORMA_SUBS.support()">📨 كلم المطور</button>' +
-      '<button class="btn s" onclick="FORMA_SUBS.logout()">رجوع لتسجيل الدخول</button></div>';
+      '<button class="btn" onclick="FORMA_SUBS.support()">📨 كلم المطور</button></div>';
   }
 
   /* ============ الحضور والزوار ============ */
@@ -107,8 +113,28 @@
     var d = device();
     if (!d) return;
     var u = authUser();
-    post({ op: 'beat', t: TOKEN, d: d, u: u ? uid(u) : '', v: visit ? 1 : 0 });
+    post({ op: 'beat', t: TOKEN, d: d, u: u ? uid(u) : '', v: visit ? 1 : 0, p: PAGE });
     lastBeat = Date.now();
+    gone = 0;
+  }
+
+  /* إشارة خروج: أول ما الصفحة تتقفل أو تخرج من الشاشة، الجهاز يشيل نفسه من «متصلين دلوقتي» */
+  function bye() {
+    if (gone || devOn()) return;
+    var d = device();
+    if (!d) return;
+    gone = 1;
+    lastBeat = 0;
+    var body = JSON.stringify({ op: 'bye', t: TOKEN, d: d, p: PAGE });
+    try {
+      if (navigator.sendBeacon && navigator.sendBeacon(API, new Blob([body], { type: 'text/plain;charset=utf-8' }))) return;
+    } catch (e) {}
+    try {
+      fetch(API, {
+        method: 'POST', mode: 'no-cors', keepalive: true, cache: 'no-store',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body
+      }).then(function () {}, function () {});
+    } catch (e) {}
   }
 
   function pushSub() {
@@ -127,8 +153,9 @@
   }
 
   function tick() {
+    if (blocked()) { suspended(); return; }
     if (document.visibilityState !== 'visible') return;
-    if (Date.now() - lastBeat < 100000) return;
+    if (Date.now() - lastBeat < 40000) return;
     beat(false);
     check(false, null);
     pushSub();
@@ -269,10 +296,23 @@
     beat(true);
     setTimeout(pushSub, 1500);
     setTimeout(function () { check(false, null); }, 900);
-    setInterval(tick, 60000);
+    setInterval(tick, 45000);
     document.addEventListener('visibilitychange', function () {
       if (document.visibilityState === 'visible') tick();
+      else bye();
     });
+    window.addEventListener('pagehide', bye);
+    window.addEventListener('beforeunload', bye);
+    window.addEventListener('pageshow', function (e) { if (e && e.persisted) beat(false); });
+    /* أي دخول بحساب جديد يتفحص على طول - الإيقاف مفيش منه طريق */
+    var lastAuth = authUser();
+    setInterval(function () {
+      var u = authUser();
+      if (u && u !== lastAuth) {
+        lastAuth = u;
+        check(true, function (v) { if (v === 'off') suspended(); });
+      } else if (!u) lastAuth = '';
+    }, 2000);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
