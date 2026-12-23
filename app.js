@@ -1937,29 +1937,10 @@ function enc(b){let o='',bits=0,v=0;for(const x of b){v=(v<<8)|x;bits+=8;while(b
 function dec(s){let v=0,bits=0,b=[];for(const c of s){const i=AB.indexOf(c);if(i<0)return null;v=(v<<5)|i;bits+=5;if(bits>=8){b.push((v>>>(bits-8))&255);bits-=8;v&=(1<<bits)-1}}return b}
 function mk(u,mn,v){const iss=Math.floor((Date.now()-EPOCH)/6e4),d=0x8000|(mn&0x7FFF),b=[(mn>>>15)&255,iss>>>16&255,iss>>>8&255,iss&255,d>>>8&255,d&255],m=h53(u+b.join(',')+v+SECRET);b.push(m>>>24&255,m>>>16&255,m>>>8&255,m&255);return enc(b).match(/.{4}/g).join('-')}
 function parse(u,p){p=String(p).toUpperCase().replace(/[^A-Z0-9]/g,'');if(p.length!=16)return null;const b=dec(p);if(!b||b.length!=10)return null;if(((b[6]<<24|b[7]<<16|b[8]<<8|b[9])>>>0)!==h53(u+b.slice(0,6).join(',')+DID+SECRET))return null;const d=b[4]<<8|b[5];return{iss:b[1]<<16|b[2]<<8|b[3],mins:(d&0x8000)?((b[0]<<15)|(d&0x7FFF)):d*1440}}
-function phOf(u,p){return sha256js(u+'|'+String(p).toUpperCase().replace(/[^A-Z0-9]/g,'')+'|'+SECRET)}
-function login(u,p){
-  u=u.trim().toLowerCase();
-  const K='forma_sub_'+u;
-  let r=LS.g(K,null);
-  const c=parse(u,p);
-  if(c){
-    if(r&&c.iss<r.iss)return'old';
-    if(!r||c.iss>r.iss){r={iss:c.iss,mins:c.mins,start:Date.now()}}
-  }else{
-    const ph=phOf(u,p);
-    if(!r||!r.ph||r.ph!==ph)return'bad';
-  }
-  r.ph=phOf(u,p);LS.s(K,r);
-  const end=r.start+subMins(r)*6e4;
-  if(Date.now()>=end)return'expired';
-  AUTH={user:u,exp:Math.floor(end/1000)};
-  try{LS.s('forma_lastu',u)}catch(e){}
-  saveAuth();return'ok';
-}
+function login(u,p){u=u.trim().toLowerCase();const c=parse(u,p);if(!c)return'bad';let r=LS.g('forma_sub_'+u,null);if(r&&c.iss<r.iss)return'old';if(!r||c.iss>r.iss){r={iss:c.iss,mins:c.mins,start:Date.now()};LS.s('forma_sub_'+u,r)}const end=r.start+(r.mins!=null?r.mins:r.days*1440)*6e4;if(Date.now()>=end)return'expired';AUTH={user:u,exp:Math.floor(end/1000)};saveAuth();return'ok'}
 
 /* شاشات الدخول */
-function gate(msg){const _sp=$('#sp');if(_sp){_sp.style.display='none';_sp.classList.add('out')}G(`<div class=card><div style="text-align:center"><img src="img/532f3a9a86.webp" style="width:64px;height:64px" alt=""></div><h2 style="text-align:center">تسجيل الدخول</h2><label>اسم المستخدم</label><input id=gu dir=ltr autocapitalize=off autocomplete=username value="${ea(LS.g('forma_lastu',''))}"><label>الباسورد</label><input id=gp dir=ltr type=password autocomplete=current-password onkeydown="if(event.key=='Enter')doLogin()"><button class=btn onclick=doLogin()>دخول للموقع</button><p class=lgmsg id=gm>${msg||''}</p><p class=note style="text-align:center;margin:6px 0">كود جهازك (ابعته للمطور مع طلب الاشتراك):<br><b dir=ltr style="user-select:all;font-size:16px">${DIDF}</b> <button class=chip onclick="cp(DIDF)">📋 نسخ</button></p><button class="btn s" onclick=showPlans()>💳 اشترك الآن</button><button class="btn s" onclick=devLogin()>🛠️ المطور</button></div>`)}
+function gate(msg){const _sp=$('#sp');if(_sp){_sp.style.display='none';_sp.classList.add('out')}G(`<div class=card><div style="text-align:center"><img src="img/532f3a9a86.webp" style="width:64px;height:64px" alt=""></div><h2 style="text-align:center">تسجيل الدخول</h2><label>اسم المستخدم</label><input id=gu dir=ltr autocapitalize=off autocomplete=username><label>الباسورد</label><input id=gp dir=ltr type=password autocomplete=current-password onkeydown="if(event.key=='Enter')doLogin()"><button class=btn onclick=doLogin()>دخول للموقع</button><p class=lgmsg id=gm>${msg||''}</p><p class=note style="text-align:center;margin:6px 0">كود جهازك (ابعته للمطور مع طلب الاشتراك):<br><b dir=ltr style="user-select:all;font-size:16px">${DIDF}</b> <button class=chip onclick="cp(DIDF)">📋 نسخ</button></p><button class="btn s" onclick=showPlans()>💳 اشترك الآن</button><button class="btn s" onclick=devLogin()>🛠️ المطور</button></div>`)}
 /* سؤال النسخة القديمة بعد الدخول */
 function needRestore(){try{return !localStorage.getItem('forma')&&!localStorage.getItem('forma_import_skip')}catch(e){return false}}
 function openRestore(){try{if(window.bkImport)window.bkImport({firstRun:true})}catch(e){}}
@@ -1967,14 +1948,15 @@ function restoreSkip(){try{localStorage.setItem('forma_import_skip','1')}catch(e
 window.formaRestoreDone=function(){try{enter()}catch(e){}};
 function afterLogin(){if(needRestore()){restoreAsk();return}enter()}
 function restoreAsk(){G(`<div class=card style="text-align:center"><div style="font-size:44px">📥</div><h2>عندك نسخة قديمة؟</h2><p class=note>لو كنت بتستخدم فورمة قبل كده على جهاز تاني أو من سفاري، استورد نسختك وهترجع بياناتك كلها: اسمك والاستريك والنقط والخطط والسجل.</p><button class=btn onclick="openRestore()">📥 استيراد نسختي</button><button class="btn s" onclick="restoreSkip()">ابدأ من جديد</button></div>`)}
-function doLogin(){const r=login($('#gu').value,$('#gp').value);if(r=='ok'){afterLogin();return}if(r=='expired'){expired();return}$('#gm').textContent=r=='old'?'❌ الباسورد ده قديم، استخدم الباسورد الجديد':'❌ خطأ في اسم المستخدم أو الباسورد'}
+function doLogin(){const r=login($('#gu').value,$('#gp').value);if(r=='ok'){afterLogin();return}if(r=='expired'){expired($('#gu').value);return}$('#gm').textContent=r=='old'?'❌ الباسورد ده قديم، استخدم الباسورد الجديد':'❌ خطأ في اسم المستخدم أو الباسورد'}
 const plans=()=>PLC||LS.g('forma_plans',[{id:'p1',n:'شهر',pr:'100 جنيه'},{id:'p2',n:'3 شهور',pr:'250 جنيه'},{id:'p3',n:'سنة',pr:'800 جنيه'}]);
 async function showPlans(){await plansLoad();const l=plans();G(`<div class=card><h2>الباقات والأسعار</h2>${l.map(p=>`<button class="btn s" style="display:flex;justify-content:space-between" data-id="${ea(p.id)}" onclick="pick(this.dataset.id)"><span>${esc(p.n)}</span><b>${esc(p.pr)}</b></button>`).join('')||'<p class=note>لا توجد باقات حاليا</p>'}<button class="btn s" onclick=gate()>رجوع</button></div>`)}
 function pick(id){location.href=BOT_URL+'?start='+encodeURIComponent(id)}
-function expired(){
-  const u=LS.g('forma_lastu','');const r=u?LS.g('forma_sub_'+u,null):null;const e=r?new Date(r.start+subMins(r)*6e4):null;
+function expired(un){
+  const u=(un||(AUTH&&AUTH.user)||'').trim().toLowerCase();
+  const r=u?LS.g('forma_sub_'+u,null):null;const e=r?new Date(r.start+subMins(r)*6e4):null;
   AUTH=null;saveAuth();
-  G(`<div class=card style="text-align:center"><div style="font-size:54px">⏰</div><h2>اشتراكك خلص</h2><p>مدة اشتراكك خلصت${e?' يوم '+e.toLocaleDateString('ar-EG'):''}.</p><p class=note>جدد الاشتراك وهترجع تكمل من مكانك، بياناتك كلها محفوظة.</p><button class=btn onclick=showPlans()>💳 تجديد الاشتراك</button><button class="btn s" onclick=support()>📨 كلم المطور</button><button class="btn s" onclick=gate()>رجوع لتسجيل الدخول</button></div>`)}
+  G(`<div class=card style="text-align:center"><div style="font-size:54px">⏰</div><h2>اشتراكك خلص</h2><p>مدة اشتراكك خلصت${e?' يوم '+e.toLocaleDateString('ar-EG'):''}.</p><p class=note>جدد الاشتراك وهترجع تكمل من مكانك، وبياناتك كلها زي ما هي.</p><button class=btn onclick=showPlans()>💳 تجديد الاشتراك</button><button class="btn s" onclick=support()>📨 كلم المطور</button><button class="btn s" onclick=gate()>رجوع لتسجيل الدخول</button></div>`)}
 
 /* المطور */
 let LOGIN_ON=false,SITE_OFF=false;
@@ -2011,7 +1993,7 @@ setInterval(()=>{if(LOGIN_ON&&AUTH&&!AUTH.dev&&left()<=0){expired();return}const
 function enter(){const g=$('#gate');if(g)g.style.display='none';ST=null;nav();if(P)render()}
 function canWeek(){if(!LOGIN_ON)return true;if(!AUTH)return false;if(AUTH.dev)return true;const r=LS.g('forma_sub_'+AUTH.user,null);return !!r&&subMins(r)>=30*1440}
 function boot(){splash(bootNow)}
-function bootNow(){if(SITE_OFF){offPage();return}if(!LOGIN_ON){if(needRestore()){restoreAsk();return}enter();return}if(AUTH&&AUTH.dev){enter();return}if(AUTH){AUTH=null;saveAuth()}gate()}
+function bootNow(){if(SITE_OFF){offPage();return}if(!LOGIN_ON){if(needRestore()){restoreAsk();return}enter();return}if(!AUTH){gate();return}if(AUTH.dev){enter();return}const r=LS.g('forma_sub_'+AUTH.user,null);if(!r){AUTH=null;saveAuth();gate();return}AUTH.exp=Math.floor((r.start+subMins(r)*6e4)/1000);if(left()<=0){expired();return}if(needRestore()){restoreAsk();return}enter()}
 
 function weekPlan(){let el=$('#fo');if(!el){if(!canWeek()){toast(nfT('جدول الأسبوع الكامل متاح للاشتراك لمدة شهر أو أكتر','The full weekly plan needs a 1-month+ subscription'));return}const d=document.createElement('div');d.className='card';d.innerHTML='<div id=fo class=ai></div>';$('#v').appendChild(d);el=$('#fo')}const c=calc(P);if(CFG.key)run(el,t('weekp',{m:c.pr+'/'+c.c+'/'+c.f})+nfProfExtra());else el.innerHTML=md(weekLocal());el.scrollIntoView({behavior:'smooth',block:'start'})}
 function lst(){const ql=q.toLowerCase();if(xm=='home')return lstH(ql);const l=EX.filter(e=>(fg=='الكل'||e.g==fg)&&(e.n.includes(q)||e.en.toLowerCase().includes(ql)));$('#lst').innerHTML=l.map(e=>`<button class=ex onclick="info('${e.n}','${e.e}')"><span>${nm(e)}</span><span><span class=tag>${eq(e.e)}</span><span class=tag>${gn(e.g)}</span></span></button>`).join('')||`<p class=note>${t('nores')}</p>`}
