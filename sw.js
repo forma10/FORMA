@@ -1,5 +1,5 @@
 /* FORMA service worker - offline app shell */
-const VERSION = 'forma-2026-12-23-nosub2';
+const VERSION = 'forma-2026-12-23-sync1';
 const PRECACHE = 'forma-precache-' + VERSION;
 const RUNTIME = 'forma-runtime-' + VERSION;
 const CORE = [
@@ -14,6 +14,7 @@ const CORE = [
 "./apple-touch-icon-180.png",
 "./favicon-32.png",
 "./app.js?v=nosub2-2026-12-23",
+"./sync.js?v=sync1-2026-12-23",
 "./img/f0a2c6d914.webp"
 ];
 
@@ -322,7 +323,7 @@ self.addEventListener('fetch', function (event) {
     return;
   }
 
-  if (/(^|\/)(config|plans)\.json$|(^|\/)(install|account)\.js$/.test(url.pathname)) {
+  if (/(^|\/)(config|plans)\.json$|(^|\/)(install|account|sync)\.js$/.test(url.pathname)) {
     event.respondWith(networkFirst(request));
     return;
   }
