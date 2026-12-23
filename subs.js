@@ -1,0 +1,269 @@
+/* FORMA — الاشتراكات: حضور وزوار + كشف الإيقاف + لوحة اشتراكات العملاء */
+(function () {
+  'use strict';
+  var API = 'https://script.google.com/macros/s/AKfycbxjVhFFvzhGOf8qqcz71r31WiSlNuinAGaEIPwXLbIfLr5iI6DL-mhSESrv-9NKqwpQHQ/exec';
+  var TOKEN = 'f4f62be897bc98524835a77725673935';
+  var SALT = 'forma-sync-2026';
+  var ADM = 'forma_adm_k';
+  var st = { v: null, at: 0, u: '' };
+  var lastBeat = 0, lastSig = '', lastSub = 0;
+
+  function hx(s) {
+    var h1 = 0x9e3779b9, h2 = 0x85ebca6b;
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charCodeAt(i);
+      h1 = Math.imul(h1 ^ c, 2654435761);
+      h2 = Math.imul(h2 ^ c, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return ('00000000' + (h1 >>> 0).toString(16)).slice(-8) + ('00000000' + (h2 >>> 0).toString(16)).slice(-8);
+  }
+  function uid(u) { return 'u' + hx(SALT + '|' + u); }
+  function ls(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function jp(s) { try { return JSON.parse(s); } catch (e) { return null; } }
+  function authObj() { return jp(ls('forma_auth') || 'null'); }
+  function authUser() { var a = authObj(); return a && a.user && !a.dev ? String(a.user).toLowerCase() : ''; }
+  function devOn() { var a = authObj(); return !!(a && a.dev); }
+  function device() { var d = ls('forma_did'); return d && d.length === 8 ? d : ''; }
+  function esc(x) { return String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+  var seq = 0;
+  function get(params, ok, fail, ms) {
+    var name = '__formaSub' + (++seq);
+    var s = document.createElement('script'), done = false;
+    var to = setTimeout(function () { fin(); if (fail) fail(); }, ms || 8000);
+    function fin() {
+      if (done) return; done = true; clearTimeout(to);
+      try { delete window[name]; } catch (e) { window[name] = null; }
+      if (s.parentNode) s.parentNode.removeChild(s);
+    }
+    window[name] = function (d) { fin(); if (ok) ok(d); };
+    s.onerror = function () { fin(); if (fail) fail(); };
+    var q = [];
+    for (var k in params) q.push(k + '=' + encodeURIComponent(params[k]));
+    s.src = API + '?' + q.join('&') + '&cb=' + name + '&n=' + Date.now();
+    document.head.appendChild(s);
+  }
+  function post(obj) {
+    try {
+      fetch(API, {
+        method: 'POST', mode: 'no-cors', cache: 'no-store',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(obj)
+      }).then(function () {}, function () {});
+    } catch (e) {}
+  }
+
+  /* ============ حالة الاشتراك من الشيت ============ */
+  function blocked() { return st.v === 'off' && st.u && st.u === authUser(); }
+
+  function check(force, cb) {
+    var u = authUser();
+    if (!u) { if (cb) cb(null); return; }
+    if (!force && st.u === u && st.v !== null && Date.now() - st.at < 120000) { if (cb) cb(st.v); return; }
+    get({ op: 'stat', t: TOKEN, u: uid(u) }, function (d) {
+      var v = d && d.ok ? (d.st === 'off' ? 'off' : 'on') : null;
+      if (v) st = { v: v, at: Date.now(), u: u };
+      if (cb) cb(v);
+    }, function () { if (cb) cb(null); }, 6000);
+  }
+
+  /* البوابة: هل العميل موقوف؟ لو مفيش رد بنعدّيه */
+  function gate(cb) {
+    var u = authUser();
+    if (!u) { cb(false); return; }
+    if (blocked()) { cb(true); return; }
+    var done = false;
+    var t = setTimeout(function () { if (!done) { done = true; cb(false); } }, 2500);
+    check(true, function (v) {
+      if (done) return;
+      done = true; clearTimeout(t);
+      cb(v === 'off');
+    });
+  }
+
+  function hideSp() {
+    var sp = document.getElementById('sp');
+    if (sp) { sp.classList.add('out'); sp.style.display = 'none'; }
+  }
+
+  function suspended() {
+    hideSp();
+    var g = document.getElementById('gate');
+    if (!g) { g = document.createElement('div'); g.id = 'gate'; document.body.appendChild(g); }
+    g.style.display = 'flex';
+    g.innerHTML = '<div class="card" style="text-align:center;max-width:460px;margin:auto">' +
+      '<div style="font-size:54px">⛔</div>' +
+      '<h2>اشتراكك موقوف</h2>' +
+      '<p>اشتراكك متوقف دلوقتي. كلم المطور وهو يرجّعه.</p>' +
+      '<p class="note">بياناتك كلها محفوظة زي ما هي، وأول ما الاشتراك يرجع هتدخل عادي.</p>' +
+      '<button class="btn" onclick="FORMA_SUBS.support()">📨 كلم المطور</button>' +
+      '<button class="btn s" onclick="FORMA_SUBS.logout()">رجوع لتسجيل الدخول</button></div>';
+  }
+
+  /* ============ الحضور والزوار ============ */
+  function beat(visit) {
+    if (devOn()) return;
+    var d = device();
+    if (!d) return;
+    var u = authUser();
+    post({ op: 'beat', t: TOKEN, d: d, u: u ? uid(u) : '', v: visit ? 1 : 0 });
+    lastBeat = Date.now();
+  }
+
+  function pushSub() {
+    var u = authUser();
+    if (!u) return;
+    var r = jp(ls('forma_sub_' + u) || 'null');
+    if (!r) return;
+    var start = +r.start || 0, mins = +r.mins || 0, end = +r.end || 0;
+    if (mins <= 0 && +r.days > 0) mins = (+r.days) * 1440;
+    if (!end && start > 0 && mins > 0) end = start + mins * 60000;
+    if (mins <= 0 && end <= 0) return;
+    var sig = u + '|' + start + '|' + mins + '|' + end;
+    if (sig === lastSig && Date.now() - lastSub < 600000) return;
+    lastSig = sig; lastSub = Date.now();
+    post({ op: 'sub', t: TOKEN, u: uid(u), user: u, start: start, mins: mins, end: end });
+  }
+
+  function tick() {
+    if (document.visibilityState !== 'visible') return;
+    if (Date.now() - lastBeat < 100000) return;
+    beat(false);
+    check(false, null);
+    pushSub();
+  }
+
+  /* ============ لوحة اشتراكات العملاء ============ */
+  function fmt(ms) {
+    if (!ms) return '—';
+    var d = new Date(ms);
+    return d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear();
+  }
+  function gset(html) {
+    var g = document.getElementById('gate');
+    if (!g) { g = document.createElement('div'); g.id = 'gate'; document.body.appendChild(g); }
+    g.style.display = 'flex';
+    g.innerHTML = html;
+  }
+  function admKey() { return ls(ADM) || ''; }
+
+  function askKey() {
+    gset('<div class="card" style="max-width:420px;margin:auto"><h2 style="text-align:center">🔑 كود اللوحة</h2>' +
+      '<p class="note">اكتب كود لوحة الاشتراكات. هيتحفظ على الجهاز ده ومش هيتطلب تاني.</p>' +
+      '<input id="admK" dir="ltr" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX">' +
+      '<button class="btn" onclick="FORMA_SUBS.keyGo()">دخول</button>' +
+      '<p class="lgmsg" id="admM"></p>' +
+      '<button class="btn s" onclick="FORMA_SUBS.back()">رجوع</button></div>');
+  }
+
+  function keyGo() {
+    var el = document.getElementById('admK');
+    var k = String(el ? el.value : '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (!k) { var m = document.getElementById('admM'); if (m) m.textContent = 'اكتب الكود'; return; }
+    var m2 = document.getElementById('admM');
+    if (m2) m2.textContent = 'بجرّب…';
+    get({ op: 'admin', k: k }, function (d) {
+      if (!d || !d.ok) { var m = document.getElementById('admM'); if (m) m.textContent = '❌ الكود غلط'; return; }
+      try { localStorage.setItem(ADM, k); } catch (e) {}
+      render(d);
+    }, function () {
+      var m = document.getElementById('admM'); if (m) m.textContent = '❌ مفيش اتصال، جرب تاني';
+    }, 15000);
+  }
+
+  function dash() {
+    if (!admKey()) { askKey(); return; }
+    gset('<div class="card" style="text-align:center;max-width:460px;margin:auto"><h2>📊 اشتراكات العملاء</h2><p class="note">بجيب الأرقام…</p></div>');
+    load();
+  }
+
+  function load() {
+    var k = admKey();
+    if (!k) { askKey(); return; }
+    get({ op: 'admin', k: k }, function (d) {
+      if (!d || !d.ok) { askKey(); return; }
+      render(d);
+    }, function () {
+      gset('<div class="card" style="text-align:center;max-width:460px;margin:auto"><h2>📊 اشتراكات العملاء</h2>' +
+        '<p class="note">مفيش اتصال بالسيرفر.</p>' +
+        '<button class="btn" onclick="FORMA_SUBS.reload()">🔄 جرب تاني</button>' +
+        '<button class="btn s" onclick="FORMA_SUBS.back()">رجوع</button></div>');
+    }, 15000);
+  }
+
+  var LBL = { on: 'شغال', exp: 'خلص', sus: 'موقوف', none: 'مفيش بيانات' };
+  var CLR = { on: '#1f9d55', exp: '#c2410c', sus: '#b91c1c', none: '#4b5563' };
+
+  function render(d) {
+    var cs = d.clients || [], rows = '';
+    for (var i = 0; i < cs.length; i++) {
+      var c = cs[i], days = '';
+      if (c.end > 0) {
+        days = c.days > 0 ? (c.days + ' يوم') : ('خلص من ' + Math.abs(c.days) + ' يوم');
+      } else days = '—';
+      var btn = c.state === 'none' ? '' :
+        (c.state === 'sus'
+          ? '<button class="chip" onclick="FORMA_SUBS.susp(\'' + esc(c.uid) + '\',0)">▶️ رجّعه</button>'
+          : '<button class="chip" onclick="FORMA_SUBS.susp(\'' + esc(c.uid) + '\',1)">⛔ وقفه</button>');
+      rows += '<tr>' +
+        '<td style="padding:8px 6px;border-bottom:1px solid #26263a">' + esc(c.user || '—') + '</td>' +
+        '<td style="padding:8px 6px;border-bottom:1px solid #26263a;white-space:nowrap">' + fmt(c.end) + '</td>' +
+        '<td style="padding:8px 6px;border-bottom:1px solid #26263a;white-space:nowrap">' + days + '</td>' +
+        '<td style="padding:8px 6px;border-bottom:1px solid #26263a"><b style="color:' + (CLR[c.state] || '#888') + '">' + (LBL[c.state] || c.state) + '</b></td>' +
+        '<td style="padding:8px 6px;border-bottom:1px solid #26263a">' + btn + '</td></tr>';
+    }
+    if (!rows) rows = '<tr><td colspan="5" style="padding:14px;text-align:center;color:#9a9ab0">لسه مفيش عملاء متسجلين</td></tr>';
+    var upd = new Date(d.now || Date.now());
+    gset('<div class="card" style="max-width:640px;margin:auto">' +
+      '<h2 style="text-align:center">📊 اشتراكات العملاء</h2>' +
+      '<div class="m m3"><div><b>' + (d.online || 0) + '</b><span>متصلين دلوقتي</span></div>' +
+      '<div><b>' + (d.visitorsToday || 0) + '</b><span>زوار النهاردة</span></div>' +
+      '<div><b>' + (d.opensToday || 0) + '</b><span>فتحات النهاردة</span></div></div>' +
+      '<div class="m m3" style="margin-top:8px"><div><b style="color:#4ade80">' + (d.active || 0) + '</b><span>مشتركين شغالين</span></div>' +
+      '<div><b style="color:#fb923c">' + (d.expired || 0) + '</b><span>خلصوا</span></div>' +
+      '<div><b style="color:#f87171">' + (d.suspended || 0) + '</b><span>موقوفين</span></div></div>' +
+      '<p class="note" style="margin:10px 0 4px">إجمالي العملاء: ' + (d.totalClients || 0) + ' · آخر تحديث ' + upd.getHours() + ':' + ('0' + upd.getMinutes()).slice(-2) + '</p>' +
+      '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px">' +
+      '<thead><tr style="color:#9a9ab0;font-size:12px">' +
+      '<th style="text-align:start;padding:6px">العميل</th><th style="text-align:start;padding:6px">ينتهي في</th>' +
+      '<th style="text-align:start;padding:6px">فاضل</th><th style="text-align:start;padding:6px">الحالة</th><th></th></tr></thead>' +
+      '<tbody>' + rows + '</tbody></table></div>' +
+      '<button class="btn" onclick="FORMA_SUBS.reload()">🔄 تحديث الأرقام</button>' +
+      '<button class="btn s" onclick="FORMA_SUBS.back()">رجوع</button></div>');
+  }
+
+  function susp(id, on) {
+    var k = admKey();
+    if (!k || !id) return;
+    gset('<div class="card" style="text-align:center;max-width:420px;margin:auto"><h2>' + (on ? '⛔ بوقف الاشتراك…' : '▶️ برجّع الاشتراك…') + '</h2></div>');
+    post({ op: 'susp', k: k, u: id, on: on ? 1 : 0 });
+    setTimeout(function () { load(); }, 1800);
+  }
+
+  function back() {
+    if (window.devMenu) { try { devMenu(); return; } catch (e) {} }
+    location.reload();
+  }
+
+  window.FORMA_SUBS = {
+    gate: gate, blocked: blocked, suspended: suspended, check: check,
+    dash: dash, reload: load, keyGo: keyGo, susp: susp, back: back,
+    support: function () { try { if (window.support) support(); } catch (e) {} },
+    logout: function () { try { if (window.logout) logout(); } catch (e) { location.reload(); } }
+  };
+  window.subDash = dash;
+
+  function init() {
+    if (devOn()) return;
+    beat(true);
+    setTimeout(pushSub, 1500);
+    setTimeout(function () { check(false, null); }, 900);
+    setInterval(tick, 60000);
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') tick();
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
