@@ -1919,7 +1919,10 @@ const BOT_URL='https://t.me/Forma11bot',DEV_URL='https://t.me/Forma11bot',EPOCH=
 Object.assign(T.ar,{n_sub:'اشتراكاتي'});Object.assign(T.en,{n_sub:'My plan'});
 const LS={g:(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},s:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let AUTH=(a=>a&&!a.dev?a:null)(LS.g('forma_auth',null));try{localStorage.removeItem('forma_gh')}catch(e){}
-const subMins=r=>r.mins!=null?r.mins:(+r.days||0)*1440;
+function recMins(r){if(!r)return null;var m=+r.mins;if(isFinite(m)&&m>0)return m;var d=+r.days;if(isFinite(d)&&d>0)return d*1440;return null}
+function recEnd(r){if(!r)return null;var e=+r.end;if(isFinite(e)&&e>1e12)return e;var m=recMins(r),st=+r.start;if(m==null||!isFinite(st)||st<=0)return null;return st+m*6e4}
+function recFix(r){if(!r)return r;var m=recMins(r),e=recEnd(r);if(m!=null)r.mins=m;if(e!=null)r.end=e;return r}
+const subMins=r=>{var m=recMins(r);return m==null?0:m};
 const saveAuth=()=>{try{if(AUTH&&!AUTH.dev)localStorage.setItem('forma_auth',JSON.stringify(AUTH));else localStorage.removeItem('forma_auth')}catch(e){}};
 const ea=x=>esc(x).replace(/"/g,'&quot;');
 const G=h=>{let g=$('#gate');if(!g){g=document.createElement('div');g.id='gate';document.body.appendChild(g)}g.style.display='flex';g.innerHTML=h};
@@ -1937,7 +1940,31 @@ function enc(b){let o='',bits=0,v=0;for(const x of b){v=(v<<8)|x;bits+=8;while(b
 function dec(s){let v=0,bits=0,b=[];for(const c of s){const i=AB.indexOf(c);if(i<0)return null;v=(v<<5)|i;bits+=5;if(bits>=8){b.push((v>>>(bits-8))&255);bits-=8;v&=(1<<bits)-1}}return b}
 function mk(u,mn,v){const iss=Math.floor((Date.now()-EPOCH)/6e4),d=0x8000|(mn&0x7FFF),b=[(mn>>>15)&255,iss>>>16&255,iss>>>8&255,iss&255,d>>>8&255,d&255],m=h53(u+b.join(',')+v+SECRET);b.push(m>>>24&255,m>>>16&255,m>>>8&255,m&255);return enc(b).match(/.{4}/g).join('-')}
 function parse(u,p){p=String(p).toUpperCase().replace(/[^A-Z0-9]/g,'');if(p.length!=16)return null;const b=dec(p);if(!b||b.length!=10)return null;if(((b[6]<<24|b[7]<<16|b[8]<<8|b[9])>>>0)!==h53(u+b.slice(0,6).join(',')+DID+SECRET))return null;const d=b[4]<<8|b[5];return{iss:b[1]<<16|b[2]<<8|b[3],mins:(d&0x8000)?((b[0]<<15)|(d&0x7FFF)):d*1440}}
-function login(u,p){u=u.trim().toLowerCase();const c=parse(u,p);if(!c)return'bad';let r=LS.g('forma_sub_'+u,null);if(r&&c.iss<r.iss)return'old';if(!r||c.iss>r.iss){r={iss:c.iss,mins:c.mins,start:Date.now()};LS.s('forma_sub_'+u,r)}const end=r.start+(r.mins!=null?r.mins:r.days*1440)*6e4;if(Date.now()>=end)return'expired';AUTH={user:u,exp:Math.floor(end/1000)};saveAuth();return'ok'}
+function login(u,p){
+  u=u.trim().toLowerCase();
+  const K='forma_sub_'+u;
+  let r=LS.g(K,null);
+  const c=parse(u,p);
+  if(c){
+    const cm=(c.mins>0?c.mins:null);
+    if(!r){r={iss:c.iss,start:Date.now()};if(cm)r.mins=cm}
+    else{
+      const e0=recEnd(r), known=(e0!=null), over=(e0!=null&&Date.now()>=e0), ri=+(r.iss)||0;
+      if(known&&over&&c.iss<=ri)return'expired';
+      if(known&&!over&&c.iss<ri)return'old';
+      if(!known||over||c.iss>=ri){
+        const newM=Math.max(recMins(r)||0,cm||0), st0=+r.start;
+        const st=(over&&c.iss>ri)?Date.now():((st0>0&&st0<=Date.now()+864e5)?st0:Date.now());
+        r={iss:Math.max(c.iss,ri),start:st};
+        if(newM>0)r.mins=newM;
+      }
+    }
+    recFix(r);LS.s(K,r);
+  }else if(!r||recEnd(r)==null){return'bad'}
+  const end=recEnd(r);
+  if(end!=null&&Date.now()>=end)return'expired';
+  AUTH={user:u,exp:end!=null?Math.floor(end/1000):null};
+  saveAuth();return'ok'}
 
 /* شاشات الدخول */
 function gate(msg){const _sp=$('#sp');if(_sp){_sp.style.display='none';_sp.classList.add('out')}G(`<div class=card><div style="text-align:center"><img src="img/532f3a9a86.webp" style="width:64px;height:64px" alt=""></div><h2 style="text-align:center">تسجيل الدخول</h2><label>اسم المستخدم</label><input id=gu dir=ltr autocapitalize=off autocomplete=username><label>الباسورد</label><input id=gp dir=ltr type=password autocomplete=current-password onkeydown="if(event.key=='Enter')doLogin()"><button class=btn onclick=doLogin()>دخول للموقع</button><p class=lgmsg id=gm>${msg||''}</p><p class=note style="text-align:center;margin:6px 0">كود جهازك (ابعته للمطور مع طلب الاشتراك):<br><b dir=ltr style="user-select:all;font-size:16px">${DIDF}</b> <button class=chip onclick="cp(DIDF)">📋 نسخ</button></p><button class="btn s" onclick=showPlans()>💳 اشترك الآن</button><button class="btn s" onclick=devLogin()>🛠️ المطور</button></div>`)}
@@ -1954,9 +1981,9 @@ async function showPlans(){await plansLoad();const l=plans();G(`<div class=card>
 function pick(id){location.href=BOT_URL+'?start='+encodeURIComponent(id)}
 function expired(un){
   const u=(un||(AUTH&&AUTH.user)||'').trim().toLowerCase();
-  const r=u?LS.g('forma_sub_'+u,null):null;const e=r?new Date(r.start+subMins(r)*6e4):null;
+  const r=u?LS.g('forma_sub_'+u,null):null;const e=r?recEnd(r):null;
   AUTH=null;saveAuth();
-  G(`<div class=card style="text-align:center"><div style="font-size:54px">⏰</div><h2>اشتراكك خلص</h2><p>مدة اشتراكك خلصت${e?' يوم '+e.toLocaleDateString('ar-EG'):''}.</p><p class=note>جدد الاشتراك وهترجع تكمل من مكانك، وبياناتك كلها زي ما هي.</p><button class=btn onclick=showPlans()>💳 تجديد الاشتراك</button><button class="btn s" onclick=support()>📨 كلم المطور</button><button class="btn s" onclick=gate()>رجوع لتسجيل الدخول</button></div>`)}
+  G(`<div class=card style="text-align:center"><div style="font-size:54px">⏰</div><h2>اشتراكك خلص</h2><p>مدة اشتراكك خلصت${e?' يوم '+new Date(e).toLocaleDateString('ar-EG'):''}.</p><p class=note>جدد الاشتراك وهترجع تكمل من مكانك، وبياناتك كلها زي ما هي.</p><button class=btn onclick=showPlans()>💳 تجديد الاشتراك</button><button class="btn s" onclick=support()>📨 كلم المطور</button><button class="btn s" onclick=gate()>رجوع لتسجيل الدخول</button></div>`)}
 
 /* المطور */
 let LOGIN_ON=false,SITE_OFF=false;
@@ -1976,7 +2003,7 @@ function plRead(){DV=DV.map((p,i)=>({id:p.id,n:$('#pn'+i).value.trim(),pr:$('#pp
 function plAdd(){plRead();DV.push({id:'',n:'',pr:''});devPanel()}
 function plDel(i){plRead();DV.splice(i,1);devPanel()}
 function plSave(){plRead();DV=DV.filter(p=>p.n).map((p,i)=>({id:'p'+(i+1),n:p.n,pr:p.pr}));PLC=DV;LS.s('forma_plans',DV);devPanel();savePlans(DV)}
-function devPanel(){DV=DV||plans().map(x=>({...x}));const A=LS.g('forma_accts',[]),now=Date.now(),act=A.filter(a=>{const r=LS.g('forma_sub_'+a.u,null);return r&&r.start+(r.mins!=null?r.mins:r.days*1440)*6e4>now}).length;
+function devPanel(){DV=DV||plans().map(x=>({...x}));const A=LS.g('forma_accts',[]),now=Date.now(),act=A.filter(a=>{const e=recEnd(LS.g('forma_sub_'+a.u,null));return e!=null&&e>now}).length;
 G(`<div class=card style="max-width:460px"><h2>🛠️ لوحة المطور</h2><div class="m m3"><div><b>${A.length}</b><span>عدد الاشتراكات</span></div><div><b>${new Set(A.map(a=>a.u)).size}</b><span>عدد الأشخاص</span></div><div><b>${act}</b><span>المتصلين</span></div></div><div class="m m3" style="margin-top:8px;grid-template-columns:1fr 1fr"><div><b id=vu>…</b><span>👥 عدد الزوار (أجهزة مختلفة)</span></div><div><b id=vv>…</b><span>👁️ مرات فتح الموقع</span></div></div><h2>⏻ تشغيل / إيقاف الموقع</h2><p class=note>الحالة: ${SITE_OFF?"متوقف عند كل العملاء":"شغال"}</p><button class=btn onclick="saveLogin({off:${!SITE_OFF}})">${SITE_OFF?"▶️ تشغيل الموقع":"⛔ إيقاف الموقع عند كل العملاء"}</button><h2 style="margin-top:14px">🔐 صفحة تسجيل الدخول</h2><p class=note>الحالة: ${LOGIN_ON?"شغالة عند كل العملاء":"مقفولة (الدخول مجاني)"}</p><button class=btn onclick="saveLogin(${!LOGIN_ON})">${LOGIN_ON?"🚫 إزالة صفحة تسجيل الدخول":"➕ إضافة صفحة تسجيل الدخول"}</button><h2 style="margin-top:14px">الخطط والأسعار</h2>${DV.map((p,i)=>`<div class=g2 style="grid-template-columns:1fr 1fr auto;margin-bottom:6px"><input id=pn${i} value="${ea(p.n)}" placeholder="اسم الخطة"><input id=pp${i} value="${ea(p.pr)}" placeholder="السعر"><button class=ck onclick="plDel(${i})">✕</button></div>`).join('')}<button class="btn s" onclick=plAdd()>+ إضافة خطة</button><button class=btn onclick=plSave()>✅ تأكيد</button><p class="lgmsg ok" id=dm></p><button class="btn s" onclick=genPage()>➕ إنشاء حساب مشترك</button><button class="btn s" onclick=devMenu()>رجوع</button></div>`);visLoad()}
 function genPage(){G(`<div class=card><h2>➕ إنشاء حساب مشترك</h2><label>اسم المستخدم</label><input id=gn dir=ltr autocapitalize=off><label>كود جهاز العميل</label><input id=gv dir=ltr autocapitalize=characters placeholder=XXXX-XXXX><div class=g2><div><label>المدة</label><input id=gd type=number inputmode=numeric value=1 min=0></div><div><label>الوحدة</label><select id=gt><option value=1>دقيقة</option><option value=60>ساعة</option><option value=1440>يوم</option><option value=43200 selected>شهر</option></select></div></div><label>دقائق إضافية</label><input id=gx type=number inputmode=numeric value=0 min=0><button class=btn onclick=genDo()>🎲 توليد الباسورد</button><p class=lgmsg id=gm></p><div id=gr></div><button class="btn s" onclick=devPanel()>رجوع</button></div>`)}
 function genDo(){const u=$('#gn').value.trim().toLowerCase().replace(/[^\p{L}\p{N}_.-]/gu,''),n=Math.floor(+$('#gd').value||0)*(+$('#gt').value)+Math.floor(+$('#gx').value||0);if(!u||!(n>0)||n>8388607){$('#gm').textContent='اكتب الاسم والمدة صح';return}
@@ -1985,15 +2012,15 @@ const pw=mk(u,n,dv),A=LS.g('forma_accts',[]);A.push({u,mins:n,t:Date.now()});LS.
 $('#gr').innerHTML=`<div class=card style="margin-top:10px"><label>الاسم</label><b dir=ltr style="display:block;font-size:18px">${esc(u)}</b><label>الباسورد</label><b dir=ltr style="display:block;font-size:18px;letter-spacing:1px">${pw}</b><button class="btn s" data-v="الاسم: ${ea(u)}&#10;الباسورد: ${pw}" onclick="cp(this.dataset.v)">📋 نسخ الاسم والباسورد</button></div>`}
 
 /* اشتراكاتي + العد التنازلي */
-const left=()=>AUTH&&!AUTH.dev?AUTH.exp*1000-Date.now():1e15;
+const left=()=>AUTH&&!AUTH.dev&&AUTH.exp?AUTH.exp*1000-Date.now():1e15;
 function fmt(ms){ms=Math.max(0,ms);const s=Math.floor(ms/1e3);return`${Math.floor(s/86400)} يوم ${Math.floor(s%86400/3600)} ساعة ${Math.floor(s%3600/60)} دقيقة ${s%60} ثانية`}
 function subHtml(){if(AUTH&&AUTH.dev)return`<div class=card><h2>🎫 اشتراكاتي</h2><p>حساب المطور بدون مدة.</p><button class=btn onclick=devPanel()>🛠️ لوحة المطور</button></div>`;
-return`<div class="card streak"><h2>🎫 اشتراكاتي</h2><div class=snum id=cd style="font-size:24px">${fmt(left())}</div><p class=note>الوقت المتبقي</p><p>ينتهي في: <b>${new Date(AUTH.exp*1000).toLocaleDateString(LG=='en'?'en-GB':'ar-EG')}</b></p><button class=btn onclick=support()>📨 التواصل مع المطور</button><button class="btn s" onclick="go('home')">إلغاء / رجوع</button><button class="btn s" onclick=logout()>تسجيل الخروج</button></div>`}
+return`<div class="card streak"><h2>🎫 اشتراكاتي</h2><div class=snum id=cd style="font-size:24px">${fmt(left())}</div><p class=note>الوقت المتبقي</p>${AUTH.exp?'<p>ينتهي في: <b>'+new Date(AUTH.exp*1000).toLocaleDateString(LG=='en'?'en-GB':'ar-EG')+'</b></p>':'<p>الاشتراك مفعّل</p>'}<button class=btn onclick=support()>📨 التواصل مع المطور</button><button class="btn s" onclick="go('home')">إلغاء / رجوع</button><button class="btn s" onclick=logout()>تسجيل الخروج</button></div>`}
 setInterval(()=>{if(LOGIN_ON&&AUTH&&!AUTH.dev&&left()<=0){expired();return}const e=$('#cd');if(e)e.textContent=fmt(left())},1000);
 function enter(){const g=$('#gate');if(g)g.style.display='none';ST=null;nav();if(P)render()}
-function canWeek(){if(!LOGIN_ON)return true;if(!AUTH)return false;if(AUTH.dev)return true;const r=LS.g('forma_sub_'+AUTH.user,null);return !!r&&subMins(r)>=30*1440}
+function canWeek(){if(!LOGIN_ON)return true;if(!AUTH)return false;if(AUTH.dev)return true;const m=recMins(LS.g('forma_sub_'+AUTH.user,null));return m==null?true:m>=30*1440}
 function boot(){splash(bootNow)}
-function bootNow(){if(SITE_OFF){offPage();return}if(!LOGIN_ON){if(needRestore()){restoreAsk();return}enter();return}if(!AUTH){gate();return}if(AUTH.dev){enter();return}const r=LS.g('forma_sub_'+AUTH.user,null);if(!r){AUTH=null;saveAuth();gate();return}AUTH.exp=Math.floor((r.start+subMins(r)*6e4)/1000);if(left()<=0){expired();return}if(needRestore()){restoreAsk();return}enter()}
+function bootNow(){if(SITE_OFF){offPage();return}if(!LOGIN_ON){if(needRestore()){restoreAsk();return}enter();return}if(AUTH&&AUTH.dev){enter();return}if(!AUTH){gate();return}const r=LS.g('forma_sub_'+AUTH.user,null);if(!r){AUTH=null;saveAuth();gate();return}recFix(r);const end=recEnd(r);if(end==null){AUTH.exp=null;saveAuth();if(needRestore()){restoreAsk();return}enter();return}AUTH.exp=Math.floor(end/1000);if(Date.now()>=end){expired();return}if(needRestore()){restoreAsk();return}enter()}
 
 function weekPlan(){let el=$('#fo');if(!el){if(!canWeek()){toast(nfT('جدول الأسبوع الكامل متاح للاشتراك لمدة شهر أو أكتر','The full weekly plan needs a 1-month+ subscription'));return}const d=document.createElement('div');d.className='card';d.innerHTML='<div id=fo class=ai></div>';$('#v').appendChild(d);el=$('#fo')}const c=calc(P);if(CFG.key)run(el,t('weekp',{m:c.pr+'/'+c.c+'/'+c.f})+nfProfExtra());else el.innerHTML=md(weekLocal());el.scrollIntoView({behavior:'smooth',block:'start'})}
 function lst(){const ql=q.toLowerCase();if(xm=='home')return lstH(ql);const l=EX.filter(e=>(fg=='الكل'||e.g==fg)&&(e.n.includes(q)||e.en.toLowerCase().includes(ql)));$('#lst').innerHTML=l.map(e=>`<button class=ex onclick="info('${e.n}','${e.e}')"><span>${nm(e)}</span><span><span class=tag>${eq(e.e)}</span><span class=tag>${gn(e.g)}</span></span></button>`).join('')||`<p class=note>${t('nores')}</p>`}

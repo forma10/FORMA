@@ -20,7 +20,7 @@
       if (!a || !a.user || a.dev) return null;
       var r = JSON.parse(localStorage.getItem('forma_sub_' + a.user) || 'null');
       if (!r || !a.exp) return null;
-      return { u: a.user, iss: r.iss, mins: r.mins, start: r.start, exp: a.exp };
+      return { u: a.user, iss: r.iss, mins: r.mins, days: r.days, start: r.start, end: r.end, exp: a.exp };
     } catch (e) { return null; }
   }
   var si = Storage.prototype.setItem, ri = Storage.prototype.removeItem, busy = false;
@@ -46,7 +46,7 @@
     if (!localStorage.getItem('forma_auth')) {
       var c = ckGet();
       if (c && c.u && c.exp && c.exp * 1000 > Date.now()) {
-        if (!localStorage.getItem('forma_sub_' + c.u)) si.call(localStorage, 'forma_sub_' + c.u, JSON.stringify({ iss: c.iss, mins: c.mins, start: c.start }));
+        if (!localStorage.getItem('forma_sub_' + c.u)) { var rs = { iss: c.iss, start: c.start }; if (c.mins != null) rs.mins = c.mins; if (c.days != null) rs.days = c.days; if (c.end != null) rs.end = c.end; si.call(localStorage, 'forma_sub_' + c.u, JSON.stringify(rs)); }
         si.call(localStorage, 'forma_auth', JSON.stringify({ user: c.u, exp: c.exp }));
       }
     } else { sync(); }
@@ -166,39 +166,81 @@
         var txt = String(rd.result || '');
         document.getElementById('bkI').value = txt;
         msg('bkFn', fl.name);
-        if (applyBackup(txt)) {
+        var res = applyBackup(txt);
+        if (res.n) {
           msg('bkM2', '✅ استوردت النسخة، جاري إعادة التشغيل...');
           sync();
           window.setTimeout(function () { location.reload(); }, 500);
         } else {
-          msg('bkM2', '❌ الملف مش نسخة فورمة، الصق الكود بإيدك');
+          msg('bkM2', importMsg(res.reason));
         }
       };
       rd.readAsText(fl);
     };
   };
+  function cleanCode(raw) {
+    return String(raw == null ? '' : raw).replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff\u00ad]/g, '');
+  }
+  function looksBackup(t) {
+    var s = cleanCode(t);
+    return s.toUpperCase().indexOf('FORMA1:') >= 0 || s.indexOf('"app":"FORMA"') >= 0 || s.indexOf('"app": "FORMA"') >= 0;
+  }
+  function decodeB64(x) {
+    var s = String(x).replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/').replace(/[^A-Za-z0-9+/=]/g, '').replace(/=+$/, '');
+    if (!s) return null;
+    while (s.length % 4) s += '=';
+    try { return decodeURIComponent(escape(atob(s))); } catch (e) {}
+    try {
+      var bin = atob(s), u = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+      return new TextDecoder('utf-8').decode(u);
+    } catch (e) {}
+    return null;
+  }
+  function findJson(raw) {
+    var s = String(raw || '').replace(/^\s+|\s+$/g, '');
+    if (!s) return null;
+    var i = s.indexOf('{'), j = s.lastIndexOf('}');
+    if (i < 0 || j <= i) return null;
+    try { return JSON.parse(s.slice(i, j + 1)); } catch (e) { return null; }
+  }
+  function parseBackup(raw) {
+    var s = cleanCode(raw);
+    if (!s.replace(/\s+/g, '')) return { ok: false, reason: 'empty' };
+    var idx = s.toUpperCase().indexOf('FORMA1:');
+    var payload = idx >= 0 ? s.slice(idx + 7) : s;
+    var txt = decodeB64(payload);
+    if (txt) { var o1 = findJson(txt); if (o1 && o1.keys && typeof o1.keys === 'object') return { ok: true, obj: o1 }; }
+    var o2 = findJson(s);
+    if (o2 && o2.keys && typeof o2.keys === 'object') return { ok: true, obj: o2 };
+    if (o2) return { ok: false, reason: 'nokeys' };
+    if (idx >= 0) return { ok: false, reason: 'cut' };
+    return { ok: false, reason: 'foreign' };
+  }
+  function importMsg(r) {
+    if (r === 'cut') return '❌ الكود ناقص، انسخه كله من الأول';
+    if (r === 'nokeys') return '❌ النسخة دي مفيهاش بيانات فورمة';
+    if (r === 'nowrite') return '❌ مساحة الجهاز مليانة، امسح حاجة وجرب تاني';
+    return '❌ الكود مش من فورمة، اتأكد إنك نسخته كامل';
+  }
   function applyBackup(raw) {
-    var obj = null;
-    try {
-      if (raw.indexOf('FORMA1:') === 0) obj = JSON.parse(b64d(raw.slice(7).trim()));
-      else obj = JSON.parse(raw);
-    } catch (e) { obj = null; }
-    if (!obj || !obj.keys || typeof obj.keys !== 'object') return 0;
-    var n = 0;
-    try {
-      for (var k in obj.keys) {
-        if (!Object.prototype.hasOwnProperty.call(obj.keys, k)) continue;
-        if (k.indexOf('forma') !== 0) continue;
-        si.call(localStorage, k, obj.keys[k]);
-        n++;
-      }
-    } catch (e) { return 0; }
-    return n;
+    var p = parseBackup(raw);
+    if (!p.ok) return { n: 0, skipped: 0, reason: p.reason };
+    var keys = p.obj.keys, n = 0, skipped = 0;
+    for (var k in keys) {
+      if (!Object.prototype.hasOwnProperty.call(keys, k)) continue;
+      if (k.indexOf('forma') !== 0) continue;
+      var v = keys[k];
+      if (typeof v !== 'string') { try { v = JSON.stringify(v); } catch (e) { continue; } }
+      try { si.call(localStorage, k, v); n++; } catch (e) { skipped++; }
+    }
+    return { n: n, skipped: skipped, reason: n ? 'ok' : 'nowrite' };
   }
   window.bkDoImport = function () {
-    var raw = (document.getElementById('bkI').value || '').trim();
-    if (!raw) { msg('bkM2', 'الصق الكود أو اختار الملف الأول'); return; }
-    if (!applyBackup(raw)) { msg('bkM2', '❌ الكود مش سليم'); return; }
+    var raw = document.getElementById('bkI').value || '';
+    if (!cleanCode(raw).replace(/\s+/g, '')) { msg('bkM2', 'مفيش كود في الصندوق، الصق الكود الأول'); return; }
+    var res = applyBackup(raw);
+    if (!res.n) { msg('bkM2', importMsg(res.reason)); return; }
     msg('bkM2', '✅ جاري إعادة التشغيل...');
     sync();
     setTimeout(function () { location.reload(); }, 600);
@@ -209,8 +251,8 @@
       if (!navigator.clipboard || !navigator.clipboard.readText) { go(); return; }
       navigator.clipboard.readText().then(function (t) {
         t = String(t || '').trim();
-        if (t.indexOf('FORMA1:') !== 0 && t.indexOf('{"app":"FORMA"') !== 0) { go(); return; }
-        if (!applyBackup(t)) { go(); return; }
+        if (!looksBackup(t)) { go(); return; }
+        if (!applyBackup(t).n) { go(); return; }
         sync();
         setTimeout(function () { location.reload(); }, 500);
       }, function () { go(); });
@@ -222,7 +264,7 @@
       if (!navigator.clipboard || !navigator.clipboard.readText) { if (!silent) msg('bkM2', 'المتصفح مش بيسمح بالقراءة، الصق الكود بإيدك'); return; }
       navigator.clipboard.readText().then(function (t) {
         t = String(t || '').trim();
-        if (t.indexOf('FORMA1:') !== 0 && t.indexOf('{"app":"FORMA"') !== 0) {
+        if (!looksBackup(t)) {
           if (!silent) msg('bkM2', 'مفيش نسخة في الحافظة');
           return;
         }
@@ -242,10 +284,11 @@
       if (!navigator.clipboard || !navigator.clipboard.readText) { msg('bkM2', 'المتصفح مش بيسمح بالقراءة، الصق الكود بإيدك'); return; }
       navigator.clipboard.readText().then(function (t) {
         t = String(t || '').trim();
-        if (t.indexOf('FORMA1:') !== 0 && t.indexOf('{"app":"FORMA"') !== 0) { msg('bkM2', 'مفيش نسخة في الحافظة، الصق الكود بإيدك'); return; }
+        if (!looksBackup(t)) { msg('bkM2', 'مفيش نسخة في الحافظة، الصق الكود بإيدك'); return; }
         var ta = document.getElementById('bkI');
         if (ta) ta.value = t;
-        if (!applyBackup(t)) { msg('bkM2', '❌ الكود مش سليم'); return; }
+        var res = applyBackup(t);
+        if (!res.n) { msg('bkM2', importMsg(res.reason)); return; }
         msg('bkM2', '✅ لقيتها، جاري إعادة التشغيل...');
         sync();
         window.setTimeout(function () { location.reload(); }, 600);
