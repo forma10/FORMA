@@ -1392,7 +1392,7 @@ const ex=findEx(n,false);if(ex)return exText(ex);
 if(/دهون|كرش|دهن|belly|fat loss|lose fat|lose weight|weight loss|تخسيس|تنشيف|نزول وزن|انزل وزن|اخس/.test(n)){const k=calc(Object.assign({},P,{goal:'cut'}));return R(`مفيش تمرين بيحرق دهون البطن لوحده (الحرق الموضعي مش حقيقي). الدهون بتنزل من الجسم كله مع عجز في السعرات:\n• سعراتك للتنشيف حوالي **${k.k}** سعرة يوميًا حسب بياناتك\n• بروتين **${k.pr}g** يوميًا عشان تحافظ على العضل\n• تمارين مقاومة 3–5 مرات في الأسبوع + مشي 30–45 دقيقة يوميًا\n• نوم 7–9 ساعات، وقلّل السكريات والمشروبات المحلاة\n• تمارين البطن بتقوّي العضل بس مش بتحرق الدهون اللي فوقه`,`No exercise burns belly fat on its own (spot reduction is a myth). Fat comes off the whole body when you eat in a calorie deficit:\n• Your cutting calories are about **${k.k}** kcal a day based on your data\n• **${k.pr}g** protein a day to keep your muscle\n• Resistance training 3–5 times a week + 30–45 minutes of walking daily\n• Sleep 7–9 hours and cut sugar and sweet drinks\n• Ab exercises strengthen the muscle but do not burn the fat covering it`)}
 if(/تمرين|تمارين|exercise|workout|اتمرن|train/.test(n))for(const g in GK)if(GK[g].test(n)){const l=EX.filter(e=>e.g==g);return R(`تمارين ${g} (${l.length}):\n`,`${GN[g]} exercises (${l.length}):\n`)+l.map(e=>'• '+nm(e)).join('\n')+R('\n\nاكتب اسم أي تمرين منهم وأنا أشرحه لك، أو افتح تبويب "التمارين".','\n\nType any exercise name and I will explain it, or open the "Exercises" tab.')}
 if(/نظام|جدول|برنامج|split|routine|program|schedule/.test(n)&&/تمرين|تمارين|train|workout|split|routine|program|gym|تمرن/.test(n)){const s=SP[rec(P)],ds=s.days.map((d,j)=>`${j+1}. ${tr(DN,d[0])} (${d[1].split(',').map(gn).join(LG=='en'?', ':'، ')})`).join('\n');return R(`أنسب نظام ليك: **${s.n}** (${s.d})\n${ds}\n\n💡 سخّن 5–10 دقايق قبل التمرين، وزوّد الوزن أو العدات تدريجيًا كل أسبوع، وخد يوم راحة على الأقل في الأسبوع. تقدر تشوف كل الأنظمة في تبويب "الأنظمة".`,`Best split for you: **${tr(SPN,s.n)}** (${s.d.replace('أيام','days')})\n${ds}\n\n💡 Warm up 5–10 minutes, add weight or reps gradually each week, and take at least one rest day a week. You can see every split in the "Splits" tab.`)}
-if(/جدول|اسبوع|week/.test(n)&&/اكل|وجبات|دايت|غذاء|غذائي|diet|meal|food|nutrition/.test(n))return canWeek()?weekLocal():R('جدول الأسبوع الكامل متاح للاشتراك لمدة شهر أو أكتر.','The full weekly plan is available with a 1-month or longer subscription.');
+if(/جدول|اسبوع|week/.test(n)&&/اكل|وجبات|دايت|غذاء|غذائي|diet|meal|food|nutrition/.test(n))return weekLocal();
 if(/اكل|وجبات|دايت|غذاء|غذائي|diet|meal|food|nutrition|eat/.test(n)){const sp=[.25,.35,.15,.25],FL=nfTodayLines();return R(`هدفك اليومي: **${c.k}** سعرة | بروتين **${c.pr}g** | كارب **${c.c}g** | دهون **${c.f}g**\n`,`Your daily target: **${c.k}** kcal | protein **${c.pr}g** | carbs **${c.c}g** | fat **${c.f}g**\n`)+FL.map((m,i)=>`• ${m} (${Math.round(c.k*sp[i])} ${t('kcal')})`).join('\n')+R('\n\nلو عايز جدول أسبوع كامل اكتب: "جدول غذائي لأسبوع".','\n\nFor a full week, type: "weekly meal plan".')}
 if(/سعرات|سعره|سعراتي|ماكروز|كالوري|calories|calorie|macros|kcal/.test(n))return R(`حسب بياناتك:\n• السعرات: **${c.k}** يوميًا\n• بروتين: **${c.pr}g** | كارب: **${c.c}g** | دهون: **${c.f}g**\n• BMI: ${c.bmi}\nالحساب بمعادلة Mifflin-St Jeor ومستوى نشاطك وهدفك. دي أرقام تقريبية، عدّلها حسب نتيجتك بعد 2–3 أسابيع.`,`Based on your data:\n• Calories: **${c.k}** a day\n• Protein: **${c.pr}g** | Carbs: **${c.c}g** | Fat: **${c.f}g**\n• BMI: ${c.bmi}\nCalculated with the Mifflin-St Jeor equation, your activity level and goal. These are estimates, so adjust them based on your results after 2–3 weeks.`);
 if(/بروتين|protein/.test(n))return R(`مصادر بروتين رخيصة ومتاحة (القيم تقريبية):\n• بيض: حوالي 6g للبيضة\n• عدس وفول: حوالي 8–9g لكل 100g مطبوخ\n• جبنة قريش: حوالي 11g لكل 100g\n• فراخ (وراك/أجنحة/صدور): حوالي 25g لكل 100g مطبوخ\n• تونة معلبة: حوالي 25g لكل 100g\n• كبدة: حوالي 20–25g لكل 100g\n• سوداني: حوالي 25g لكل 100g (سعراته عالية)\n• لبن وزبادي: 3–6g لكل 100g\nهدفك اليومي: **${c.pr}g** بروتين.`,`Cheap, easy-to-find protein sources (approximate values):\n• Eggs: about 6g each\n• Lentils and fava beans: about 8–9g per 100g cooked\n• Cottage cheese: about 11g per 100g\n• Chicken (thighs/wings/breast): about 25g per 100g cooked\n• Canned tuna: about 25g per 100g\n• Liver: about 20–25g per 100g\n• Peanuts: about 25g per 100g (high in calories)\n• Milk and yogurt: 3–6g per 100g\nYour daily target: **${c.pr}g** protein.`);
@@ -1438,7 +1438,7 @@ ${S('cl',t('cl'),[['low',t('cl_low')],['mid',t('cl_mid')],['hi',t('cl_hi')]],p.c
 ${S('lv',t('lv'),[['beg',t('lv_beg')],['mid',t('lv_mid')],['adv',t('lv_adv')]],p.lv)}${nfDisForm(p)}<p id=er class=note style="color:#ff6b78"></p>`}
 function readForm(){const g=i=>{const e=$('#'+i);return e?e.value:''};return{sx:g('sx'),a:g('a'),h:g('h'),w:g('w'),goal:g('goal'),cl:g('cl'),cn:g('cn')||'eg',act:g('act'),days:g('days'),lv:g('lv'),dis:[...document.querySelectorAll('.dis-cb:checked')].map(e=>e.value)}}
 function extForm(){return `<h2 style="margin-top:16px">${t('ext_t')}</h2><p class=note>${t('ext_n')}</p><label>${t('ext_u')}</label><input id=xu dir=ltr placeholder="https://api.openai.com/v1/chat/completions" value="${esc(CFG.url)}"><label>${t('ext_k')}</label><input id=xk dir=ltr type=password value="${esc(CFG.key)}"><label>${t('ext_m')}</label><input id=xm dir=ltr placeholder="gpt-4o-mini" value="${esc(CFG.model)}">`}
-function settings(cur){const s=$('#sh');s.className='sheet show';s.innerHTML=`<h2>⚙️ ${t('settings')}</h2>${subNote()}${lgSel()}<h2 style="margin-top:16px">${t('prof')}</h2>${form(cur||P||{})}${extForm()}<button class=btn onclick="save()">${t('save')}</button><h2 style="margin-top:16px">💾 النسخ الاحتياطي</h2><p class="note">اعمل نسخة من كل بياناتك واستوردها على أي جهاز تاني (مثل التطبيق المثبت على الآيفون).</p><button class="btn s" onclick="bkExport()">💾 تصدير بياناتي</button><button class="btn s" onclick="bkImport()">📥 استيراد نسخة</button><button class="btn s" onclick="devEntry()">🛠️ المطور</button><button class="btn s" onclick="support()">🆘 ${t('dev')}</button><button class="btn s" onclick="resetAll(this)">${t('reset')}</button><div class="g2"><button class="btn s" onclick="$('#sh').className='sheet'">إلغاء</button><button class="btn s" onclick="$('#sh').className='sheet'">${t('close')}</button></div>`}
+function settings(cur){const s=$('#sh');s.className='sheet show';s.innerHTML=`<h2>⚙️ ${t('settings')}</h2>${lgSel()}<h2 style="margin-top:16px">${t('prof')}</h2>${form(cur||P||{})}${extForm()}<button class=btn onclick="save()">${t('save')}</button><h2 style="margin-top:16px">💾 النسخ الاحتياطي</h2><p class="note">اعمل نسخة من كل بياناتك واستوردها على أي جهاز تاني (مثل التطبيق المثبت على الآيفون).</p><button class="btn s" onclick="bkExport()">💾 تصدير بياناتي</button><button class="btn s" onclick="bkImport()">📥 استيراد نسخة</button><button class="btn s" onclick="devEntry()">🛠️ المطور</button><button class="btn s" onclick="support()">🆘 ${t('dev')}</button><button class="btn s" onclick="resetAll(this)">${t('reset')}</button><div class="g2"><button class="btn s" onclick="$('#sh').className='sheet'">إلغاء</button><button class="btn s" onclick="$('#sh').className='sheet'">${t('close')}</button></div>`}
 function save(first){const p=readForm();if(!(Number(p.a)>0&&p.h>100&&p.w>30)){const e=$('#er');if(e)e.textContent=t('chk');return}P=p;cnApply();try{localStorage.setItem('forma',JSON.stringify(p))}catch(e){}if($('#xu')){CFG={url:$('#xu').value.trim(),key:$('#xk').value.trim(),model:$('#xm').value.trim()};try{localStorage.setItem('forma_ai',JSON.stringify(CFG))}catch(e){}}if(first){onb=false;hideSp();go('home')}else{$('#sh').className='sheet';nav();render()}}
 function resetAll(b){if(!b.dataset.s){b.dataset.s=1;b.textContent=t('rconf');return}P=null;hist=[];try{localStorage.removeItem('forma')}catch(e){}$('#sh').className='sheet';$('#v').innerHTML='';onboard()}
 function applyLg(){document.documentElement.lang=LG;document.documentElement.dir=LG=='ar'?'rtl':'ltr';$('#tg').innerHTML=t('tag');if(typeof trApply=='function')trApply()}
@@ -1824,7 +1824,7 @@ if(tab=='home'){v.innerHTML=homeHtml()}
 if(tab=='champions'){v.innerHTML=champSelected?champDetailHtml(champSelected):championsHtml()}
 if(tab=='wk'){v.innerHTML=wkHtml()}
 if(tab=='streak'){v.innerHTML=stHtml()}
-if(tab=='sub'){v.innerHTML=subHtml()}
+
 }
 
 /* ===== الالتزام / الستريك ===== */
@@ -1910,26 +1910,23 @@ ${[0,1,2,3].map(i=>`<div class=task><span>🍽️ ${t('st_m'+i)}</span><button c
 <p class=note style="margin:12px 0 0">${t('st_l7')}</p><div class=dots>${l7}</div></div>
 <div class=card><h2>🎖️ ${t('st_cups_t')}</h2>${S.cups.length?S.cups.slice().reverse().map(c=>`<div class=task><span>${CUPI[c.tier]} ${monthName(c.m)}</span><span class=note>${c.f}/${c.d}</span></div>`).join(''):`<p class=note>${t('st_nocups')}</p>`}<p class=note style="margin-top:10px">${t('st_rule')}</p></div>`}
 
-/* ===== تسجيل الدخول والاشتراكات ===== */
+/* ===== تسجيل الدخول ===== */
 const DEV_H='5d94a890e6bfe72261afa40dba7136f31a8a13730dbf0421161e3c4dd59828eb',SECRET='FormaSecret#2026'; // غيّر SECRET قبل توليد أي حساب
 let DEVUN='',DEVPW=''; // بيانات المطور بتفضل في الذاكرة بس طول الجلسة
 function sha256js(m){const K=[];for(let i=2,n=0;n<64;i++){let p=1;for(let j=2;j*j<=i;j++)if(i%j==0){p=0;break}if(p){K[n++]=(Math.pow(i,1/3)%1*4294967296)|0}}let H=[];for(let i=2,n=0;n<8;i++){let p=1;for(let j=2;j*j<=i;j++)if(i%j==0){p=0;break}if(p){H[n++]=(Math.pow(i,.5)%1*4294967296)|0}}const b=new TextEncoder().encode(m),l=b.length,t=((l+9+63)>>6)<<6,a=new Uint8Array(t);a.set(b);a[l]=128;const dv=new DataView(a.buffer);dv.setUint32(t-8,Math.floor(l*8/4294967296));dv.setUint32(t-4,(l*8)>>>0);const w=new Array(64),R=(x,n)=>(x>>>n)|(x<<(32-n));for(let o=0;o<t;o+=64){for(let i=0;i<16;i++)w[i]=dv.getUint32(o+i*4);for(let i=16;i<64;i++){const s0=R(w[i-15],7)^R(w[i-15],18)^(w[i-15]>>>3),s1=R(w[i-2],17)^R(w[i-2],19)^(w[i-2]>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)|0}let[A,B,C,D,E,F,G,Hh]=H;for(let i=0;i<64;i++){const S1=R(E,6)^R(E,11)^R(E,25),ch=(E&F)^(~E&G),t1=(Hh+S1+ch+K[i]+w[i])|0,S0=R(A,2)^R(A,13)^R(A,22),mj=(A&B)^(A&C)^(B&C),t2=(S0+mj)|0;Hh=G;G=F;F=E;E=(D+t1)|0;D=C;C=B;B=A;A=(t1+t2)|0}H=[H[0]+A|0,H[1]+B|0,H[2]+C|0,H[3]+D|0,H[4]+E|0,H[5]+F|0,H[6]+G|0,H[7]+Hh|0]}return H.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('')}
 const sha=async x=>{try{if(window.crypto&&crypto.subtle)return[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(x)))].map(b=>b.toString(16).padStart(2,'0')).join('')}catch(e){}return sha256js(x)};
 const BOT_URL='https://t.me/Forma11bot',DEV_URL='https://t.me/Forma11bot',EPOCH=1767225600000;
-Object.assign(T.ar,{n_sub:'اشتراكاتي'});Object.assign(T.en,{n_sub:'My plan'});
 const LS={g:(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},s:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let AUTH=(a=>a&&!a.dev?a:null)(LS.g('forma_auth',null));try{localStorage.removeItem('forma_gh')}catch(e){}
 function recMins(r){if(!r)return null;var m=+r.mins;if(isFinite(m)&&m>0)return m;var d=+r.days;if(isFinite(d)&&d>0)return d*1440;return null}
 function recEnd(r){if(!r)return null;var e=+r.end;if(isFinite(e)&&e>1e12)return e;var m=recMins(r),st=+r.start;if(m==null||!isFinite(st)||st<=0)return null;return st+m*6e4}
 function recFix(r){if(!r)return r;var m=recMins(r),e=recEnd(r);if(m!=null)r.mins=m;if(e!=null)r.end=e;return r}
-const subMins=r=>{var m=recMins(r);return m==null?0:m};
 const saveAuth=()=>{try{if(AUTH&&!AUTH.dev)localStorage.setItem('forma_auth',JSON.stringify(AUTH));else localStorage.removeItem('forma_auth')}catch(e){}};
 const ea=x=>esc(x).replace(/"/g,'&quot;');
 const G=h=>{let g=$('#gate');if(!g){g=document.createElement('div');g.id='gate';document.body.appendChild(g)}g.style.display='flex';g.innerHTML=h};
 const toBot=()=>{location.href=BOT_URL};
 function support(){if(!window.open(DEV_URL,'_blank'))location.href=DEV_URL}
 function logout(){AUTH=null;saveAuth();location.reload()}
-function subNote(){return AUTH&&AUTH.exp?`<p class=note>${t('sub_end',{d:new Date(AUTH.exp*1000).toLocaleDateString(LG=='en'?'en-US':'ar-EG')})}</p>`:''}
 function cp(x){const f=()=>{const a=document.createElement('textarea');a.value=x;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove();toast('تم النسخ ✅')};try{navigator.clipboard.writeText(x).then(()=>toast('تم النسخ ✅'),f)}catch(e){f()}}
 
 /* كود الباسورد: موقّع ومربوط بالاسم والمدة، فيشتغل على أي جهاز من غير سيرفر */
@@ -1946,24 +1943,11 @@ function login(u,p){
   let r=LS.g(K,null);
   const c=parse(u,p);
   if(c){
-    const cm=(c.mins>0?c.mins:null);
-    if(!r){r={iss:c.iss,start:Date.now()};if(cm)r.mins=cm}
-    else{
-      const e0=recEnd(r), known=(e0!=null), over=(e0!=null&&Date.now()>=e0), ri=+(r.iss)||0;
-      if(known&&over&&c.iss<=ri)return'expired';
-      if(known&&!over&&c.iss<ri)return'old';
-      if(!known||over||c.iss>=ri){
-        const newM=Math.max(recMins(r)||0,cm||0), st0=+r.start;
-        const st=(over&&c.iss>ri)?Date.now():((st0>0&&st0<=Date.now()+864e5)?st0:Date.now());
-        r={iss:Math.max(c.iss,ri),start:st};
-        if(newM>0)r.mins=newM;
-      }
-    }
-    recFix(r);LS.s(K,r);
-  }else if(!r||recEnd(r)==null){return'bad'}
-  const end=recEnd(r);
-  if(end!=null&&Date.now()>=end)return'expired';
-  AUTH={user:u,exp:end!=null?Math.floor(end/1000):null};
+    const ri=(r&&+r.iss)||0;
+    if(!r){r={iss:c.iss,start:Date.now()};LS.s(K,r)}
+    else if(c.iss>ri){r={iss:c.iss,start:Date.now()};LS.s(K,r)}
+  }else if(!r){return'bad'}
+  AUTH={user:u};
   saveAuth();return'ok'}
 
 /* شاشات الدخول */
@@ -1975,15 +1959,10 @@ function restoreSkip(){try{localStorage.setItem('forma_import_skip','1')}catch(e
 window.formaRestoreDone=function(){try{enter()}catch(e){}};
 function afterLogin(){if(needRestore()){restoreAsk();return}enter()}
 function restoreAsk(){G(`<div class=card style="text-align:center"><div style="font-size:44px">📥</div><h2>عندك نسخة قديمة؟</h2><p class=note>لو كنت بتستخدم فورمة قبل كده على جهاز تاني أو من سفاري، استورد نسختك وهترجع بياناتك كلها: اسمك والاستريك والنقط والخطط والسجل.</p><button class=btn onclick="openRestore()">📥 استيراد نسختي</button><button class="btn s" onclick="restoreSkip()">ابدأ من جديد</button></div>`)}
-function doLogin(){const r=login($('#gu').value,$('#gp').value);if(r=='ok'){afterLogin();return}if(r=='expired'){expired($('#gu').value);return}$('#gm').textContent=r=='old'?'❌ الباسورد ده قديم، استخدم الباسورد الجديد':'❌ خطأ في اسم المستخدم أو الباسورد'}
+function doLogin(){const r=login($('#gu').value,$('#gp').value);if(r=='ok'){afterLogin();return}$('#gm').textContent='❌ خطأ في اسم المستخدم أو الباسورد'}
 const plans=()=>PLC||LS.g('forma_plans',[{id:'p1',n:'شهر',pr:'100 جنيه'},{id:'p2',n:'3 شهور',pr:'250 جنيه'},{id:'p3',n:'سنة',pr:'800 جنيه'}]);
 async function showPlans(){await plansLoad();const l=plans();G(`<div class=card><h2>الباقات والأسعار</h2>${l.map(p=>`<button class="btn s" style="display:flex;justify-content:space-between" data-id="${ea(p.id)}" onclick="pick(this.dataset.id)"><span>${esc(p.n)}</span><b>${esc(p.pr)}</b></button>`).join('')||'<p class=note>لا توجد باقات حاليا</p>'}<button class="btn s" onclick=gate()>رجوع</button></div>`)}
 function pick(id){location.href=BOT_URL+'?start='+encodeURIComponent(id)}
-function expired(un){
-  const u=(un||(AUTH&&AUTH.user)||'').trim().toLowerCase();
-  const r=u?LS.g('forma_sub_'+u,null):null;const e=r?recEnd(r):null;
-  AUTH=null;saveAuth();
-  G(`<div class=card style="text-align:center"><div style="font-size:54px">⏰</div><h2>اشتراكك خلص</h2><p>مدة اشتراكك خلصت${e?' يوم '+new Date(e).toLocaleDateString('ar-EG'):''}.</p><p class=note>جدد الاشتراك وهترجع تكمل من مكانك، وبياناتك كلها زي ما هي.</p><button class=btn onclick=showPlans()>💳 تجديد الاشتراك</button><button class="btn s" onclick=support()>📨 كلم المطور</button><button class="btn s" onclick=gate()>رجوع لتسجيل الدخول</button></div>`)}
 
 /* المطور */
 let LOGIN_ON=false,SITE_OFF=false;
@@ -2003,7 +1982,7 @@ function plRead(){DV=DV.map((p,i)=>({id:p.id,n:$('#pn'+i).value.trim(),pr:$('#pp
 function plAdd(){plRead();DV.push({id:'',n:'',pr:''});devPanel()}
 function plDel(i){plRead();DV.splice(i,1);devPanel()}
 function plSave(){plRead();DV=DV.filter(p=>p.n).map((p,i)=>({id:'p'+(i+1),n:p.n,pr:p.pr}));PLC=DV;LS.s('forma_plans',DV);devPanel();savePlans(DV)}
-function devPanel(){DV=DV||plans().map(x=>({...x}));const A=LS.g('forma_accts',[]),now=Date.now(),act=A.filter(a=>{const e=recEnd(LS.g('forma_sub_'+a.u,null));return e!=null&&e>now}).length;
+function devPanel(){DV=DV||plans().map(x=>({...x}));const A=LS.g('forma_accts',[]),act=A.length;
 G(`<div class=card style="max-width:460px"><h2>🛠️ لوحة المطور</h2><div class="m m3"><div><b>${A.length}</b><span>عدد الاشتراكات</span></div><div><b>${new Set(A.map(a=>a.u)).size}</b><span>عدد الأشخاص</span></div><div><b>${act}</b><span>المتصلين</span></div></div><div class="m m3" style="margin-top:8px;grid-template-columns:1fr 1fr"><div><b id=vu>…</b><span>👥 عدد الزوار (أجهزة مختلفة)</span></div><div><b id=vv>…</b><span>👁️ مرات فتح الموقع</span></div></div><h2>⏻ تشغيل / إيقاف الموقع</h2><p class=note>الحالة: ${SITE_OFF?"متوقف عند كل العملاء":"شغال"}</p><button class=btn onclick="saveLogin({off:${!SITE_OFF}})">${SITE_OFF?"▶️ تشغيل الموقع":"⛔ إيقاف الموقع عند كل العملاء"}</button><h2 style="margin-top:14px">🔐 صفحة تسجيل الدخول</h2><p class=note>الحالة: ${LOGIN_ON?"شغالة عند كل العملاء":"مقفولة (الدخول مجاني)"}</p><button class=btn onclick="saveLogin(${!LOGIN_ON})">${LOGIN_ON?"🚫 إزالة صفحة تسجيل الدخول":"➕ إضافة صفحة تسجيل الدخول"}</button><h2 style="margin-top:14px">الخطط والأسعار</h2>${DV.map((p,i)=>`<div class=g2 style="grid-template-columns:1fr 1fr auto;margin-bottom:6px"><input id=pn${i} value="${ea(p.n)}" placeholder="اسم الخطة"><input id=pp${i} value="${ea(p.pr)}" placeholder="السعر"><button class=ck onclick="plDel(${i})">✕</button></div>`).join('')}<button class="btn s" onclick=plAdd()>+ إضافة خطة</button><button class=btn onclick=plSave()>✅ تأكيد</button><p class="lgmsg ok" id=dm></p><button class="btn s" onclick=genPage()>➕ إنشاء حساب مشترك</button><button class="btn s" onclick=devMenu()>رجوع</button></div>`);visLoad()}
 function genPage(){G(`<div class=card><h2>➕ إنشاء حساب مشترك</h2><label>اسم المستخدم</label><input id=gn dir=ltr autocapitalize=off><label>كود جهاز العميل</label><input id=gv dir=ltr autocapitalize=characters placeholder=XXXX-XXXX><div class=g2><div><label>المدة</label><input id=gd type=number inputmode=numeric value=1 min=0></div><div><label>الوحدة</label><select id=gt><option value=1>دقيقة</option><option value=60>ساعة</option><option value=1440>يوم</option><option value=43200 selected>شهر</option></select></div></div><label>دقائق إضافية</label><input id=gx type=number inputmode=numeric value=0 min=0><button class=btn onclick=genDo()>🎲 توليد الباسورد</button><p class=lgmsg id=gm></p><div id=gr></div><button class="btn s" onclick=devPanel()>رجوع</button></div>`)}
 function genDo(){const u=$('#gn').value.trim().toLowerCase().replace(/[^\p{L}\p{N}_.-]/gu,''),n=Math.floor(+$('#gd').value||0)*(+$('#gt').value)+Math.floor(+$('#gx').value||0);if(!u||!(n>0)||n>8388607){$('#gm').textContent='اكتب الاسم والمدة صح';return}
@@ -2011,18 +1990,12 @@ const dv=$('#gv').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(dv.length!=8||
 const pw=mk(u,n,dv),A=LS.g('forma_accts',[]);A.push({u,mins:n,t:Date.now()});LS.s('forma_accts',A);$('#gm').textContent='';
 $('#gr').innerHTML=`<div class=card style="margin-top:10px"><label>الاسم</label><b dir=ltr style="display:block;font-size:18px">${esc(u)}</b><label>الباسورد</label><b dir=ltr style="display:block;font-size:18px;letter-spacing:1px">${pw}</b><button class="btn s" data-v="الاسم: ${ea(u)}&#10;الباسورد: ${pw}" onclick="cp(this.dataset.v)">📋 نسخ الاسم والباسورد</button></div>`}
 
-/* اشتراكاتي + العد التنازلي */
-const left=()=>AUTH&&!AUTH.dev&&AUTH.exp?AUTH.exp*1000-Date.now():1e15;
-function fmt(ms){ms=Math.max(0,ms);const s=Math.floor(ms/1e3);return`${Math.floor(s/86400)} يوم ${Math.floor(s%86400/3600)} ساعة ${Math.floor(s%3600/60)} دقيقة ${s%60} ثانية`}
-function subHtml(){if(AUTH&&AUTH.dev)return`<div class=card><h2>🎫 اشتراكاتي</h2><p>حساب المطور بدون مدة.</p><button class=btn onclick=devPanel()>🛠️ لوحة المطور</button></div>`;
-return`<div class="card streak"><h2>🎫 اشتراكاتي</h2><div class=snum id=cd style="font-size:24px">${fmt(left())}</div><p class=note>الوقت المتبقي</p>${AUTH.exp?'<p>ينتهي في: <b>'+new Date(AUTH.exp*1000).toLocaleDateString(LG=='en'?'en-GB':'ar-EG')+'</b></p>':'<p>الاشتراك مفعّل</p>'}<button class=btn onclick=support()>📨 التواصل مع المطور</button><button class="btn s" onclick="go('home')">إلغاء / رجوع</button><button class="btn s" onclick=logout()>تسجيل الخروج</button></div>`}
-setInterval(()=>{if(LOGIN_ON&&AUTH&&!AUTH.dev&&left()<=0){expired();return}const e=$('#cd');if(e)e.textContent=fmt(left())},1000);
 function enter(){const g=$('#gate');if(g)g.style.display='none';ST=null;nav();if(P)render()}
-function canWeek(){if(!LOGIN_ON)return true;if(!AUTH)return false;if(AUTH.dev)return true;const m=recMins(LS.g('forma_sub_'+AUTH.user,null));return m==null?true:m>=30*1440}
+function canWeek(){return true}
 function boot(){splash(bootNow)}
-function bootNow(){if(SITE_OFF){offPage();return}if(!LOGIN_ON){if(needRestore()){restoreAsk();return}enter();return}if(AUTH&&AUTH.dev){enter();return}if(!AUTH){gate();return}const r=LS.g('forma_sub_'+AUTH.user,null);if(!r){AUTH=null;saveAuth();gate();return}const before=JSON.stringify(r);recFix(r);if(JSON.stringify(r)!==before){try{LS.s('forma_sub_'+AUTH.user,r)}catch(e){}}const end=recEnd(r);if(end==null){AUTH.exp=null;saveAuth();if(needRestore()){restoreAsk();return}enter();return}AUTH.exp=Math.floor(end/1000);if(Date.now()>=end){expired();return}if(needRestore()){restoreAsk();return}enter()}
+function bootNow(){if(SITE_OFF){offPage();return}if(!LOGIN_ON){if(needRestore()){restoreAsk();return}enter();return}if(AUTH&&AUTH.dev){enter();return}if(!AUTH){gate();return}if(needRestore()){restoreAsk();return}enter()}
 
-function weekPlan(){let el=$('#fo');if(!el){if(!canWeek()){toast(nfT('جدول الأسبوع الكامل متاح للاشتراك لمدة شهر أو أكتر','The full weekly plan needs a 1-month+ subscription'));return}const d=document.createElement('div');d.className='card';d.innerHTML='<div id=fo class=ai></div>';$('#v').appendChild(d);el=$('#fo')}const c=calc(P);if(CFG.key)run(el,t('weekp',{m:c.pr+'/'+c.c+'/'+c.f})+nfProfExtra());else el.innerHTML=md(weekLocal());el.scrollIntoView({behavior:'smooth',block:'start'})}
+function weekPlan(){let el=$('#fo');if(!el){const d=document.createElement('div');d.className='card';d.innerHTML='<div id=fo class=ai></div>';$('#v').appendChild(d);el=$('#fo')}const c=calc(P);if(CFG.key)run(el,t('weekp',{m:c.pr+'/'+c.c+'/'+c.f})+nfProfExtra());else el.innerHTML=md(weekLocal());el.scrollIntoView({behavior:'smooth',block:'start'})}
 function lst(){const ql=q.toLowerCase();if(xm=='home')return lstH(ql);const l=EX.filter(e=>(fg=='الكل'||e.g==fg)&&(e.n.includes(q)||e.en.toLowerCase().includes(ql)));$('#lst').innerHTML=l.map(e=>`<button class=ex onclick="info('${e.n}','${e.e}')"><span>${nm(e)}</span><span><span class=tag>${eq(e.e)}</span><span class=tag>${gn(e.g)}</span></span></button>`).join('')||`<p class=note>${t('nores')}</p>`}
 let CX=null;
 function info(n,e){const x=EX.find(z=>z.n==n),s=$('#sh'),nn=x?nm(x):n;CX={n:nn,e};let p='';if(LG=='en')p=p.replace(/<p style=[\s\S]*$/,'');s.className='sheet show';s.innerHTML=`<h2>${nn}</h2>${x?exImg(x):''}${x&&x.k&&MC[x.k]?mus(MC[x.k]):''}${x?exinfo(x):''}${CFG.key?`<button class="btn s" onclick="aiEx()">${t('aiexp')}</button>`:''}<div id=ei class=ai></div><button class="btn s" onclick="$('#sh').className='sheet'">${t('close')}</button>`}

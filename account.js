@@ -18,9 +18,7 @@
     try {
       var a = JSON.parse(localStorage.getItem('forma_auth') || 'null');
       if (!a || !a.user || a.dev) return null;
-      var r = JSON.parse(localStorage.getItem('forma_sub_' + a.user) || 'null');
-      if (!r || !a.exp) return null;
-      return { u: a.user, iss: r.iss, mins: r.mins, days: r.days, start: r.start, end: r.end, exp: a.exp };
+      return { u: a.user };
     } catch (e) { return null; }
   }
   var si = Storage.prototype.setItem, ri = Storage.prototype.removeItem, busy = false;
@@ -45,10 +43,7 @@
   try {
     if (!localStorage.getItem('forma_auth')) {
       var c = ckGet();
-      if (c && c.u && c.exp && c.exp * 1000 > Date.now()) {
-        if (!localStorage.getItem('forma_sub_' + c.u)) { var rs = { iss: c.iss, start: c.start }; if (c.mins != null) rs.mins = c.mins; if (c.days != null) rs.days = c.days; if (c.end != null) rs.end = c.end; si.call(localStorage, 'forma_sub_' + c.u, JSON.stringify(rs)); }
-        si.call(localStorage, 'forma_auth', JSON.stringify({ user: c.u, exp: c.exp }));
-      }
+      if (c && c.u) si.call(localStorage, 'forma_auth', JSON.stringify({ user: c.u }));
     } else { sync(); }
   } catch (e) {}
   function dump() {
