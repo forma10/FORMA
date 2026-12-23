@@ -25,7 +25,7 @@
   function authObj() { return jp(ls('forma_auth') || 'null'); }
   function authUser() { var a = authObj(); return a && a.user && !a.dev ? String(a.user).toLowerCase() : ''; }
   function devOn() { var a = authObj(); return !!(a && a.dev); }
-  function device() { var d = ls('forma_did'); return d && d.length === 8 ? d : ''; }
+  function device() { var d = ls('forma_did'); try { var p = JSON.parse(d); if (typeof p === 'string') d = p; } catch (e) {} return d && d.length === 8 ? d : ''; }
   function esc(x) { return String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 
   var seq = 0;
