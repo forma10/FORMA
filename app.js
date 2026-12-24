@@ -2715,8 +2715,17 @@ function championsHtml(){
 }
 
 /* ===== نار متحركة ===== */
-if(!matchMedia('(prefers-reduced-motion:reduce)').matches){const c=document.createElement('canvas');c.id='fire';document.body.prepend(c);const x=c.getContext('2d');let W,H,ps=[];const rs=()=>{W=c.width=innerWidth;H=c.height=Math.round(innerHeight*.42)};rs();addEventListener('resize',rs);
-(function lp(){x.clearRect(0,0,W,H);x.globalCompositeOperation='lighter';for(let i=0;i<2;i++)ps.push({x:Math.random()*W,y:H+10,r:22+Math.random()*34,v:1+Math.random()*2,d:(Math.random()-.5)*.8,l:1});ps=ps.filter(p=>p.l>0);for(const p of ps){p.y-=p.v;p.x+=p.d+Math.sin(p.y/25)*.5;p.l-=.012;p.r*=.992;const g=x.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r);g.addColorStop(0,`rgba(255,${120+p.l*100|0},40,${p.l*.33})`);g.addColorStop(1,'rgba(225,29,46,0)');x.fillStyle=g;x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()}requestAnimationFrame(lp)})()}
+/* نار متحركة — بس لو العنصر ظاهر فعلاً على الشاشة.
+   الستايل بيخفي #fire (display:none)، فالكود القديم كان بيرسم ١٦٦ جراديانت كل فريم
+   على كانفس مخفي وبياخد المعالج كله، فالموقع مكانش بيفتح عند ناس. */
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches){const c=document.createElement('canvas');c.id='fire';document.body.prepend(c);
+ if(getComputedStyle(c).display!=='none'){
+ const x=c.getContext('2d');let W,H,ps=[];const rs=()=>{W=c.width=innerWidth;H=c.height=Math.round(innerHeight*.42)};rs();addEventListener('resize',rs);
+ let last=0;
+ (function lp(ts){if(document.hidden||getComputedStyle(c).display==='none')return;if(ts&&ts-last<32){requestAnimationFrame(lp);return}last=ts||0;
+  x.clearRect(0,0,W,H);x.globalCompositeOperation='lighter';for(let i=0;i<2;i++)ps.push({x:Math.random()*W,y:H+10,r:22+Math.random()*34,v:1+Math.random()*2,d:(Math.random()-.5)*.8,l:1});ps=ps.filter(p=>p.l>0);for(const p of ps){p.y-=p.v;p.x+=p.d+Math.sin(p.y/25)*.5;p.l-=.012;p.r*=.992;const g=x.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r);g.addColorStop(0,`rgba(255,${120+p.l*100|0},40,${p.l*.33})`);g.addColorStop(1,'rgba(225,29,46,0)');x.fillStyle=g;x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()}requestAnimationFrame(lp)})(0)
+ }
+}
 /* عدّاد الزوار (خدمة خارجية مجانية، من غير سيرفر) */
 const VNS='saidmessi-forma',VB='https://abacus.jasoncameron.dev/';
 const visCall=(m,k)=>fetch(VB+m+'/'+VNS+'/'+k,{cache:'no-store'}).then(r=>r.ok?r.json():{value:0}).then(j=>+j.value||0).catch(()=>null);
