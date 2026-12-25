@@ -78,6 +78,129 @@ const SP=[
 {n:'أرنولد سبليت',d:'6 أيام',days:[['صدر + ظهر','صدر,ظهر'],['كتف + دراعات','كتف,بايسبس,ترايسبس'],['أرجل + بطن','أرجل,بطن'],['صدر + ظهر','صدر,ظهر'],['كتف + دراعات','كتف,بايسبس,ترايسبس'],['أرجل + بطن','أرجل,بطن']]},
 {n:'Upper / Lower',d:'4 أيام',days:[['Upper','صدر,ظهر,كتف,بايسبس,ترايسبس'],['Lower','أرجل,بطن'],['Upper','صدر,ظهر,كتف,بايسبس,ترايسبس'],['Lower','أرجل,بطن']]},
 {n:'Anterior / Posterior',d:'4 أيام',days:[['Anterior (أمامي)','صدر,كتف,بايسبس,أرجل,بطن'],['Posterior (خلفي)','ظهر,ترايسبس,أرجل,ساعد'],['Anterior (أمامي)','صدر,كتف,بايسبس,أرجل,بطن'],['Posterior (خلفي)','ظهر,ترايسبس,أرجل,ساعد']]}];
+
+/* ===== الأنظمة (تقسيمات التمرين) ===== */
+/* ===== أجزاء العضلة (خريطة جسم + تمارين الجزء) ===== */
+const SYS_PARTS={
+ 'صدر':[['علوي',['بنش مائل بار','بنش مائل دامبل','فلاي مائل دامبل'],'f',[[24.5,20,5,3],[35.5,20,5,3]]],
+        ['منتصف',['بنش برس بار','بنش برس دامبل','بنش برس سميث','ضغط ماكينة صدر','فلاي دامبل','فلاي كابل','بك ديك','ضغط (Push-up)','بولوفر دامبل'],'f',[[24.5,26,5,3],[35.5,26,5,3]]],
+        ['سفلي',['بنش منحدر بار','بنش منحدر دامبل','كروس أوفر كابل سفلي','ديبس صدر'],'f',[[24.5,32,5,3],[35.5,32,5,3]]]],
+ 'ظهر':[['عريض (لاتس)',['عقلة واسعة','عقلة قبضة ضيقة','سحب أمامي واسع','سحب أمامي ضيق','سحب كابل ذراع مستقيم','بولوفر كابل'],'b',[[24,24,6,5],[36,24,6,5]]],
+        ['وسط',['سحب أرضي كابل','تجديف بار','تجديف دامبل','تي بار','تجديف ماكينة','تجديف سميث','تجديف جالس قبضة واسعة','شراجز دامبل'],'b',[[24,31,5,3],[36,31,5,3]]],
+        ['أسفل',['ديدلفت','باك إكستنشن'],'b',[[30,36,4.5,3]]]],
+ 'أرجل':[['كوادز',['سكوات بار','فرونت سكوات','سكوات سميث','ليج برس','هاك سكوات','ليج اكستنشن','لانجز','بلغاري سبليت سكوات','ستيب أب','جوبلت سكوات'],'f',[[25,48,3.4,8],[35,48,3.4,8]]],
+        ['هامسترنج',['ليج كيرل ممدد','ليج كيرل جالس','رومانيان ديدلفت','سومو ديدلفت'],'b',[[25,48,3.4,8],[35,48,3.4,8]]],
+        ['سمانة',['سمانة واقف','سمانة جالس'],'f',[[25,66,2.6,5],[35,66,2.6,5]]],
+        ['جلوت',['هيب ثراست','جلوت كيك باك كابل','ابدكتور','ادكتور'],'b',[[24,42,4,3.5],[36,42,4,3.5]]]],
+ 'بايسبس':[['رأس طويل',['بايسبس بار واقف','بريتشر كيرل','كيرل كابل','كونسنتريشن كيرل','كابل بينش كيرل'],'f',[[17,26,2.6,5],[43,26,2.6,5]]],
+          ['رأس قصير',['بايسبس دامبل تبادل','هامر كيرل','سايد كيرل','ريفرس كيرل'],'f',[[17,31,2.6,4],[43,31,2.6,4]]]],
+ 'ترايسبس':[['رأس طويل',['تمديد ترايسبس فوق الراس دامبل','فرنش برس','كيك باك','سكل كراشر دامبل'],'b',[[17,24,2.6,4.5],[43,24,2.6,4.5]]],
+           ['رأس جانبي',['بوش داون كابل','ترايسبس دامبل يد واحدة','سحب ضيق','ضغطة ترايسبس','ترايسبس بوش اب','ديبس بنش','سحب عكسي دامبل'],'b',[[17,31,2.6,4.5],[43,31,2.6,4.5]]]],
+ 'كتف':[['أمامي',['ضغط كتف دامبل','ضغط كتف بار','ضغط أرنولد','ضغط كتف ماكينة','ضغط كتف سميث','رفرفة أمامي'],'f',[[21,17,3.4,2.6],[39,17,3.4,2.6]]],
+        ['جانبي',['رفرفة جانبي دامبل','رفرفة جانبي كابل','رفرفة جانبي ماكينة','أب رايت رو'],'f',[[15.5,19,2.2,3.4],[44.5,19,2.2,3.4]]],
+        ['خلفي',['رفرفة خلفي دامبل','رفرفة خلفي ماكينة','فيس بول'],'b',[[17,18,2.6,3],[43,18,2.6,3]]]]
+};
+let sysF=null,sysPartName='',sysGroup='';
+function sysBodyMap(view,hl,id){
+ const h=(hl||[]).map(c=>`<ellipse cx="${c[0]}" cy="${c[1]}" rx="${c[2]}" ry="${c[3]}"/>`).join('');
+ return `<svg viewBox="0 0 60 80" class="sys-body"><defs><linearGradient id="sg${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff315a"/><stop offset="1" stop-color="#087cff"/></linearGradient></defs>
+ <g class="sil"><circle cx="30" cy="7.5" r="4.6"/><rect x="19.5" y="14" width="21" height="26" rx="7"/><rect x="14" y="16" width="6" height="18" rx="3"/><rect x="40" y="16" width="6" height="18" rx="3"/><rect x="12.5" y="33" width="5" height="14" rx="2.5"/><rect x="42.5" y="33" width="5" height="14" rx="2.5"/><rect x="21" y="39" width="8" height="22" rx="4"/><rect x="31" y="39" width="8" height="22" rx="4"/><rect x="21.5" y="60" width="6" height="15" rx="3"/><rect x="32.5" y="60" width="6" height="15" rx="3"/></g>
+ <g class="hl" fill="url(#sg${id})">${h}</g></svg>`;
+}
+function sysPartsHtml(g){
+ const parts=SYS_PARTS[g]||[];
+ return `<button class="btn s" style="width:auto;padding:8px 12px;font-size:11px" onclick="render()">← ${tr(SPN,SP[sysSel].n)}</button>
+ <div class="sys-head" style="margin-top:10px"><span class="hico">${SYS_ICO.tgt}</span><h2>${gn(g)}</h2><span class="hico">${SYS_ICO.tgt}</span></div>
+ <div class="sys-parts">${parts.map((p,i)=>`<button class="sys-part" onclick="sysPart('${g}','${p[0]}',${i})">${sysBodyMap(p[2],p[3],g.length+''+i)}<b>${p[0]}</b><small>${p[1].length} ${SYST('تمارين','ex')}</small></button>`).join('')}</div>
+ <p class="note" style="text-align:center;margin:12px 0 0">${SYST('دوس على الجزء تشوف تمارينه.','Tap a part to see its exercises.')}</p>`;
+}
+function sysPart(g,part,i){const p=(SYS_PARTS[g]||[])[i];if(!p)return;sysF=p[1].slice();sysPartName=part;sysGroup=g;fg=g;q='';tab='ex';nav();render();scrollTo(0,0)}
+let sysSel=null;
+const SYS_EN=['PUSH PULL LEGS','ARNOLD SPLIT','UPPER / LOWER','ANTERIOR / POSTERIOR'];
+const SYS_CV=['cv-b','cv-m','cv-r','cv-b'];
+const SYS_AR=['بوش بول ليج','أرنولد سبليت','أبر / لور','أنتيريور / بوستيريور'];
+const SYST=(a,e)=>LG=='en'?e:a;
+const SYS_ICO={
+ tgt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/></svg>',
+ cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>',
+ dum:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6M7 7.5v9M17 7.5v9M20 9v6M7 12h10"/></svg>',
+ ch:'<svg class="ic ch" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+ ck:'<svg class="ic" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>'
+};
+function sysRec(p){p=p||{};const d=+p.days||4,g=p.goal,lv=p.lv;
+ if(d>=6)return (g=='bulk'&&lv!='beg')?1:0;
+ if(d==5)return 0;
+ if(d==4)return 2;
+ return 2}
+function sysWhy(p,i){p=p||{};const d=+p.days||4,g={cut:'تنشيف',bulk:'تضخيم',keep:'ثبات'}[p.goal]||'ثبات';
+ if(i==1)return SYST('٦ أيام تمرين وهدفك '+g+' — أرنولد سبليت بيقسّم الجسم على ٣ أيام بحجم تدريب أعلى، مناسب لو مستواك متوسط أو متقدم.','6 days and your goal is '+g+' — Arnold Split gives you higher volume.');
+ if(i==0)return SYST('٦ أيام تمرين وهدفك '+g+' — بوش بول ليج بيقسّم الجسم على دفع وسحب وأرجل، وكل عضلة بتتقفل مرتين في الأسبوع.','6 days — Push Pull Legs hits every muscle twice a week.');
+ if(i==3)return SYST('٤ أيام وهدفك '+g+' — أنتيريور/بوستيريور بيقسّم الجسم أمامي وخلفي، وكل عضلة بتتقفل مرتين في الأسبوع.','4 days — Anterior/Posterior splits front and back.');
+ return SYST('٤ أيام أو أقل وهدفك '+g+' — أبر/لور بيغطي الجسم كله في ٤ أيام، وكل عضلة بتتقفل مرتين في الأسبوع.','4 days or fewer — Upper/Lower covers the whole body.');
+}
+function sysMuscles(s){return [...new Set(s.days.flatMap(d=>d[1].split(',')))]}
+function sysExCount(g){try{return EX.filter(e=>e.g==g).length}catch(e){return 0}}
+function sysCard(s,i,r){
+ const rec=i==r,ms=sysMuscles(s);
+ return `<article class="sys-card${rec?' rec':''}">
+  <div class="sys-cover ${SYS_CV[i]}"><span class="sys-wm"></span>${rec?`<span class="sys-badge">${SYS_ICO.ck} ${SYST('مناسب لك','Best for you')}</span>`:''}<span class="sys-cv-txt"><span class="sys-ar">${LG=='en'?tr(SPN,s.n):SYS_AR[i]}</span><span class="sys-en">${SYS_EN[i]}</span></span></div>
+  <div class="sys-body"><p class="sys-meta">${s.d} ${SYST('في الأسبوع','/ week')} · ${ms.length} ${SYST('عضلات','muscles')}</p>
+   <div class="sys-tags">${ms.slice(0,3).map(m=>`<i>${gn(m)}</i>`).join('')}</div>
+   <button class="btn s sys-open" onclick="sysOpen(${i})">${SYST('افتح التقسيم','Open split')} ${SYS_ICO.ch}</button></div></article>`;
+}
+function systemsHtml(){
+ const p=P||{},r=sysRec(p);
+ const chips=`<span class="sys-chip">${p.a||'—'} ${SYST('سنة','y')}</span><span class="sys-chip">${p.h||'—'} ${SYST('سم','cm')}</span><span class="sys-chip">${p.w||'—'} ${SYST('كجم','kg')}</span><span class="sys-chip hot">${SYST('الهدف: ','Goal: ')}${({cut:'تنشيف',bulk:'تضخيم',keep:'ثبات'}[p.goal]||'ثبات')}</span>`;
+ return `<button class="btn s" style="width:auto;padding:8px 12px;font-size:11px" onclick="go('home')">← ${SYST('رجوع للرئيسية','Back home')}</button>
+ <div class="sys-head" style="margin-top:10px"><span class="hico">${SYS_ICO.tgt}</span><h2>${SYST('الأنظمة','Splits')}</h2><span class="hico">${SYS_ICO.tgt}</span></div>
+ <section class="card sys-me">
+  <div class="sys-me-top"><b>${SYST('بياناتك','Your data')}</b><span class="sys-edit" onclick="settings()">${SYST('تعديل','Edit')}</span></div>
+  <div class="sys-chips-row">${chips}</div>
+  <p class="note">${SYST('بنحلل بياناتك ونعلّم على النظام اللي يناسبك. باقي الأنظمة مفتوحة تتصفحها براحتك.','We match the system to your data. The rest are open to browse.')}</p>
+ </section>
+ <div class="sys-grid">${SP.map((s,i)=>sysCard(s,i,r)).join('')}</div>
+ <section class="card sys-foot"><h2>${SYST('محتار تختار إيه؟','Not sure?')}</h2><p class="note">${SYST('افتح أي نظام وشوف تقسيمه وتمارينه قبل ما تقرر. تقدر تغيّر النظام في أي وقت.','Open any system, see its split and exercises, then decide.')}</p></section>`;
+}
+function sysOpen(i){sysSel=i;sysMusSel=null;sysGroup=null;sysF=null;sysPartName='';render();scrollTo(0,0)}
+function sysBack(){sysSel=null;sysMusSel=null;render();scrollTo(0,0)}
+let sysMusSel=null;
+function sysMus(g){sysMusSel=g;render();scrollTo(0,0)}
+function sysMusBack(){sysMusSel=null;render();scrollTo(0,0)}
+function sysEx(n){const x=EX.find(z=>z.n==n);if(x)info(x.n,x.e);else{const sh=$('#sh');sh.className='sheet show';sh.innerHTML=`<h2>${esc(n)}</h2><p class=note>${SYST('شرح التمرين مش متاح حاليًا.','Details not available.')}</p><button class="btn s" onclick="$('#sh').className='sheet'">${SYST('إغلاق','Close')}</button>`}}
+function sysPartsOpen(g){sysGroup=g;sysF=null;sysPartName='';tab='ex';nav();render();scrollTo(0,0)}
+function sysPartsView(){return sysGroup&&SYS_PARTS[sysGroup]&&!sysF}
+function sysMuscleHtml(){
+ const g=sysMusSel,s=SP[sysSel],list=EX.filter(e=>e.g==g);
+ const days=s.days.map((d,j)=>({j,d})).filter(o=>o.d[1].split(',').indexOf(g)>=0).map(o=>o.j+1);
+ return `<button class="btn s" style="width:auto;padding:8px 12px;font-size:11px" onclick="sysMusBack()">← ${tr(SPN,s.n)}</button>
+ <div class="sys-head" style="margin-top:10px"><span class="hico">${SYS_ICO.dum}</span><h2>${gn(g)}</h2><span class="hico">${SYS_ICO.dum}</span></div>
+ <section class="card">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><b style="font-size:13px">${list.length} ${SYST('تمارين','exercises')}</b><span class="tag" style="margin:0">${SYST('اليوم','Day')} ${days.join(' · ')}</span></div>
+  <p class="note" style="margin:7px 0 0">${SYST('اضغط على التمرين تشوف شرحه وصورته وخطوات الأداء.','Tap an exercise for its guide and images.')}</p>
+  ${list.map(e=>`<button class="sys-ex" onclick="sysEx('${esc(e.n).replace(/'/g,'&#39;')}')"><span class="nm">${nm(e)}</span><span class="st">${eq(e.e)}</span>${SYS_ICO.ch}</button>`).join('')}
+ </section>`;
+}
+function sysDetailHtml(){
+ if(sysMusSel)return sysMuscleHtml();
+ const i=sysSel,s=SP[i],rec=i==sysRec(P);
+ return `<button class="btn s" style="width:auto;padding:8px 12px;font-size:11px" onclick="sysBack()">← ${SYST('الأنظمة','Splits')}</button>
+ <div class="sys-head" style="margin-top:10px"><span class="hico">${SYS_ICO.cal}</span><h2>${LG=='en'?tr(SPN,s.n):SYS_AR[i]}</h2><span class="hico">${SYS_ICO.cal}</span></div>
+ <section class="card sys-hero">
+  <div class="sys-hero-top"><h2>${s.d} ${SYST('في الأسبوع','/ week')}</h2>${rec?`<span class="sys-tag">${SYS_ICO.ck} ${SYST('مناسب لك','Best for you')}</span>`:''}</div>
+  <p class="note" style="margin:6px 0 0">${sysWhy(P,i)}</p>
+ </section>
+ <div class="card"><h2>${SYST('تقسيم الأسبوع','Weekly split')}</h2>
+  ${s.days.map((d,j)=>{const ms=d[1].split(',');return `<section class="sys-day"><h3><span class="dnum">${j+1}</span>${tr(DN,d[0])}<small>${ms.length} ${SYST('عضلات','muscles')}</small></h3>${ms.map(g=>`<button class="sys-mus" onclick="sysMus('${g}')"><span class="nm">${gn(g)}</span><small>${sysExCount(g)} ${SYST('تمارين','ex')}</small>${SYS_ICO.ch}</button>`).join('')}</section>`}).join('')}
+ </div>`;
+}
+function hmSystems(){
+ const r=sysRec(P),s=SP[r];
+ return `<section class="card hm-sys"><div class="hm-sys-art">${SP.map((x,i)=>`<i class="${SYS_CV[i]}"><b>${SYS_EN[i].split(' ')[0]}</b></i>`).join('')}</div>
+ <h2>${SYST('الأنظمة','Splits')}</h2><p class="note" style="margin:0 0 8px">${SYST('٤ تقسيمات تمرين، والموقع بيعلّم على الأنسب لبياناتك.','4 training splits, with the best one marked for you.')}</p>
+ <div class="hm-sys-rec">${SYS_ICO.ck} ${SYST('مناسب لك:','Best for you:')} <b>${LG=='en'?tr(SPN,s.n):SYS_AR[r]}</b></div>
+ <button class="btn" onclick="sysSel=null;go('split')">← ${SYST('استعرض الأنظمة','Browse splits')}</button></section>`;
+}
+
 const SPN={'أرنولد سبليت':'Arnold Split'};
 const DN={'صدر + ظهر':'Chest + Back','كتف + دراعات':'Shoulders + Arms','أرجل + بطن':'Legs + Abs','Anterior (أمامي)':'Anterior','Posterior (خلفي)':'Posterior'};
 const FD={low:['فطار: فول بزيت قليل + بيضتين + عيش بلدي','غدا: رز + عدس أو فراخ (وراك/أجنحة) + سلطة','سناك: زبادي أو لبن + موزة + سوداني','عشا: بيض أو جبنة قريش + خضار + عيش'],
@@ -1816,10 +1939,10 @@ if(tab=='food'){v.innerHTML=nfFoodTab()}
 if(tab=='recipes'){v.innerHTML=nfLibHtml()}
 if(tab=='foods'){v.innerHTML=foodDbHtml()} if(tab=='progress'){v.innerHTML=progressHtml()} if(tab=='inbody'){v.innerHTML=inBodyHtml()}
 if(tab=='food'&&canWeek())v.innerHTML+=`<div class=card><div id=fo class=ai></div><button class=btn onclick="weekPlan()">${t('aiweek')}</button></div>`;
-if(tab=='split'){const r=rec(P);v.innerHTML=SP.map((s,i)=>`<div class=card><h2>${tr(SPN,s.n)}<span class=tag>${LG=='en'?s.d.replace('أيام','days'):s.d}</span>${i==r?`<span class=rec>${t('rec')}</span>`:''}</h2>${s.days.map((d,j)=>`<p style="margin:6px 0"><b>${j+1}. ${tr(DN,d[0])}</b><br><span class=chips>${d[1].split(',').map(g=>`<button class=chip onclick="fg='${g}';go('ex')">${gn(g)}</button>`).join('')}</span></p>`).join('')}</div>`).join('')}
+if(tab=='split'){v.innerHTML=sysSel!=null?sysDetailHtml():systemsHtml()}
 if(tab=='ex'){const tg=`<div class=chips><button class="chip ${xm=='gym'?'on':''}" onclick="xm='gym';render()">🏋️ ${R('الجيم','Gym')}</button><button class="chip ${xm=='home'?'on':''}" onclick="xm='home';render()">🏠 ${R('البيت','Home')}</button></div>`;
 if(fg=='الكل'&&!q){v.innerHTML=tg+`<input placeholder="${t('search')}" oninput="q=this.value;render();setTimeout(()=>{const i=$('main input');i&&i.focus()},0)"><p class=note>${R('اختار العضلة اللي عايز تتمرن عليها','Pick a muscle group')}</p>`+mgrid()}
-else{v.innerHTML=tg+`<input placeholder="${t('search')}" value="${esc(q)}" oninput="q=this.value;lst()">${fg!='الكل'?`<button class="btn s" style="margin:8px 0" onclick="fg='الكل';q='';render()">← ${R('كل العضلات','All muscles')} • <b>${gn(fg)}</b></button>`:''}<div class=card id=lst></div>`;lst()}}
+else{v.innerHTML=tg+`<input placeholder="${t('search')}" value="${esc(q)}" oninput="q=this.value;lst()">${sysF?`<button class="btn s" style="margin:8px 0" onclick="sysF=null;render()">← ${gn(fg)} • <b>${sysPartName}</b></button>`:(fg!='الكل'?`<button class="btn s" style="margin:8px 0" onclick="fg='الكل';q='';render()">← ${R('كل العضلات','All muscles')} • <b>${gn(fg)}</b></button>`:'')}<div class=card id=lst></div>`;lst()}}
 if(tab=='home'){v.innerHTML=homeHtml()}
 if(tab=='champions'){v.innerHTML=champSelected?champDetailHtml(champSelected):championsHtml()}
 if(tab=='wk'){v.innerHTML=wkHtml()}
@@ -1918,6 +2041,7 @@ const sha=async x=>{try{if(window.crypto&&crypto.subtle)return[...new Uint8Array
 const BOT_URL='https://t.me/Forma11bot',DEV_URL='https://t.me/Forma11bot',EPOCH=1767225600000;
 const LS={g:(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},s:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let AUTH=(a=>a&&!a.dev?a:null)(LS.g('forma_auth',null));try{localStorage.removeItem('forma_gh')}catch(e){}
+
 function recMins(r){if(!r)return null;var m=+r.mins;if(isFinite(m)&&m>0)return m;var d=+r.days;if(isFinite(d)&&d>0)return d*1440;return null}
 function recEnd(r){if(!r)return null;var e=+r.end;if(isFinite(e)&&e>1e12)return e;var m=recMins(r),st=+r.start;if(m==null||!isFinite(st)||st<=0)return null;return st+m*6e4}
 function recFix(r){if(!r)return r;var m=recMins(r),e=recEnd(r);if(m!=null)r.mins=m;if(e!=null)r.end=e;return r}
@@ -2016,7 +2140,7 @@ function bootEnter(){const e=subEndNow();if(e!=null){AUTH.exp=Math.floor(e/1e3);
 setInterval(subWatch,60000);document.addEventListener('visibilitychange',function(){if(document.visibilityState=='visible')subWatch()});
 
 function weekPlan(){let el=$('#fo');if(!el){const d=document.createElement('div');d.className='card';d.innerHTML='<div id=fo class=ai></div>';$('#v').appendChild(d);el=$('#fo')}const c=calc(P);if(CFG.key)run(el,t('weekp',{m:c.pr+'/'+c.c+'/'+c.f})+nfProfExtra());else el.innerHTML=md(weekLocal());el.scrollIntoView({behavior:'smooth',block:'start'})}
-function lst(){const ql=q.toLowerCase();if(xm=='home')return lstH(ql);const l=EX.filter(e=>(fg=='الكل'||e.g==fg)&&(e.n.includes(q)||e.en.toLowerCase().includes(ql)));$('#lst').innerHTML=l.map(e=>`<button class=ex onclick="info('${e.n}','${e.e}')"><span>${nm(e)}</span><span><span class=tag>${eq(e.e)}</span><span class=tag>${gn(e.g)}</span></span></button>`).join('')||`<p class=note>${t('nores')}</p>`}
+function lst(){const ql=q.toLowerCase();if(xm=='home')return lstH(ql);const l=EX.filter(e=>(fg=='الكل'||e.g==fg)&&(!sysF||sysF.indexOf(e.n)>=0)&&(e.n.includes(q)||e.en.toLowerCase().includes(ql)));$('#lst').innerHTML=l.map(e=>`<button class=ex onclick="info('${e.n}','${e.e}')"><span>${nm(e)}</span><span><span class=tag>${eq(e.e)}</span><span class=tag>${gn(e.g)}</span></span></button>`).join('')||`<p class=note>${t('nores')}</p>`}
 let CX=null;
 function info(n,e){const x=EX.find(z=>z.n==n),s=$('#sh'),nn=x?nm(x):n;CX={n:nn,e};let p='';if(LG=='en')p=p.replace(/<p style=[\s\S]*$/,'');s.className='sheet show';s.innerHTML=`<h2>${nn}</h2>${x?exImg(x):''}${x&&x.k&&MC[x.k]?mus(MC[x.k]):''}${x?exinfo(x):''}${CFG.key?`<button class="btn s" onclick="aiEx()">${t('aiexp')}</button>`:''}<div id=ei class=ai></div><button class="btn s" onclick="$('#sh').className='sheet'">${t('close')}</button>`}
 function aiEx(){if(CX)run($('#ei'),t('exp',{n:CX.n,e:eq(CX.e)}))}
@@ -2235,7 +2359,7 @@ function homeHtml(){
   <button onclick="go('lab')"><span>🍽️</span><b>تحليل الأكل</b><small>تقدير من الصورة</small></button>
   <button onclick="go('foods')"><span>📚</span><b>موسوعة الأكل</b><small>ابحث عن أي طعام</small></button>
  </div>
- ${hmChamps()}${hmGoal()}${hmWeek()}${hmAch()}${hmTip()}
+ ${hmSystems()}${hmChamps()}${hmGoal()}${hmWeek()}${hmAch()}${hmTip()}
  <div class="card"><h2>🚀 اختصارات فورمة</h2><div class="g2">
   <button class="btn" onclick="go('lab')">🍽️ تحليل الأكل</button>
   <button class="btn s" onclick="go('wk')">⏱️ تمرين ذكي</button>
