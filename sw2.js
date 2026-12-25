@@ -1,9 +1,9 @@
-/* FORMA service worker — build perf1-2026-12-25
+/* FORMA service worker — build perf1-2026-12-26a
    تغييرات الأداء:
    1) مفيش تحميل مسبق لـ163 صورة (2.37 ميجا) في الخلفية — الصور بتتحفظ أول ما تظهر.
    2) التنقل بقى يفتح من الكاش فوراً ويحدّث في الخلفية (بدل ما يستنى الشبكة 3 ثواني).
    3) مفيش أي إعادة تحميل للصفحة. */
-const VERSION="forma-exph-2026-12-25";
+const VERSION="forma-exph-2026-12-26a";
 const PRECACHE="forma-precache-"+VERSION;
 const RUNTIME="forma-runtime-"+VERSION;
 const CORE=["./","./index.html","./manifest.json","./config.json","./plans.json","./favicon-32.png","./icon-192.png","./account.js?v=sub3-2026-12-23","./app.js?v=exph-2026-12-25","./sync.js?v=sync5-2026-12-25","./subs.js?v=sub4-2026-12-25","./install.js?v=forma-2026-12-25-1","./img/f0a2c6d914.webp"];
