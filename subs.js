@@ -42,7 +42,7 @@
     var to = setTimeout(function () { fin(); if (fail) fail(); }, ms || 8000);
     function fin() {
       if (done) return; done = true; clearTimeout(to);
-      try { delete window[name]; } catch (e) { window[name] = null; }
+      try { window[name] = function () {}; } catch (e) {}
       if (s.parentNode) s.parentNode.removeChild(s);
     }
     window[name] = function (d) { fin(); if (ok) ok(d); };
