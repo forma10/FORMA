@@ -119,6 +119,7 @@ let sysSel=null;
 const SYS_EN=['PUSH PULL LEGS','ARNOLD SPLIT','UPPER / LOWER','ANTERIOR / POSTERIOR'];
 const SYS_CV=['cv-b','cv-m','cv-r','cv-b'];
 const SYS_AR=['بوش بول ليج','أرنولد سبليت','أبر / لور','أنتيريور / بوستيريور'];
+const SYS_DAY={Push:'دفع',Pull:'سحب',Legs:'أرجل',Upper:'علوي',Lower:'سفلي'};
 const SYST=(a,e)=>LG=='en'?e:a;
 const SYS_ICO={
  tgt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/></svg>',
@@ -190,7 +191,7 @@ function sysDetailHtml(){
   <p class="note" style="margin:6px 0 0">${sysWhy(P,i)}</p>
  </section>
  <div class="card"><h2>${SYST('تقسيم الأسبوع','Weekly split')}</h2>
-  ${s.days.map((d,j)=>{const ms=d[1].split(',');return `<section class="sys-day"><h3><span class="dnum">${j+1}</span>${tr(DN,d[0])}<small>${ms.length} ${SYST('عضلات','muscles')}</small></h3>${ms.map(g=>`<button class="sys-mus" onclick="sysMus('${g}')"><span class="nm">${gn(g)}</span><small>${sysExCount(g)} ${SYST('تمارين','ex')}</small>${SYS_ICO.ch}</button>`).join('')}</section>`}).join('')}
+  ${s.days.map((d,j)=>{const ms=d[1].split(',');return `<section class="sys-day"><h3><span class="dnum">${j+1}</span>${LG=='en'?tr(DN,d[0]):(SYS_DAY[d[0]]||tr(DN,d[0]))}<small>${ms.length} ${SYST('عضلات','muscles')}</small></h3>${ms.map(g=>`<button class="sys-mus" onclick="sysMus('${g}')"><span class="nm">${gn(g)}</span><small>${sysExCount(g)} ${SYST('تمارين','ex')}</small>${SYS_ICO.ch}</button>`).join('')}</section>`}).join('')}
  </div>`;
 }
 function hmSystems(){
