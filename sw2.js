@@ -6,7 +6,7 @@
 const VERSION="forma-fix3-2026-12-25";
 const PRECACHE="forma-precache-"+VERSION;
 const RUNTIME="forma-runtime-"+VERSION;
-const CORE=["./","./index.html","./manifest.json","./config.json","./plans.json","./favicon-32.png","./icon-192.png","./account.js?v=sub3-2026-12-23","./app.js?v=perf1-2026-12-25","./sync.js?v=sync2-2026-12-23","./subs.js?v=sub3-2026-12-25","./install.js?v=forma-2026-12-25-1","./img/f0a2c6d914.webp"];
+const CORE=["./","./index.html","./manifest.json","./config.json","./plans.json","./favicon-32.png","./icon-192.png","./account.js?v=sub3-2026-12-23","./app.js?v=perf1-2026-12-25","./sync.js?v=sync3-2026-12-25","./subs.js?v=sub3-2026-12-25","./install.js?v=forma-2026-12-25-1","./img/f0a2c6d914.webp"];
 
 self.addEventListener("install",function(event){event.waitUntil(async function(){const cache=await caches.open(PRECACHE);await Promise.all(CORE.map(function(url){return cache.add(new Request(url,{cache:"no-cache"})).catch(function(){})}));await self.skipWaiting()}())});
 
