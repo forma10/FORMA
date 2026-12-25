@@ -196,6 +196,7 @@ function sysDetailHtml(){
   ${s.days.map((d,j)=>{const ms=d[1].split(',');return `<section class="sys-day"><h3><span class="dnum">${j+1}</span>${LG=='en'?tr(DN,d[0]):(SYS_DAY[d[0]]||tr(DN,d[0]))}<small>${ms.length} ${SYST('عضلات','muscles')}</small></h3>${ms.map(g=>`<button class="sys-mus" onclick="sysMus('${g}')"><span class="nm">${gn(g)}</span><small>${sysExCount(g)} ${SYST('تمارين','ex')}</small>${SYS_ICO.ch}</button>`).join('')}</section>`}).join('')}
  </div>`;
 }
+function hmSysSafe(){try{return hmSystems()}catch(e){try{console.error("hmSystems",e)}catch(_){}return ""}}
 function hmSystems(){
  const r=sysRec(P),s=SP[r];
  return `<section class="card hm-sys"><div class="hm-sys-art">${SP.map((x,i)=>`<i class="${SYS_CV[i]}"><b>${SYS_EN[i].split(' ')[0]}</b></i>`).join('')}</div>
@@ -2358,7 +2359,7 @@ function homeHtml(){
   <button onclick="go('lab')"><span>🍽️</span><b>تحليل الأكل</b><small>تقدير من الصورة</small></button>
   <button onclick="go('foods')"><span>📚</span><b>موسوعة الأكل</b><small>ابحث عن أي طعام</small></button>
  </div>
- ${hmSystems()}${hmChamps()}${hmGoal()}${hmWeek()}${hmAch()}${hmTip()}
+ ${hmSysSafe()}${hmChamps()}${hmGoal()}${hmWeek()}${hmAch()}${hmTip()}
  <div class="card"><h2>🚀 اختصارات فورمة</h2><div class="g2">
   <button class="btn" onclick="go('lab')">🍽️ تحليل الأكل</button>
   <button class="btn s" onclick="go('wk')">⏱️ تمرين ذكي</button>
