@@ -308,7 +308,7 @@
 
   function init() {
     if (devOn()) return;
-    beat(true);
+    try{window.addEventListener('load',function(){setTimeout(function(){beat(true)},2500)});if(document.readyState==='complete')setTimeout(function(){beat(true)},2500)}catch(e){}
     setTimeout(pushSub, 1500);
     setTimeout(function () { check(false, null); }, 900);
     setInterval(tick, 45000);

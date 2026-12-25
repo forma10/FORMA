@@ -72,21 +72,21 @@
       b.setAttribute('role', 'dialog');
       b.setAttribute('aria-label', 'تثبيت فورمة');
       if (mode === 'ios') {
-        b.innerHTML = '<img class="pw-ico" src="icon-192.png" alt="">' +
+        b.innerHTML = '<img class="pw-ico" src="icon-192.png?v=2" alt="">' +
           '<div class="pw-t"><b>ثبّت فورمة على موبايلك</b><span>دوس على زر المشاركة ⬆️ تحت، وبعدين اختار «إضافة إلى الشاشة الرئيسية»</span></div>' +
           '<div class="pw-sh" aria-hidden="true">⬆️</div>' +
           '<button class="pw-x" type="button" aria-label="إغلاق">✕</button>';
       } else if (mode === 'installed') {
-        b.innerHTML = '<img class="pw-ico" src="icon-192.png" alt="">' +
+        b.innerHTML = '<img class="pw-ico" src="icon-192.png?v=2" alt="">' +
           '<div class="pw-t"><b>فورمة متثبتة على موبايلك</b><span>افتحها من الشاشة الرئيسية. ولو عايز تثبتها تاني، شيلها الأول من هناك</span></div>' +
           '<button class="pw-x" type="button" aria-label="إغلاق">✕</button>';
       } else if (mode === 'iosx') {
-        b.innerHTML = '<img class="pw-ico" src="icon-192.png" alt="">' +
+        b.innerHTML = '<img class="pw-ico" src="icon-192.png?v=2" alt="">' +
           '<div class="pw-t"><b>ثبّت فورمة على موبايلك</b><span>التثبيت على الآيفون من سفاري بس. انسخ اللينك وافتحه في سفاري، وبعدين زرار المشاركة ⬆️ و«إضافة إلى الشاشة الرئيسية»</span></div>' +
           '<button class="pw-cp" type="button">انسخ اللينك</button>' +
           '<button class="pw-x" type="button" aria-label="إغلاق">✕</button>';
       } else {
-        b.innerHTML = '<img class="pw-ico" src="icon-192.png" alt="">' +
+        b.innerHTML = '<img class="pw-ico" src="icon-192.png?v=2" alt="">' +
           '<div class="pw-t"><b>ثبّت فورمة على موبايلك</b><span>تفتح من غير متصفح، وتشتغل من غير نت</span></div>' +
           '<button class="pw-go" type="button">تثبيت</button>' +
           '<button class="pw-x" type="button" aria-label="إغلاق">✕</button>';
