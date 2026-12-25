@@ -2051,6 +2051,10 @@ const sha=async x=>{try{if(window.crypto&&crypto.subtle)return[...new Uint8Array
 const BOT_URL='https://t.me/Forma11bot',DEV_URL='https://t.me/Forma11bot',EPOCH=1767225600000;
 const LS={g:(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},s:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let AUTH=(a=>a&&!a.dev?a:null)(LS.g('forma_auth',null));try{localStorage.removeItem('forma_gh')}catch(e){}
+function recMins(r){if(!r)return null;var m=+r.mins;if(isFinite(m)&&m>0)return m;var d=+r.days;if(isFinite(d)&&d>0)return d*1440;return null}
+function recEnd(r){if(!r)return null;var e=+r.end;if(isFinite(e)&&e>1e12)return e;var m=recMins(r),st=+r.start;if(m==null||!isFinite(st)||st<=0)return null;return st+m*6e4}
+function recFix(r){if(!r)return r;var m=recMins(r),e=recEnd(r);if(m!=null)r.mins=m;if(e!=null)r.end=e;return r}
+const saveAuth=()=>{try{if(AUTH&&!AUTH.dev)localStorage.setItem('forma_auth',JSON.stringify(AUTH));else localStorage.removeItem('forma_auth')}catch(e){}};
 
 const ea=x=>esc(x).replace(/"/g,'&quot;');
 const G=h=>{let g=$('#gate');if(!g){g=document.createElement('div');g.id='gate';document.body.appendChild(g)}g.style.display='flex';g.innerHTML=h};
