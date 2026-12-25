@@ -75,9 +75,9 @@ const RAWE={
 const EX=[];for(const g in RAW){const en=RAWE[g].split(',');RAW[g].split(',').forEach((x,i)=>{const[n,e]=x.split(':');EX.push({n,g,e:E[e],en:en[i]})})}
 const SP=[
 {n:'Push Pull Legs',d:'6 أيام',days:[['Push','صدر,كتف,ترايسبس'],['Pull','ظهر,بايسبس,ساعد'],['Legs','أرجل,بطن'],['Push','صدر,كتف,ترايسبس'],['Pull','ظهر,بايسبس,ساعد'],['Legs','أرجل,بطن']]},
-{n:'أرنولد سبليت',d:'6 أيام',days:[['صدر + ظهر','صدر,ظهر'],['كتف + دراعات','كتف,بايسبس,ترايسبس'],['أرجل + بطن','أرجل,بطن'],['صدر + ظهر','صدر,ظهر'],['كتف + دراعات','كتف,بايسبس,ترايسبس'],['أرجل + بطن','أرجل,بطن']]},
 {n:'Upper / Lower',d:'4 أيام',days:[['Upper','صدر,ظهر,كتف,بايسبس,ترايسبس'],['Lower','أرجل,بطن'],['Upper','صدر,ظهر,كتف,بايسبس,ترايسبس'],['Lower','أرجل,بطن']]},
-{n:'Anterior / Posterior',d:'4 أيام',days:[['Anterior (أمامي)','صدر,كتف,بايسبس,أرجل,بطن'],['Posterior (خلفي)','ظهر,ترايسبس,أرجل,ساعد'],['Anterior (أمامي)','صدر,كتف,بايسبس,أرجل,بطن'],['Posterior (خلفي)','ظهر,ترايسبس,أرجل,ساعد']]}];
+{n:'Anterior / Posterior',d:'4 أيام',days:[['Anterior (أمامي)','صدر,كتف,بايسبس,أرجل,بطن'],['Posterior (خلفي)','ظهر,ترايسبس,أرجل,ساعد'],['Anterior (أمامي)','صدر,كتف,بايسبس,أرجل,بطن'],['Posterior (خلفي)','ظهر,ترايسبس,أرجل,ساعد']]},
+{n:'أرنولد سبليت',d:'6 أيام',days:[['صدر + ظهر','صدر,ظهر'],['كتف + دراعات','كتف,بايسبس,ترايسبس'],['أرجل + بطن','أرجل,بطن'],['صدر + ظهر','صدر,ظهر'],['كتف + دراعات','كتف,بايسبس,ترايسبس'],['أرجل + بطن','أرجل,بطن']]}];
 
 /* ===== الأنظمة (تقسيمات التمرين) ===== */
 /* ===== أجزاء العضلة (خريطة جسم + تمارين الجزء) ===== */
@@ -116,10 +116,12 @@ function sysPartsHtml(g){
 }
 function sysPart(g,part,i){const p=(SYS_PARTS[g]||[])[i];if(!p)return;sysF=p[1].slice();sysPartName=part;sysGroup=g;fg=g;q='';tab='ex';nav();render();scrollTo(0,0)}
 let sysSel=null;
-const SYS_EN=['PUSH PULL LEGS','ARNOLD SPLIT','UPPER / LOWER','ANTERIOR / POSTERIOR'];
-const SYS_CV=['cv-b','cv-m','cv-r','cv-b'];
-const SYS_AR=['بوش بول ليج','أرنولد سبليت','أبر / لور','أنتيريور / بوستيريور'];
+const SYS_EN=['PUSH PULL LEGS','UPPER / LOWER','ANTERIOR / POSTERIOR','ARNOLD SPLIT'];
+const SYS_CV=['cv-b','cv-r','cv-b','cv-m'];
+const SYS_AR=['بوش بول ليج','أبر / لور','أنتيريور / بوستيريور','أرنولد سبليت'];
 const SYS_DAY={Push:'دفع',Pull:'سحب',Legs:'أرجل',Upper:'علوي',Lower:'سفلي'};
+const SYS_META=['دفع · سحب · أرجل · ٦ أيام','علوي وسفلي · ٤ أيام في الأسبوع','أمامي وخلفي · ٤ أيام','صدر وظهر · كتف وذراع · أرجل'];
+const SYS_TAGS=[['صدر','ظهر','أرجل'],['صدر','ظهر','أرجل'],['كوادز','هامسترنج','ظهر'],['صدر','كتف','ذراع']];
 const SYST=(a,e)=>LG=='en'?e:a;
 const SYS_ICO={
  tgt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/></svg>',
@@ -129,15 +131,15 @@ const SYS_ICO={
  ck:'<svg class="ic" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>'
 };
 function sysRec(p){p=p||{};const d=+p.days||4,g=p.goal,lv=p.lv;
- if(d>=6)return (g=='bulk'&&lv!='beg')?1:0;
+ if(d>=6)return (g=='bulk'&&lv!='beg')?3:0;
  if(d==5)return 0;
- if(d==4)return 2;
- return 2}
-function sysWhy(p,i){p=p||{};const d=+p.days||4,g={cut:'تنشيف',bulk:'تضخيم',keep:'ثبات'}[p.goal]||'ثبات';
- if(i==1)return SYST('٦ أيام تمرين وهدفك '+g+' — أرنولد سبليت بيقسّم الجسم على ٣ أيام بحجم تدريب أعلى، مناسب لو مستواك متوسط أو متقدم.','6 days and your goal is '+g+' — Arnold Split gives you higher volume.');
+ if(d==4)return 1;
+ return 1}
+function sysWhy(p,i){p=p||{};const g={cut:'تنشيف',bulk:'تضخيم',keep:'ثبات'}[p.goal]||'ثبات';
  if(i==0)return SYST('٦ أيام تمرين وهدفك '+g+' — بوش بول ليج بيقسّم الجسم على دفع وسحب وأرجل، وكل عضلة بتتقفل مرتين في الأسبوع.','6 days — Push Pull Legs hits every muscle twice a week.');
- if(i==3)return SYST('٤ أيام وهدفك '+g+' — أنتيريور/بوستيريور بيقسّم الجسم أمامي وخلفي، وكل عضلة بتتقفل مرتين في الأسبوع.','4 days — Anterior/Posterior splits front and back.');
- return SYST('٤ أيام أو أقل وهدفك '+g+' — أبر/لور بيغطي الجسم كله في ٤ أيام، وكل عضلة بتتقفل مرتين في الأسبوع.','4 days or fewer — Upper/Lower covers the whole body.');
+ if(i==1)return SYST('٤ أيام وهدفك '+g+' — أبر/لور بيغطي الجسم كله في ٤ أيام، وكل عضلة بتتقفل مرتين في الأسبوع.','4 days — Upper/Lower covers the whole body.');
+ if(i==2)return SYST('٤ أيام وهدفك '+g+' — أنتيريور/بوستيريور بيقسّم الجسم أمامي وخلفي، وكل عضلة بتتقفل مرتين في الأسبوع.','4 days — Anterior/Posterior splits front and back.');
+ return SYST('٦ أيام تمرين وهدفك '+g+' — أرنولد سبليت بيقسّم الجسم على ٣ أيام بحجم تدريب أعلى، مناسب لو مستواك متوسط أو متقدم.','6 days — Arnold Split gives you higher volume.');
 }
 function sysMuscles(s){return [...new Set(s.days.flatMap(d=>d[1].split(',')))]}
 function sysExCount(g){try{return EX.filter(e=>e.g==g).length}catch(e){return 0}}
@@ -145,8 +147,8 @@ function sysCard(s,i,r){
  const rec=i==r,ms=sysMuscles(s);
  return `<article class="sys-card${rec?' rec':''}">
   <div class="sys-cover ${SYS_CV[i]}"><span class="sys-wm"></span>${rec?`<span class="sys-badge">${SYS_ICO.ck} ${SYST('مناسب لك','Best for you')}</span>`:''}<span class="sys-cv-txt"><span class="sys-ar">${LG=='en'?tr(SPN,s.n):SYS_AR[i]}</span><span class="sys-en">${SYS_EN[i]}</span></span></div>
-  <div class="sys-body"><p class="sys-meta">${s.d} ${SYST('في الأسبوع','/ week')} · ${ms.length} ${SYST('عضلات','muscles')}</p>
-   <div class="sys-tags">${ms.slice(0,3).map(m=>`<i>${gn(m)}</i>`).join('')}</div>
+  <div class="sys-body"><p class="sys-meta">${SYS_META[i]}</p>
+   <div class="sys-tags">${SYS_TAGS[i].map(m=>`<i>${m}</i>`).join('')}</div>
    <button class="btn s sys-open" onclick="sysOpen(${i})">${SYST('افتح التقسيم','Open split')} ${SYS_ICO.ch}</button></div></article>`;
 }
 function systemsHtml(){
@@ -2043,10 +2045,6 @@ const BOT_URL='https://t.me/Forma11bot',DEV_URL='https://t.me/Forma11bot',EPOCH=
 const LS={g:(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},s:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let AUTH=(a=>a&&!a.dev?a:null)(LS.g('forma_auth',null));try{localStorage.removeItem('forma_gh')}catch(e){}
 
-function recMins(r){if(!r)return null;var m=+r.mins;if(isFinite(m)&&m>0)return m;var d=+r.days;if(isFinite(d)&&d>0)return d*1440;return null}
-function recEnd(r){if(!r)return null;var e=+r.end;if(isFinite(e)&&e>1e12)return e;var m=recMins(r),st=+r.start;if(m==null||!isFinite(st)||st<=0)return null;return st+m*6e4}
-function recFix(r){if(!r)return r;var m=recMins(r),e=recEnd(r);if(m!=null)r.mins=m;if(e!=null)r.end=e;return r}
-const saveAuth=()=>{try{if(AUTH&&!AUTH.dev)localStorage.setItem('forma_auth',JSON.stringify(AUTH));else localStorage.removeItem('forma_auth')}catch(e){}};
 const ea=x=>esc(x).replace(/"/g,'&quot;');
 const G=h=>{let g=$('#gate');if(!g){g=document.createElement('div');g.id='gate';document.body.appendChild(g)}g.style.display='flex';g.innerHTML=h};
 const toBot=()=>{location.href=BOT_URL};

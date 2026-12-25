@@ -2,7 +2,7 @@
 <!-- build fix1-2026-12-24 -->
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <script>window.__SP_T0=performance.now();</script>
-<link rel="preload" as="script" href="app.js?v=sys-2026-12-25">
+<link rel="preload" as="script" href="app.js?v=sys-2026-12-25b">
 <link rel="preload" as="image" href="img/f0a2c6d914.webp" fetchpriority="high">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>فورمة | فورمة مش كلام… فورمة فعل</title>
@@ -376,7 +376,7 @@ nav#nav button.on span{filter:drop-shadow(0 0 7px #ff3158)!important}
 @media(max-width:560px){#gate.panel{padding-left:10px;padding-right:10px}#gate.panel .pst{grid-template-columns:repeat(2,minmax(0,1fr))}#gate.panel .pst b{font-size:20px}}
 </style>
 <script src="account.js?v=sub3-2026-12-23" defer></script>
-<script src="app.js?v=sys-2026-12-25" defer></script>
+<script src="app.js?v=sys-2026-12-25b" defer></script>
 <script src="sync.js?v=sync2-2026-12-23" defer></script>
 <script src="subs.js?v=sub7-2026-12-23" defer></script>
 <script src="install.js?v=forma-2026-12-12-6" defer></script>
@@ -407,6 +407,7 @@ nav#nav button.on span{filter:drop-shadow(0 0 7px #ff3158)!important}
 #v .sys-ar{font-family:Lalezar,Cairo;font-size:17.5px;line-height:1.16;color:#fff;text-align:center;text-shadow:0 2px 12px #000,0 0 20px #ff2b5266}
 #v .sys-en{font-family:Cairo,sans-serif;font-size:8.5px;font-weight:900;letter-spacing:1.3px;color:#ffc9d4;text-transform:uppercase;white-space:nowrap}
 #v .sys-badge{position:absolute;z-index:4;top:6px;inset-inline-start:7px;display:inline-flex;align-items:center;gap:3px;font-size:9.5px;font-weight:900;color:#1c1204;background:linear-gradient(180deg,#ffe1a3,#f5c66b);border-radius:999px;padding:3px 7px;box-shadow:0 4px 14px #f5c66b66}
+#v .sys-card.rec .sys-cv-txt{padding-top:24px}
 #v .sys-badge svg{width:9px;height:9px;stroke-width:3.2}
 #v .sys-body{padding:8px 10px 10px;display:flex;flex-direction:column;gap:5px;flex:1}
 #v .sys-meta{font-size:9.5px;color:#b3bfd4;margin:0;font-weight:800}
@@ -482,7 +483,7 @@ nav#nav button.on span{filter:drop-shadow(0 0 7px #ff3158)!important}
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('sw2.js').catch(function () {});
+    if(navigator.serviceWorker){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){try{r.unregister()}catch(e){}})}).catch(function(){});if(window.caches&&caches.keys){caches.keys().then(function(ks){ks.forEach(function(k){try{caches.delete(k)}catch(e){}})}).catch(function(){})}}
   });
   window.addEventListener('load', function () {
     setTimeout(function () {
