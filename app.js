@@ -130,11 +130,16 @@ const SYS_ICO={
  ch:'<svg class="ic ch" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
  ck:'<svg class="ic" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>'
 };
-function sysRec(p){p=p||{};const d=+p.days||4,g=p.goal,lv=p.lv;
+function sysDays(p){return Math.min(6,Math.max(2,+((p||{}).days)||4))}
+function sysGoalLbl(p){return {cut:'تنشيف',bulk:'تضخيم',keep:'ثبات'}[(p||{}).goal]||'ثبات'}
+function sysRec(p){p=p||{};const d=sysDays(p),g=p.goal,lv=p.lv;
  if(d>=6)return (g=='bulk'&&lv!='beg')?3:0;
- if(d==5)return 0;
- if(d==4)return 1;
+ if(d==5)return 2;
  return 1}
+function sysReason(p){p=p||{};return SYST(sysDays(p)+' أيام + '+sysGoalLbl(p),sysDays(p)+' days + '+({cut:'cut',bulk:'bulk',keep:'maintain'}[p.goal]||'maintain'))}
+let sysDaysOpen=false;
+function sysDaysPick(){sysDaysOpen=!sysDaysOpen;render()}
+function sysSetDays(n){n=+n;if(!(n>=2&&n<=6))return;if(!P)P={};P.days=n;try{localStorage.setItem('forma',JSON.stringify(P))}catch(e){}sysDaysOpen=false;render()}
 function sysWhy(p,i){p=p||{};const g={cut:'تنشيف',bulk:'تضخيم',keep:'ثبات'}[p.goal]||'ثبات';
  if(i==0)return SYST('٦ أيام تمرين وهدفك '+g+' — بوش بول ليج بيقسّم الجسم على دفع وسحب وأرجل، وكل عضلة بتتقفل مرتين في الأسبوع.','6 days — Push Pull Legs hits every muscle twice a week.');
  if(i==1)return SYST('٤ أيام وهدفك '+g+' — أبر/لور بيغطي الجسم كله في ٤ أيام، وكل عضلة بتتقفل مرتين في الأسبوع.','4 days — Upper/Lower covers the whole body.');
@@ -143,25 +148,26 @@ function sysWhy(p,i){p=p||{};const g={cut:'تنشيف',bulk:'تضخيم',keep:'�
 }
 function sysMuscles(s){return [...new Set(s.days.flatMap(d=>d[1].split(',')))]}
 function sysExCount(g){try{return EX.filter(e=>e.g==g).length}catch(e){return 0}}
-function sysCard(s,i,r){
+function sysCard(s,i,r,p){
  const rec=i==r,ms=sysMuscles(s);
  return `<article class="sys-card${rec?' rec':''}">
   <div class="sys-cover ${SYS_CV[i]}"><span class="sys-wm"></span>${rec?`<span class="sys-badge">${SYS_ICO.ck} ${SYST('مناسب لك','Best for you')}</span>`:''}<span class="sys-cv-txt"><span class="sys-ar">${LG=='en'?tr(SPN,s.n):SYS_AR[i]}</span><span class="sys-en">${SYS_EN[i]}</span></span></div>
-  <div class="sys-body"><p class="sys-meta">${SYS_META[i]}</p>
+  <div class="sys-body">${rec?`<p class="sys-why">${SYS_ICO.ck} ${SYST('مناسب لك','Best for you')} · ${sysReason(p)}</p>`:''}<p class="sys-meta">${SYS_META[i]}</p>
    <div class="sys-tags">${SYS_TAGS[i].map(m=>`<i>${m}</i>`).join('')}</div>
    <button class="btn s sys-open" onclick="sysOpen(${i})">${SYST('افتح التقسيم','Open split')} ${SYS_ICO.ch}</button></div></article>`;
 }
 function systemsHtml(){
  const p=P||{},r=sysRec(p);
- const chips=`<span class="sys-chip">${p.a||'—'} ${SYST('سنة','y')}</span><span class="sys-chip">${p.h||'—'} ${SYST('سم','cm')}</span><span class="sys-chip">${p.w||'—'} ${SYST('كجم','kg')}</span><span class="sys-chip hot">${SYST('الهدف: ','Goal: ')}${({cut:'تنشيف',bulk:'تضخيم',keep:'ثبات'}[p.goal]||'ثبات')}</span>`;
+ const chips=`<span class="sys-chip">${p.a||'—'} ${SYST('سنة','y')}</span><span class="sys-chip">${p.h||'—'} ${SYST('سم','cm')}</span><span class="sys-chip">${p.w||'—'} ${SYST('كجم','kg')}</span><span class="sys-chip hot">${SYST('الهدف: ','Goal: ')}${sysGoalLbl(p)}</span><span class="sys-chip hot" onclick="sysDaysPick()">${SYST('أيام الجيم: ','Gym days: ')}${sysDays(p)} ✎</span>`;
  return `<button class="btn s" style="width:auto;padding:8px 12px;font-size:11px" onclick="go('home')">← ${SYST('رجوع للرئيسية','Back home')}</button>
  <div class="sys-head" style="margin-top:10px"><span class="hico">${SYS_ICO.tgt}</span><h2>${SYST('الأنظمة','Splits')}</h2><span class="hico">${SYS_ICO.tgt}</span></div>
  <section class="card sys-me">
   <div class="sys-me-top"><b>${SYST('بياناتك','Your data')}</b><span class="sys-edit" onclick="settings()">${SYST('تعديل','Edit')}</span></div>
   <div class="sys-chips-row">${chips}</div>
+  ${sysDaysOpen?`<div class="sys-chips-row" style="margin-top:6px">${[3,4,5,6].map(n=>`<span class="sys-chip" style="cursor:pointer" onclick="sysSetDays(${n})">${n} ${SYST('أيام','days')}</span>`).join('')}</div>`:''}
   <p class="note">${SYST('بنحلل بياناتك ونعلّم على النظام اللي يناسبك. باقي الأنظمة مفتوحة تتصفحها براحتك.','We match the system to your data. The rest are open to browse.')}</p>
  </section>
- <div class="sys-grid">${SP.map((s,i)=>sysCard(s,i,r)).join('')}</div>
+ <div class="sys-grid">${SP.map((s,i)=>sysCard(s,i,r,p)).join('')}</div>
  <section class="card sys-foot"><h2>${SYST('محتار تختار إيه؟','Not sure?')}</h2><p class="note">${SYST('افتح أي نظام وشوف تقسيمه وتمارينه قبل ما تقرر. تقدر تغيّر النظام في أي وقت.','Open any system, see its split and exercises, then decide.')}</p></section>`;
 }
 function sysOpen(i){sysSel=i;sysMusSel=null;sysGroup=null;sysF=null;sysPartName='';render();scrollTo(0,0)}
@@ -189,7 +195,7 @@ function sysDetailHtml(){
  return `<button class="btn s" style="width:auto;padding:8px 12px;font-size:11px" onclick="sysBack()">← ${SYST('الأنظمة','Splits')}</button>
  <div class="sys-head" style="margin-top:10px"><span class="hico">${SYS_ICO.cal}</span><h2>${LG=='en'?tr(SPN,s.n):SYS_AR[i]}</h2><span class="hico">${SYS_ICO.cal}</span></div>
  <section class="card sys-hero">
-  <div class="sys-hero-top"><h2>${s.d} ${SYST('في الأسبوع','/ week')}</h2>${rec?`<span class="sys-tag">${SYS_ICO.ck} ${SYST('مناسب لك','Best for you')}</span>`:''}</div>
+  <div class="sys-hero-top"><h2>${s.d} ${SYST('في الأسبوع','/ week')}</h2>${rec?`<span class="sys-tag">${SYS_ICO.ck} ${SYST('مناسب لك','Best for you')} · ${sysReason(P)}</span>`:''}</div>
   <p class="note" style="margin:6px 0 0">${sysWhy(P,i)}</p>
  </section>
  <div class="card"><h2>${SYST('تقسيم الأسبوع','Weekly split')}</h2>
@@ -201,7 +207,7 @@ function hmSystems(){
  const r=sysRec(P),s=SP[r];
  return `<section class="card hm-sys"><div class="hm-sys-art">${SP.map((x,i)=>`<i class="${SYS_CV[i]}"><b>${SYS_EN[i].split(' ')[0]}</b></i>`).join('')}</div>
  <h2>${SYST('الأنظمة','Splits')}</h2><p class="note" style="margin:0 0 8px">${SYST('٤ تقسيمات تمرين، والموقع بيعلّم على الأنسب لبياناتك.','4 training splits, with the best one marked for you.')}</p>
- <div class="hm-sys-rec">${SYS_ICO.ck} ${SYST('مناسب لك:','Best for you:')} <b>${LG=='en'?tr(SPN,s.n):SYS_AR[r]}</b></div>
+ <div class="hm-sys-rec">${SYS_ICO.ck} ${SYST('مناسب لك:','Best for you:')} <b>${LG=='en'?tr(SPN,s.n):SYS_AR[r]}</b> <span style="font-weight:700;font-size:10.5px;color:#a9b8cd">· ${sysReason(P)}</span></div>
  <button class="btn" onclick="sysSel=null;go('split')">← ${SYST('استعرض الأنظمة','Browse splits')}</button></section>`;
 }
 
