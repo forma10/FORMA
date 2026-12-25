@@ -186,7 +186,7 @@ function sysMuscleHtml(){
  <section class="card">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><b style="font-size:13px">${list.length} ${SYST('تمارين','exercises')}</b><span class="tag" style="margin:0">${SYST('اليوم','Day')} ${days.join(' · ')}</span></div>
   <p class="note" style="margin:7px 0 0">${SYST('اضغط على التمرين تشوف شرحه وصورته وخطوات الأداء.','Tap an exercise for its guide and images.')}</p>
-  ${list.map(e=>`<button class="sys-ex" onclick="sysEx('${esc(e.n).replace(/'/g,'&#39;')}')"><span class="nm">${nm(e)}</span><span class="st">${eq(e.e)}</span>${SYS_ICO.ch}</button>`).join('')}
+  ${(EX_PARTS[g]?EX_PARTS[g].map(([pn,names])=>{const items=list.filter(e=>names.indexOf(e.n)>=0);return items.length?`<div class="ex-ph"><span class="ex-ph-t"><i>${SYS_ICO.dum}</i><b>${pn}</b></span><span class="note">${items.length} ${SYST('تمارين','ex')}</span></div>`+items.map(e=>`<button class="sys-ex" onclick="sysEx('${esc(e.n).replace(/'/g,'&#39;')}')"><span class="nm">${nm(e)}</span><span class="st">${eq(e.e)}</span>${SYS_ICO.ch}</button>`).join(''):''}).join(''):list.map(e=>`<button class="sys-ex" onclick="sysEx('${esc(e.n).replace(/'/g,'&#39;')}')"><span class="nm">${nm(e)}</span><span class="st">${eq(e.e)}</span>${SYS_ICO.ch}</button>`).join(''))}
  </section>`;
 }
 function sysDetailHtml(){
@@ -2150,7 +2150,12 @@ function bootEnter(){const e=subEndNow();if(e!=null){AUTH.exp=Math.floor(e/1e3);
 setInterval(subWatch,60000);document.addEventListener('visibilitychange',function(){if(document.visibilityState=='visible')subWatch()});
 
 function weekPlan(){let el=$('#fo');if(!el){const d=document.createElement('div');d.className='card';d.innerHTML='<div id=fo class=ai></div>';$('#v').appendChild(d);el=$('#fo')}const c=calc(P);if(CFG.key)run(el,t('weekp',{m:c.pr+'/'+c.c+'/'+c.f})+nfProfExtra());else el.innerHTML=md(weekLocal());el.scrollIntoView({behavior:'smooth',block:'start'})}
-function lst(){const ql=q.toLowerCase();if(xm=='home')return lstH(ql);const l=EX.filter(e=>(fg=='الكل'||e.g==fg)&&(!sysF||sysF.indexOf(e.n)>=0)&&(e.n.includes(q)||e.en.toLowerCase().includes(ql)));$('#lst').innerHTML=l.map(e=>`<button class=ex onclick="info('${e.n}','${e.e}')"><span>${nm(e)}</span><span><span class=tag>${eq(e.e)}</span><span class=tag>${gn(e.g)}</span></span></button>`).join('')||`<p class=note>${t('nores')}</p>`}
+function lst(){const ql=q.toLowerCase();if(xm=='home')return lstH(ql);
+ const row=e=>`<button class=ex onclick="info('${e.n}','${e.e}')"><span>${nm(e)}</span><span><span class=tag>${eq(e.e)}</span><span class=tag>${gn(e.g)}</span></span></button>`;
+ if(fg!='الكل'&&!q&&!sysF&&EX_PARTS[fg]){
+  const out=EX_PARTS[fg].map(([pn,list])=>{const items=EX.filter(e=>list.indexOf(e.n)>=0);return items.length?`<div class="ex-ph"><span class="ex-ph-t"><i>${SYS_ICO.dum}</i><b>${pn}</b></span><span class="note">${items.length} ${R('تمرين','exercises')}</span></div>`+items.map(row).join(''):''}).join('');
+  $('#lst').innerHTML=out||`<p class=note>${t('nores')}</p>`;return}
+ const l=EX.filter(e=>(fg=='الكل'||e.g==fg)&&(!sysF||sysF.indexOf(e.n)>=0)&&(e.n.includes(q)||e.en.toLowerCase().includes(ql)));$('#lst').innerHTML=l.map(row).join('')||`<p class=note>${t('nores')}</p>`}
 let CX=null;
 function info(n,e){const x=EX.find(z=>z.n==n),s=$('#sh'),nn=x?nm(x):n;CX={n:nn,e};let p='';if(LG=='en')p=p.replace(/<p style=[\s\S]*$/,'');s.className='sheet show';s.innerHTML=`<h2>${nn}</h2>${x?exImg(x):''}${x&&x.k&&MC[x.k]?mus(MC[x.k]):''}${x?exinfo(x):''}${CFG.key?`<button class="btn s" onclick="aiEx()">${t('aiexp')}</button>`:''}<div id=ei class=ai></div><button class="btn s" onclick="$('#sh').className='sheet'">${t('close')}</button>`}
 function aiEx(){if(CX)run($('#ei'),t('exp',{n:CX.n,e:eq(CX.e)}))}
@@ -2232,6 +2237,32 @@ const MIMG={'forearm':'img/0785283e65.webp','chest': 'img/f7618f0ba9.webp', 'sho
 const GIMG={'صدر':'chest','ظهر':'back','كتف':'shoulder','بايسبس':'bi','ترايسبس':'tri','بطن':'abs','أرجل':'legs','ساعد':'forearm'},CIMG={ch:'chest',sh:'shoulder',bi:'bi',tr:'tri',ab:'abs',ob:'abs',qd:'legs',la:'back',tp:'back',lb:'back',rd:'back',fa:'forearm'};
 const mimg=k=>`<div style="background:#ffffff10;border:1px solid #ffffff22;border-radius:14px;padding:8px;margin:8px 0;text-align:center"><img loading="lazy" decoding="async" src="${MIMG[k]}" style="max-width:100%;max-height:240px"></div><p class=note style="text-align:center;margin:0 0 6px">🔴 ${R('العضلة المستهدفة','Target muscle')}</p>`;
 function mus(c){return CIMG[c[0]]?mimg(CIMG[c[0]]):musSvg(c)}
+/* ===== أجزاء العضلة داخل تاب التمارين ===== */
+const EX_PARTS={
+ 'صدر':[['صدر علوي',['بنش مائل بار','بنش مائل دامبل','فلاي مائل دامبل']],
+        ['صدر وسطي',['بنش برس بار','بنش برس دامبل','بنش برس سميث','فلاي دامبل','فلاي كابل','بك ديك','ضغط ماكينة صدر','ضغط (Push-up)','ديبس صدر']],
+        ['صدر سفلي',['بنش منحدر بار','بنش منحدر دامبل','كروس أوفر كابل سفلي','بولوفر دامبل']]],
+ 'ظهر':[['ظهر عريض',['عقلة واسعة','سحب أمامي واسع','بولوفر كابل','سحب كابل ذراع مستقيم','سحب أرضي كابل']],
+        ['ظهر أوسط',['تجديف بار','تجديف دامبل','تي بار','تجديف ماكينة','تجديف سميث','تجديف جالس قبضة واسعة','شراجز دامبل','عقلة قبضة ضيقة','سحب أمامي ضيق']],
+        ['ظهر أسفل',['ديدلفت','باك إكستنشن']]],
+ 'كتف':[['كتف أمامي',['ضغط كتف دامبل','ضغط كتف بار','ضغط أرنولد','ضغط كتف ماكينة','ضغط كتف سميث','رفرفة أمامي']],
+        ['كتف جانبي',['رفرفة جانبي دامبل','رفرفة جانبي كابل','رفرفة جانبي ماكينة']],
+        ['كتف خلفي',['رفرفة خلفي دامبل','رفرفة خلفي ماكينة','فيس بول','أب رايت رو']]],
+ 'بايسبس':[['رأس طويل',['بايسبس بار واقف','بريتشر كيرل','كيرل كابل','كونسنتريشن كيرل','كابل بينش كيرل']],
+        ['رأس قصير',['بايسبس دامبل تبادل','سايد كيرل','هامر كيرل','ريفرس كيرل']]],
+ 'ترايسبس':[['رأس طويل',['تمديد ترايسبس فوق الراس دامبل','فرنش برس','كيك باك','سكل كراشر دامبل']],
+        ['رأس جانبي',['بوش داون كابل','سحب ضيق','ضغطة ترايسبس','ترايسبس دامبل يد واحدة','ديبس بنش','ترايسبس بوش اب','سحب عكسي دامبل']]],
+ 'أرجل':[['كواد',['سكوات بار','فرونت سكوات','سكوات سميث','ليج برس','هاك سكوات','ليج اكستنشن','لانجز','بلغاري سبليت سكوات','ستيب أب','جوبلت سكوات']],
+        ['هامسترينغ',['ليج كيرل ممدد','ليج كيرل جالس','رومانيان ديدلفت']],
+        ['جلوت',['هيب ثراست','جلوت كيك باك كابل','سومو ديدلفت','ابدكتور','ادكتور']],
+        ['سمانة',['سمانة واقف','سمانة جالس']]],
+ 'بطن':[['بطن علوي',['كرانش','كرانش كابل','كرانش ماكينة']],
+        ['بطن سفلي',['رفع أرجل','رفع أرجل معلق']],
+        ['بطن جانبي',['روسيان تويست','سايد بلانك']],
+        ['كور عميق',['بلانك','عجلة البطن','ماونتن كلايمر']]],
+ 'ساعد':[['رسغ',['ريست كيرل','ريفرس ريست كيرل']],
+        ['قبضة',['فارمر ووك','قبضة هامر']]]
+};
 function mgrid(){const hm=xm=='home',cnt=g=>hm?HOME.filter(h=>h[0]==g).length:EX.filter(e=>e.g==g).length;return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">`+MGRID.map(m=>`<button class=card style="padding:8px;margin:0;color:inherit;text-align:center" onclick="fg='${m[0]}';render()"><div style="border-radius:10px;overflow:hidden;background:#ffffff10">${GIMG[m[0]]?`<img loading="lazy" decoding="async" src="${MIMG[GIMG[m[0]]]}" style="width:100%;height:150px;object-fit:contain;display:block">`:drawF(m[2],m[1],m[3])}</div><b style="display:block;margin-top:6px">${gn(m[0])}</b><span class=note>${cnt(m[0])} ${R('تمرين','exercises')}</span></button>`).join('')+`<button class=card style="padding:8px;margin:0;color:inherit;text-align:center;grid-column:span 2" onclick="fg='كارديو';render()"><div style="font-size:54px">❤️‍🔥</div><b>${gn('كارديو')}</b><span class=note> ${cnt('كارديو')} ${R('تمرين','exercises')}</span></button></div>`}
 const MC={};'bp:ch.sh.tr,ip:ch.sh.tr,dp:ch.tr,fly:ch,cfly:ch,pu:ch.sh.tr.ab,dips:ch.tr,pulldb:ch.la,pullup:la.bi,pulldown:la.bi,row:la.tp.rd.bi,bbrow:la.tp.rd.bi.lb,dbrow:la.bi,deadlift:lb.gl.ha.tp,backext:lb.gl,cpull:la,shrug:tp,ohp:sh.tr,arnold:sh,lat:sh,front:sh,rear:rd.tp,facepull:rd.tp,upright:sh.tp,curl:bi,hammer:bi.fa,preach:bi,rcurl:fa.bi,wrist:fa,farmer:fa.tp,hgrip:fa,pushdown:tr,french:tr,cgbp:tr.ch,bdips:tr,kick:tr,overhead:tr,squat:qd.gl,hack:qd.gl,legpress:qd.gl,legext:qd,legcurl:ha,rdl:ha.gl.lb,lunge:qd.gl,bulg:qd.gl,stepup:qd.gl,hipthrust:gl.ha,glutekick:gl,abd:gl,calf:ca,crunch:ab,legraise:ab,plank:ab.ob.lb,rtwist:ob.ab,abwheel:ab,mclimb:ab.sh,run:qd.ha.ca,cycle:qd.ha,rope:ca.sh,stair:qd.gl,rowmach:la.qd,hiit:qd.ab.sh'.split(',').forEach(z=>{const[k,v]=z.split(':');MC[k]=v.split('.')});
 /* ===== صور التمارين: رسومات من صور العميل + رسومات مولّدة بنفس الستايل للباقي ===== */
