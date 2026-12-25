@@ -186,7 +186,7 @@ function sysMuscleHtml(){
  <section class="card">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><b style="font-size:13px">${list.length} ${SYST('تمارين','exercises')}</b><span class="tag" style="margin:0">${SYST('اليوم','Day')} ${days.join(' · ')}</span></div>
   <p class="note" style="margin:7px 0 0">${SYST('اضغط على التمرين تشوف شرحه وصورته وخطوات الأداء.','Tap an exercise for its guide and images.')}</p>
-  ${(EX_PARTS[g]?EX_PARTS[g].map(([pn,names])=>{const items=list.filter(e=>names.indexOf(e.n)>=0);return items.length?`<div class="ex-ph"><span class="ex-ph-t"><i>${SYS_ICO.dum}</i><b>${pn}</b></span><span class="note">${items.length} ${SYST('تمارين','ex')}</span></div>`+items.map(e=>`<button class="sys-ex" onclick="sysEx('${esc(e.n).replace(/'/g,'&#39;')}')"><span class="nm">${nm(e)}</span><span class="st">${eq(e.e)}</span>${SYS_ICO.ch}</button>`).join(''):''}).join(''):list.map(e=>`<button class="sys-ex" onclick="sysEx('${esc(e.n).replace(/'/g,'&#39;')}')"><span class="nm">${nm(e)}</span><span class="st">${eq(e.e)}</span>${SYS_ICO.ch}</button>`).join(''))}
+  ${(EX_PARTS[g]?EX_PARTS[g].map(([pn,names])=>{const items=list.filter(e=>names.indexOf(e.n)>=0);return items.length?`<div class="ex-ph"><span class="ex-ph-t"><i>${EXPH_ICO}</i><b>${pn}</b></span><span class="note">${items.length} ${SYST('تمارين','ex')}</span></div>`+items.map(e=>`<button class="sys-ex" onclick="sysEx('${esc(e.n).replace(/'/g,'&#39;')}')"><span class="nm">${nm(e)}</span><span class="st">${eq(e.e)}</span>${SYS_ICO.ch}</button>`).join(''):''}).join(''):list.map(e=>`<button class="sys-ex" onclick="sysEx('${esc(e.n).replace(/'/g,'&#39;')}')"><span class="nm">${nm(e)}</span><span class="st">${eq(e.e)}</span>${SYS_ICO.ch}</button>`).join(''))}
  </section>`;
 }
 function sysDetailHtml(){
@@ -2153,7 +2153,7 @@ function weekPlan(){let el=$('#fo');if(!el){const d=document.createElement('div'
 function lst(){const ql=q.toLowerCase();if(xm=='home')return lstH(ql);
  const row=e=>`<button class=ex onclick="info('${e.n}','${e.e}')"><span>${nm(e)}</span><span><span class=tag>${eq(e.e)}</span><span class=tag>${gn(e.g)}</span></span></button>`;
  if(fg!='الكل'&&!q&&!sysF&&EX_PARTS[fg]){
-  const out=EX_PARTS[fg].map(([pn,list])=>{const items=EX.filter(e=>list.indexOf(e.n)>=0);return items.length?`<div class="ex-ph"><span class="ex-ph-t"><i>${SYS_ICO.dum}</i><b>${pn}</b></span><span class="note">${items.length} ${R('تمرين','exercises')}</span></div>`+items.map(row).join(''):''}).join('');
+  const out=EX_PARTS[fg].map(([pn,list])=>{const items=EX.filter(e=>list.indexOf(e.n)>=0);return items.length?`<div class="ex-ph"><span class="ex-ph-t"><i>${EXPH_ICO}</i><b>${pn}</b></span><span class="note">${items.length} ${R('تمرين','exercises')}</span></div>`+items.map(row).join(''):''}).join('');
   $('#lst').innerHTML=out||`<p class=note>${t('nores')}</p>`;return}
  const l=EX.filter(e=>(fg=='الكل'||e.g==fg)&&(!sysF||sysF.indexOf(e.n)>=0)&&(e.n.includes(q)||e.en.toLowerCase().includes(ql)));$('#lst').innerHTML=l.map(row).join('')||`<p class=note>${t('nores')}</p>`}
 let CX=null;
@@ -2238,6 +2238,7 @@ const GIMG={'صدر':'chest','ظهر':'back','كتف':'shoulder','بايسبس':
 const mimg=k=>`<div style="background:#ffffff10;border:1px solid #ffffff22;border-radius:14px;padding:8px;margin:8px 0;text-align:center"><img loading="lazy" decoding="async" src="${MIMG[k]}" style="max-width:100%;max-height:240px"></div><p class=note style="text-align:center;margin:0 0 6px">🔴 ${R('العضلة المستهدفة','Target muscle')}</p>`;
 function mus(c){return CIMG[c[0]]?mimg(CIMG[c[0]]):musSvg(c)}
 /* ===== أجزاء العضلة داخل تاب التمارين ===== */
+const EXPH_ICO=String(SYS_ICO.dum).replace("<svg","<svg width=\"17\" height=\"17\"");
 const EX_PARTS={
  'صدر':[['صدر علوي',['بنش مائل بار','بنش مائل دامبل','فلاي مائل دامبل']],
         ['صدر وسطي',['بنش برس بار','بنش برس دامبل','بنش برس سميث','فلاي دامبل','فلاي كابل','بك ديك','ضغط ماكينة صدر','ضغط (Push-up)','ديبس صدر']],
