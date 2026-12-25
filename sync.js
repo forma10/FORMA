@@ -207,7 +207,7 @@
   function pull(u, ok, fail) {
     var name = '__formaSync' + (++seq);
     var s = document.createElement('script'), done = false;
-    var to = setTimeout(function () { fin(); fail && fail(); }, 4000);
+    var to = setTimeout(function () { fin(); fail && fail(); }, 10000);
     function fin() {
       if (done) return; done = true;
       clearTimeout(to);
