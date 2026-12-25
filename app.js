@@ -1547,7 +1547,7 @@ async function run(el,prompt){el.innerHTML=`<span class=note>${t('coachth')}</sp
 
 
 /* ===== اللوجو ===== */
-function logo(){return `<img loading="lazy" decoding="async" src="img/5ce9acb668.webp" alt="فورمة" style="width:100%;display:block;-webkit-mask-image:radial-gradient(ellipse at center,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse at center,#000 62%,transparent 100%)">`}
+function logo(){return `<img loading="lazy" decoding="async" src="img/splash-logo.png" alt="فورمة" style="width:100%;display:block;">`}
 
 /* ===== شاشة البداية + أول مرة ===== */
 /* شاشة التحميل بقت في index.html نفسه (٣ ثواني)، وهنا بنستنى بس خلاصها قبل ما نكمل */
@@ -1581,7 +1581,7 @@ function setLg(v){const cur=$('#sx')?readForm():null;LG=v;try{localStorage.setIt
 const ICO={'fire': 'img/3141777416.webp', 'arm': 'img/5a0ce65e10.webp', 'wheat': 'img/a1da9da83c.webp', 'drop': 'img/c4d0b41116.webp', 'dumb': 'img/b6256616dc.webp', 'wt': 'img/f1e718d064.webp', 'undo': 'img/37689c775d.webp', 'fig': 'img/37e9e8d965.webp', 'skip': 'img/aa9c011370.webp', 'holo': 'img/4f9cd8f362.webp'};const MEALIMG=['img/8904c43348.webp', 'img/bcbea90936.webp', 'img/3c448004fa.webp', 'img/e802cc6f84.webp'];const FPIC={'egg': 'img/3871ae5c05.webp', 'milk': 'img/14460dced8.webp', 'yog': 'img/e5feadcb20.webp', 'feta': 'img/92b8d0f842.webp', 'roman': 'img/daca61c853.webp', 'ched': 'img/cb5e6e4741.webp', 'qesh': 'img/f15c11192c.webp', 'oats': 'img/71efbbb05b.webp', 'pita': 'img/966a8a921a.webp', 'yolk': 'img/d3ad1cf407.webp', 'skim': 'img/f21d5f2573.webp', 'greek': 'img/4ef7f28ce6.webp', 'wcheese': 'img/bf8c464197.webp', 'mozz': 'img/9de0c5be7e.webp', 'labna': 'img/ef82239330.webp', 'butter': 'img/163ec81d8b.webp', 'rice': 'img/d1cb12bb25.webp'};
 const FPR=[[/صفار/,'yolk'],[/موزاريلا/,'mozz'],[/فيتا/,'feta'],[/رومي/,'roman'],[/شيدر/,'ched'],[/جبنة (بيضاء|قريش)/,'wcheese'],[/لبنة/,'labna'],[/قشطة/,'qesh'],[/يوناني/,'greek'],[/زبادي/,'yog'],[/لبن خالي/,'skim'],[/لبن|حليب/,'milk'],[/زبدة/,'butter'],[/شوفان/,'oats'],[/أرز أبيض/,'rice'],[/^عيش|^توست/,'pita'],[/بيض/,'egg']];
 function foodPic(n){n=n||'';for(const [r,k] of FPR)if(r.test(n))return FPIC[k];return ''}
-const NAVIC={'home': 'img/78b1f1d338.webp', 'food': 'img/e278afdb52.webp', 'lab': 'img/6abbe2b536.webp', 'ex': 'img/2a4791ffe5.webp', 'champions': 'img/532f3a9a86.webp'};
+const NAVIC={'home': 'img/nav-home.svg', 'food': 'img/nav-food.svg', 'lab': 'img/nav-lab.svg', 'ex': 'img/nav-ex.svg', 'champions': 'img/nav-champions.svg'};
 function nav(){const N=[['lab','🍽️','تحليل الأكل'],['food','🍴','التغذية'],['home','🏠','الرئيسية'],['ex','🏋️','التمارين'],['champions','🏆','احترافي']];$('#nav').innerHTML=N.map(x=>`<button class="${tab==x[0]?'on':''}" onclick="go('${x[0]}')"><span><img loading="lazy" decoding="async" src="${NAVIC[x[0]]}" alt=""></span>${t(x[2])}</button>`).join('')}
 function go(k){tab=k;nav();render();scrollTo(0,0)}
 
@@ -1948,7 +1948,7 @@ if(tab=='lab'){v.innerHTML=labHtml()}
 if(tab=='food'){v.innerHTML=nfFoodTab()}
 if(tab=='recipes'){v.innerHTML=nfLibHtml()}
 if(tab=='foods'){v.innerHTML=foodDbHtml()} if(tab=='progress'){v.innerHTML=progressHtml()} if(tab=='inbody'){v.innerHTML=inBodyHtml()}
-if(tab=='food'&&canWeek())v.innerHTML+=`<div class=card><div id=fo class=ai></div><button class=btn onclick="weekPlan()">${t('aiweek')}</button></div>`;
+
 if(tab=='split'){v.innerHTML=sysSel!=null?sysDetailHtml():systemsHtml()}
 if(tab=='ex'){const tg=`<div class=chips><button class="chip ${xm=='gym'?'on':''}" onclick="xm='gym';render()">🏋️ ${R('الجيم','Gym')}</button><button class="chip ${xm=='home'?'on':''}" onclick="xm='home';render()">🏠 ${R('البيت','Home')}</button></div>`;
 if(fg=='الكل'&&!q){v.innerHTML=tg+`<input placeholder="${t('search')}" oninput="q=this.value;render();setTimeout(()=>{const i=$('main input');i&&i.focus()},0)"><p class=note>${R('اختار العضلة اللي عايز تتمرن عليها','Pick a muscle group')}</p>`+mgrid()}
@@ -2093,7 +2093,7 @@ function login(u,p){
   saveAuth();return'ok'}
 
 /* شاشات الدخول */
-function gate(msg){const _sp=$('#sp');if(_sp){_sp.style.display='none';_sp.classList.add('out')}G(`<div class=card><div style="text-align:center"><img loading="lazy" decoding="async" src="img/532f3a9a86.webp" style="width:64px;height:64px" alt=""></div><h2 style="text-align:center">تسجيل الدخول</h2><label>اسم المستخدم</label><input id=gu dir=ltr autocapitalize=off autocomplete=username><label>الباسورد</label><input id=gp dir=ltr type=password autocomplete=current-password onkeydown="if(event.key=='Enter')doLogin()"><button class=btn onclick=doLogin()>دخول للموقع</button><p class=lgmsg id=gm>${msg||''}</p><p class=note style="text-align:center;margin:6px 0">كود جهازك (ابعته للمطور مع طلب الاشتراك):<br><b dir=ltr style="user-select:all;font-size:16px">${DIDF}</b> <button class=chip onclick="cp(DIDF)">📋 نسخ</button></p><button class="btn s" onclick=showPlans()>💳 اشترك الآن</button><button class="btn s" onclick=devLogin()>🛠️ المطور</button></div>`)}
+function gate(msg){const _sp=$('#sp');if(_sp){_sp.style.display='none';_sp.classList.add('out')}G(`<div class=card><div style="text-align:center"><img loading="lazy" decoding="async" src="img/splash-logo.png" style="width:96px;height:auto" alt="FORMA"></div><h2 style="text-align:center">تسجيل الدخول</h2><label>اسم المستخدم</label><input id=gu dir=ltr autocapitalize=off autocomplete=username><label>الباسورد</label><input id=gp dir=ltr type=password autocomplete=current-password onkeydown="if(event.key=='Enter')doLogin()"><button class=btn onclick=doLogin()>دخول للموقع</button><p class=lgmsg id=gm>${msg||''}</p><p class=note style="text-align:center;margin:6px 0">كود جهازك (ابعته للمطور مع طلب الاشتراك):<br><b dir=ltr style="user-select:all;font-size:16px">${DIDF}</b> <button class=chip onclick="cp(DIDF)">📋 نسخ</button></p><button class="btn s" onclick=showPlans()>💳 اشترك الآن</button><button class="btn s" onclick=devLogin()>🛠️ المطور</button></div>`)}
 /* سؤال النسخة القديمة بعد الدخول */
 function needRestore(){try{return !localStorage.getItem('forma')&&!localStorage.getItem('forma_import_skip')}catch(e){return false}}
 function openRestore(){try{if(window.bkImport)window.bkImport({firstRun:true})}catch(e){}}
@@ -2389,17 +2389,17 @@ function hmAch(){let t={p:0},c={pr:1};try{t=dayIntake(labToday());c=calc(P)}catc
 function hmTip(){const n=Math.floor((Date.now()-new Date(new Date().getFullYear(),0,0))/864e5);return `<section class="card"><h2>💡 نصيحة اليوم</h2><p class="note" style="font-size:14px;color:var(--tx)">${HOME_TIPS[n%HOME_TIPS.length]}</p><div style="margin-top:6px"><button class="btn s" style="width:100%" onclick="go('ex')">💪 التمارين</button></div></section>`}
 function homeHtml(){
  const date=new Date().toLocaleDateString(LG=='en'?'en-US':'ar-EG',{weekday:'long',day:'numeric',month:'long'});
- return `<section class="home-hero forma-brand-hero" style="padding:0;overflow:hidden;border:1px solid #e11d2e88;box-shadow:0 0 22px #e11d2e33,0 0 22px #2b6bff33"><img loading="lazy" decoding="async" src="img/4744e883c3.webp" alt="فورمة مش كلام… فورمة فعل" style="display:block;width:100%;height:auto;max-height:310px;object-fit:cover;object-position:center 48%"><div class="home-hero-copy" style="padding:12px 16px;text-align:center"><div class="home-kicker">🏆 FORMA DAILY PERFORMANCE</div><p style="margin:0">${date}</p></div></section>
+ return `<section class="home-hero forma-brand-hero" style="padding:0;overflow:hidden;border:1px solid #e11d2e88;box-shadow:0 0 22px #e11d2e33,0 0 22px #2b6bff33"><img loading="lazy" decoding="async" src="img/hero-logo.png" alt="فورمة مش كلام… فورمة فعل" style="display:block;width:100%;height:auto;max-height:310px;object-fit:cover;object-position:center 48%"><div class="home-hero-copy" style="padding:12px 16px;text-align:center"><div class="home-kicker">🏆 FORMA DAILY PERFORMANCE</div><p style="margin:0">${date}</p></div></section>
 
  ${hmStreakCard()}${hmQuizCard()}${hmStats()}
  <div class="home-launch" aria-label="اختصارات فورمة">
   
-  <button onclick="go('inbody')"><span>🧬</span><b>تحليل الجسم</b><small>قياساتك وتطورك</small></button>
-  <button onclick="go('food')"><span>🍎</span><b>التغذية</b><small>سعراتك ووجباتك</small></button>
-  <button onclick="go('wk')"><span>⏱️</span><b>تمرين ذكي</b><small>سجّل مجموعاتك</small></button>
-  <button onclick="go('progress')"><span>📈</span><b>تطورك</b><small>تابع تقدمك</small></button>
-  <button onclick="go('lab')"><span>🍽️</span><b>تحليل الأكل</b><small>تقدير من الصورة</small></button>
-  <button onclick="go('foods')"><span>📚</span><b>موسوعة الأكل</b><small>ابحث عن أي طعام</small></button>
+  <button onclick="go('inbody')"><span><img class="ti" src="img/nav-t-body.svg" alt=""></span><b>تحليل الجسم</b><small>قياساتك وتطورك</small></button>
+  <button onclick="go('food')"><span><img class="ti" src="img/nav-t-apple.svg" alt=""></span><b>التغذية</b><small>سعراتك ووجباتك</small></button>
+  <button onclick="go('wk')"><span><img class="ti" src="img/nav-t-timer.svg" alt=""></span><b>تمرين ذكي</b><small>سجّل مجموعاتك</small></button>
+  <button onclick="go('progress')"><span><img class="ti" src="img/nav-t-chart.svg" alt=""></span><b>تطورك</b><small>تابع تقدمك</small></button>
+  <button onclick="go('lab')"><span><img class="ti" src="img/nav-t-plate.svg" alt=""></span><b>تحليل الأكل</b><small>تقدير من الصورة</small></button>
+  <button onclick="go('foods')"><span><img class="ti" src="img/nav-t-books.svg" alt=""></span><b>موسوعة الأكل</b><small>ابحث عن أي طعام</small></button>
  </div>
  ${hmSysSafe()}${hmChamps()}${hmGoal()}${hmWeek()}${hmAch()}${hmTip()}
  <div class="card"><h2>🚀 اختصارات فورمة</h2><div class="g2">
