@@ -469,8 +469,27 @@ nav#nav button.on span{filter:drop-shadow(0 0 7px #ff3158)!important}
     var p=Math.min(100,(performance.now()-t0)/DUR*100);
     setP(p);
     if(p<100){requestAnimationFrame(step);return}
-    s.classList.add('out');
-    setTimeout(function(){s.style.display='none';fin()},480);
+    /* الشاشة متختفيش بمؤقت: بنسيب التطبيق يبدأ يرسم، والشاشة تختفي لما المحتوى يبقى موجود فعلاً */
+    fin();
+    waitContent(0);
+  }
+  function hasContent(){
+    try{
+      var v=document.getElementById('v');
+      if(v&&v.children&&v.children.length)return true;
+      if(document.getElementById('gu'))return true;
+      var g=document.getElementById('gate');
+      if(g&&g.children&&g.children.length)return true;
+      return false;
+    }catch(e){return true}
+  }
+  function waitContent(n){
+    if(hasContent()||n>70){ /* سقف أمان ٣.٥ ثانية */
+      s.classList.add('out');
+      setTimeout(function(){s.style.display='none'},480);
+      return;
+    }
+    setTimeout(function(){waitContent(n+1)},50);
   }
   function start(){if(go)return;go=true;t0=performance.now();requestAnimationFrame(step)}
   if(img){if(img.complete&&img.naturalWidth){start()}else{img.addEventListener('load',start);img.addEventListener('error',start)}}
@@ -483,7 +502,7 @@ nav#nav button.on span{filter:drop-shadow(0 0 7px #ff3158)!important}
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('sw2.js?v=perf4-2026-12-25').catch(function () {});
+    navigator.serviceWorker.register('sw2.js?v=perf5-2026-12-25').catch(function () {});
   });
   window.addEventListener('load', function () {
     setTimeout(function () {
