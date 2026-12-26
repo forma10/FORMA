@@ -546,7 +546,7 @@ nav#nav button.on span{color:#fff!important;filter:none!important}
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('sw2.js?v=mono10-2026-12-26').catch(function () {});
+    navigator.serviceWorker.register('sw2.js?v=mono11-2026-12-26').catch(function () {});
   });
   window.addEventListener('load', function () {
     setTimeout(function () {
@@ -1913,7 +1913,8 @@ html body .nutrition-meals,html body #v .nutrition-meals,html body #sh .nutritio
 <style id="champsmall">
 /* ===== صورة البطل الصغيرة في كارت البرنامج: البوستر كامل بخلفيته من غير قص ===== */
 html body .champ-detail-top>img{
-  object-fit:contain!important;
+  object-fit:cover!important;
+  object-position:top center!important;
   background:#000!important;
   border-radius:16px!important;
 }

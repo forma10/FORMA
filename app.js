@@ -2849,7 +2849,8 @@ const CHAMP_DATA={
   ['اليوم 7 — راحة',[]]
  ]}
 };
-const CHAMP_IMGS={'cbum':'img/e0ea22ec97.webp', 'ronnie':'img/c2d0482c05.webp', 'sam':'img/98885b3a42.webp', 'ramy':'img/44f2a99ce7.webp','arnold':'img/0199d48f0a.webp','mentzer':'img/21304f1637.webp',};
+const CHAMP_IMGS={'cbum':'img/e0ea22ec97.webp', 'ronnie':'img/c2d0482c05.webp', 'sam':'img/98885b3a42.webp', 'ramy':'img/44f2a99ce7.webp','arnold':'img/0199d48f0a.webp','mentzer':'img/21304f1637.webp',}
+const CHAMP_BIG_IMAGES={'cbum':'img/champ-big-cbum.jpg','ronnie':'img/champ-big-ronnie.jpg','sam':'img/champ-big-sam.jpg','ramy':'img/champ-big-ramy.jpg','arnold':'img/champ-big-arnold.jpg','mentzer':'img/champ-big-mentzer.jpg',};
 let champSelected='';
 function champOpen(k){champSelected=k;tab='champions';nav();render();scrollTo(0,0)}
 function champBack(){champSelected='';render();scrollTo(0,0)}
@@ -2858,7 +2859,7 @@ function champFindEx(n){const k=String(n).trim();let x=EX.find(z=>z.n==k||String
 function champGoExercise(n,m){const x=champFindEx(n);if(x){info(x.n,x.e);return}
  const sh=$('#sh');sh.className='sheet show';sh.innerHTML=`<h2>${esc(n)}</h2><p class="note">تفاصيل الشرح التفصيلي للتمرين ده مش متاحة حاليًا. ابحث عنه من قسم التمارين.</p><button class="btn s" onclick="$('#sh').className='sheet'">إغلاق</button>`}
 function champDetailHtml(k){const a=CHAMP_DATA[k];if(!a)return championsHtml();return `<button class="btn s" onclick="champBack()">← رجوع للأبطال</button>
- <section class="card"><div class="champ-detail-top"><img loading="lazy" decoding="async" src="${CHAMP_IMGS[k]||CHAMP_HOME_IMAGES[k]||''}" alt="${a.ar}"><div><span class="tag">برنامج تعليمي مستوحى</span><h2 style="margin:6px 0">${a.ar}</h2><p class="note">${a.sub}</p></div></div>
+ <section class="card"><div class="champ-detail-top"><img loading="lazy" decoding="async" src="${CHAMP_BIG_IMAGES[k]||CHAMP_IMGS[k]||CHAMP_HOME_IMAGES[k]||''}" alt="${a.ar}"><div><span class="tag">برنامج تعليمي مستوحى</span><h2 style="margin:6px 0">${a.ar}</h2><p class="note">${a.sub}</p></div></div>
  <p class="champ-note">ده نموذج تقسيمة تدريبية للتعلّم مستوحى من أسلوب لاعب كمال الأجسام، مش جدول اللاعب الرسمي أو تأكيد لروتينه الشخصي. اختار الأوزان اللي تقدر تتحكم فيها، وسيب تكرارات احتياطية، واطلب إشراف مدرب مؤهل.</p></section>
  <div class="card"><h2>📅 تقسيمة الأسبوع</h2>${a.days.map((d,i)=>`<section class="champ-day"><h3>${d[0]}</h3>${d[1].length?d[1].map(x=>`<button class="champ-ex champ-ex-link" onclick="champGoExercise(${JSON.stringify(x[0]).replace(/"/g,'&quot;')},${JSON.stringify(a.muscle).replace(/"/g,'&quot;')})"><span>💪 ${x[0]}</span><small>${x[1]} <b>‹</b></small></button>`).join(''):'<p class="note" style="margin:0">استشفاء ونوم وحركة خفيفة حسب راحتك.</p>'}</section>`).join('')}</div>`}
 function championsHtml(){
