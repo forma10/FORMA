@@ -237,18 +237,89 @@
   var LBL = { on: 'شغال', exp: 'خلص', sus: 'موقوف', none: 'مفيش بيانات' };
   var CLR = { on: '#22c55e', exp: '#fb923c', sus: '#f87171', none: '#94a3b8' };
 
+  function style() {
+    if (document.getElementById('pcls')) return;
+    var s = document.createElement('style');
+    s.id = 'pcls';
+    s.textContent =
+      '.panel .pcl-h{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}' +
+      '.panel .pcl-h .pcl-n{flex:1;min-width:0;margin-bottom:7px}' +
+      '.panel .pck{flex:0 0 auto;display:flex;align-items:center;padding:0 0 2px 4px;cursor:pointer}' +
+      '.panel .pck input{width:22px;height:22px;margin:0;accent-color:#e11d2e;cursor:pointer}' +
+      '.panel .pwrap{width:100%;max-width:680px;margin:0 auto;display:flex;flex-direction:column;align-items:stretch}' +
+      '.panel .pwrap .card{width:100%;max-width:100%;margin:0 0 12px}' +
+      '.panel .pstick{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:8px;padding:8px;margin:0 0 10px;border:1px solid #33334a;border-radius:14px;background:rgba(10,11,20,.93);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 10px 24px #000a}' +
+      '.panel .pstick .pbtn{flex:0 0 auto;padding:10px 12px;white-space:nowrap}' +
+      '.panel .pstick .pbtn.del{flex:1 1 auto;min-width:0}' +
+      '.panel .pbtn.del{border-color:#7f1d1d;background:#2a0b0b;color:#fca5a5}' +
+      '.panel .pbtn.del[disabled]{opacity:.4;cursor:default}' +
+      '.panel .pcl.sel{border-color:#e11d2e!important;background:#1a0a0e!important}' +
+      '.panel .pdl{max-height:170px;overflow:auto;margin:10px 0;border:1px solid #26263a;border-radius:12px;padding:7px 10px;background:#0b0b12;font-size:12.5px;color:#e6e6f0;text-align:left}' +
+      '.panel .pdl div{padding:3px 0;border-bottom:1px solid #1d1d2b;word-break:break-word}' +
+      '.panel .pdl div:last-child{border-bottom:0}';
+    document.head.appendChild(s);
+  }
+
+  var SEL = {}, NAMES = {};
+  function selIds() { var a = [], u; for (u in SEL) if (SEL[u]) a.push(u); return a; }
+  function pick() {
+    SEL = {};
+    var boxes = document.querySelectorAll('.panel input.pdel'), i;
+    for (i = 0; i < boxes.length; i++) {
+      if (boxes[i].checked) SEL[boxes[i].getAttribute('data-u')] = 1;
+      var row = boxes[i].parentNode;
+      while (row && row.className && row.className.indexOf('pcl') < 0) row = row.parentNode;
+      if (row) { if (boxes[i].checked) row.classList.add('sel'); else row.classList.remove('sel'); }
+    }
+    var n = selIds().length;
+    var b = document.getElementById('pdelBtn');
+    if (b) { b.disabled = !n; b.textContent = n ? '🗑 احذف (' + n + ')' : '🗑 احذف المحددين'; }
+  }
+
+  function stamp(x) {
+    if (!x) return 0;
+    var n = (typeof x === 'number') ? x : Date.parse(x);
+    if (!n || isNaN(n)) n = +x;
+    if (!n || isNaN(n)) return 0;
+    if (n < 1e11) n = n * 1000;
+    return n;
+  }
+  function ago(x) {
+    var t = stamp(x);
+    if (!t) return '';
+    var m = Math.floor((Date.now() - t) / 60000);
+    if (m < 0) m = 0;
+    if (m < 3) return 'متصل دلوقتي';
+    if (m < 60) return 'من ' + m + ' دقيقة';
+    var h = Math.floor(m / 60);
+    if (h < 24) return 'من ' + h + ' ساعة';
+    var d = Math.floor(h / 24);
+    if (d === 1) return 'امبارح';
+    if (d < 30) return 'من ' + d + ' يوم';
+    return fmt(t);
+  }
+
   function render(d) {
+    style();
+    SEL = {};
     var cs = d.clients || [], list = '', i;
+    NAMES = {};
     for (i = 0; i < cs.length; i++) {
       var c = cs[i];
+      NAMES[c.uid] = c.user || '';
       var btn = c.state === 'none' ? '' :
         (c.state === 'sus'
           ? '<button class="pbtn on" onclick="FORMA_SUBS.susp(\'' + esc(c.uid) + '\',0)">▶️ رجّعه</button>'
           : '<button class="pbtn off" onclick="FORMA_SUBS.susp(\'' + esc(c.uid) + '\',1)">⛔ وقفه</button>');
+      var seen = ago(c.lastSeen);
       list += '<div class="pcl">' +
+        '<div class="pcl-h">' +
         '<div class="pcl-n">' + esc(c.user || '—') + '</div>' +
+        '<label class="pck"><input type="checkbox" class="pdel" data-u="' + esc(c.uid) + '" onchange="FORMA_SUBS.pick()"></label>' +
+        '</div>' +
         '<div class="pcl-d"><span>ينتهي في: <b>' + fmt(c.end) + '</b></span>' +
-        '<span>فاضل: <b>' + leftTxt(c.days) + '</b></span></div>' +
+        '<span>فاضل: <b>' + leftTxt(c.days) + '</b></span>' +
+        (seen ? '<span>آخر ظهور: <b>' + esc(seen) + '</b></span>' : '') + '</div>' +
         '<div class="pcl-s"><b style="color:' + (CLR[c.state] || '#94a3b8') + '">' + (LBL[c.state] || '—') + '</b>' + btn + '</div></div>';
     }
     if (!list) list = '<p class="pempty">لسه مفيش عملاء متسجلين</p>';
@@ -261,14 +332,59 @@
     for (i = 0; i < ST.length; i++) {
       cells += '<div><b style="color:' + ST[i][2] + '">' + (d[ST[i][0]] || 0) + '</b><span>' + ST[i][1] + '</span></div>';
     }
-    gset('<div class="card">' +
+    var bar = '<div class="pstick">' +
+      '<button class="pbtn" onclick="FORMA_SUBS.back()">↩︎ رجوع</button>' +
+      (cs.length ? '<button class="pbtn del" id="pdelBtn" disabled onclick="FORMA_SUBS.askDel()">🗑 احذف المحددين</button>' : '') +
+      '<button class="pbtn" onclick="FORMA_SUBS.reload()" title="تحديث الأرقام">🔄</button></div>';
+    gset('<div class="pwrap">' + bar +
+      '<div class="card">' +
       '<h2 style="text-align:center;margin:0 0 3px">📊 اشتراكات العملاء</h2>' +
       '<p class="note" style="text-align:center;margin:0">آخر تحديث ' + upd.getHours() + ':' + ('0' + upd.getMinutes()).slice(-2) +
       ' · إجمالي العملاء ' + (d.totalClients || 0) + '</p>' +
       '<div class="pst">' + cells + '</div>' +
       list +
-      '<button class="btn" onclick="FORMA_SUBS.reload()">🔄 تحديث الأرقام</button>' +
-      '<button class="btn s" onclick="FORMA_SUBS.back()">رجوع</button></div>', 1);
+      '</div></div>', 1);
+  }
+
+  function askDel() {
+    var ids = selIds();
+    if (!ids.length) { load(); return; }
+    var rows = '', i, nm;
+    for (i = 0; i < ids.length; i++) { nm = NAMES[ids[i]] || ''; rows += '<div>' + esc(nm || ids[i]) + '</div>'; }
+    gset('<div class="card" style="max-width:460px;margin:auto"><h2 style="text-align:center">🗑 حذف حسابات</h2>' +
+      '<p class="note" style="text-align:center">هتحذف <b style="color:#fff">' + ids.length + '</b> حساب نهائي:</p>' +
+      '<div class="pdl">' + rows + '</div>' +
+      '<p class="note" style="text-align:center;color:#fca5a5">الحذف نهائي. البيانات والمزامنة بتاعتهم بتتشال ومش هينفع ترجعهم.</p>' +
+      '<button class="btn" style="background:linear-gradient(100deg,#e11d2e,#8b0f1c)!important;border-color:#ffffff40!important" onclick="FORMA_SUBS.doDel()">🗑 احذف نهائي</button>' +
+      '<button class="btn s" onclick="FORMA_SUBS.cancelDel()">إلغاء</button></div>');
+  }
+
+  function cancelDel() { load(); }
+
+  function doDel() {
+    var k = admKey();
+    if (!k) { askKey(); return; }
+    var ids = selIds();
+    if (!ids.length) { load(); return; }
+    var n = ids.length;
+    gset('<div class="card" style="text-align:center;max-width:420px;margin:auto"><h2>🗑 بحذف ' + n + ' حساب…</h2><p class="note">استنى شوية…</p></div>');
+    get({ op: 'del', k: k, u: ids.join(',') }, function (d) {
+      if (d && d.ok) {
+        SEL = {};
+        gset('<div class="card" style="text-align:center;max-width:420px;margin:auto"><h2>✅ اتحذف ' + (d.n || n) + ' حساب</h2><p class="note">بحدث اللستة…</p></div>');
+        setTimeout(load, 1300);
+      } else {
+        gset('<div class="card" style="text-align:center;max-width:420px;margin:auto"><h2>❌ الحذف متمّش</h2>' +
+          '<p class="note">السيرفر رفض الطلب. جرب تاني، ولو فضل كده قولي.</p>' +
+          '<button class="btn" onclick="FORMA_SUBS.reload()">🔄 جرب تاني</button>' +
+          '<button class="btn s" onclick="FORMA_SUBS.back()">رجوع</button></div>');
+      }
+    }, function () {
+      gset('<div class="card" style="text-align:center;max-width:420px;margin:auto"><h2>❌ مفيش اتصال</h2>' +
+        '<p class="note">الحذف متمّش. جرب تاني.</p>' +
+        '<button class="btn" onclick="FORMA_SUBS.reload()">🔄 جرب تاني</button>' +
+        '<button class="btn s" onclick="FORMA_SUBS.back()">رجوع</button></div>');
+    }, 20000);
   }
 
   function susp(id, on) {
@@ -287,6 +403,7 @@
   window.FORMA_SUBS = {
     gate: gate, blocked: blocked, suspended: suspended, check: check,
     dash: dash, reload: load, keyGo: keyGo, susp: susp, back: back,
+    pick: pick, askDel: askDel, doDel: doDel, cancelDel: cancelDel,
     support: function () { try { if (window.support) support(); } catch (e) {} },
     logout: function () { try { if (window.logout) logout(); } catch (e) { location.reload(); } }
   };
