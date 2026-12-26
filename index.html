@@ -546,7 +546,7 @@ nav#nav button.on span{color:#fff!important;filter:none!important}
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('sw2.js?v=mono5-2026-12-26').catch(function () {});
+    navigator.serviceWorker.register('sw2.js?v=mono10-2026-12-26').catch(function () {});
   });
   window.addEventListener('load', function () {
     setTimeout(function () {
@@ -1784,10 +1784,6 @@ html body .champ-detail-top,
 html body #v .champ-detail-top,
 html body #sh .champ-detail-top,
 html body #gate .champ-detail-top,
-html body .champ-note,
-html body #v .champ-note,
-html body #sh .champ-note,
-html body #gate .champ-note,
 html body .food-item,
 html body #v .food-item,
 html body #sh .food-item,
@@ -1913,5 +1909,29 @@ html body #gate .nf-q span{
 }
 /* شاشة الوجبات: بدون إطار على الكارت الكبير اللي شايل كل الوجبات */
 html body .nutrition-meals,html body #v .nutrition-meals,html body #sh .nutrition-meals{border:0 !important;}
+</style>
+<style id="champsmall">
+/* ===== صورة البطل الصغيرة في كارت البرنامج: البوستر كامل بخلفيته من غير قص ===== */
+html body .champ-detail-top>img{
+  object-fit:contain!important;
+  background:#000!important;
+  border-radius:16px!important;
+}
+</style>
+<style id="tileemoji">
+/* ===== بلاطات الرئيسية: إيموجي ملوّن بدل الأيقونة الرمادية ===== */
+html body .home-launch .ti{display:none!important}
+html body .home-launch button>span{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji","EmojiOne Color",sans-serif!important;
+  font-size:22px!important;line-height:1!important;
+  filter:none!important;-webkit-filter:none!important;
+}
+html body .home-launch button[onclick*="go('inbody')"]>span::before{content:"\1F4CF"}
+html body .home-launch button[onclick*="go('food')"]>span::before{content:"\1F34E"}
+html body .home-launch button[onclick*="go('wk')"]>span::before{content:"\1F3CB\FE0F"}
+html body .home-launch button[onclick*="go('progress')"]>span::before{content:"\1F4C8"}
+html body .home-launch button[onclick*="go('lab')"]>span::before{content:"\1F37D\FE0F"}
+html body .home-launch button[onclick*="go('foods')"]>span::before{content:"\1F4D6"}
 </style>
 </body></html>
