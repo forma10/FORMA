@@ -2955,3 +2955,25 @@ applyLg();nav();
 })();
 
 /* labPrime moved to on-demand (runs when a photo is analysed) */
+
+/* ===== تحميل مسبق هادئ لصور الأقسام (بعد ما الموقع يخلص تحميل) =====
+   بيمشي في وقت الفراغ، ٣ صور كل مرة، وبسقف حجم، وبيسيب الاتصال البطيء وحفظ البيانات. */
+(function(){
+  try{
+    var c=navigator.connection||{};
+    if(c.saveData) return;
+    if(/(^|-)2g$/.test(c.effectiveType||'')) return;
+    var list=[];
+    function add(m){ try{ if(!m)return; for(var k in m){ var v=m[k]; if(typeof v==='string'&&v.slice(0,4)==='img/') list.push(v); } }catch(e){} }
+    try{add(ICO)}catch(e){} try{add(NAVIC)}catch(e){} try{add(MIMG)}catch(e){} try{add(EIMG)}catch(e){}
+    list=list.filter(function(v,i){ return list.indexOf(v)===i; });
+    var BUDGET=350*1024, used=0, i=0;
+    var ric=window.requestIdleCallback||function(f){ return setTimeout(function(){ f({timeRemaining:function(){return 8}}) },1500); };
+    function step(){
+      var n=0;
+      while(i<list.length && n<3 && used<BUDGET){ var src=list[i++]; var im=new Image(); im.decoding='async'; im.src=src; used+=12000; n++; }
+      if(i<list.length && used<BUDGET) ric(step,{timeout:4000});
+    }
+    window.addEventListener('load',function(){ setTimeout(function(){ ric(step,{timeout:4000}); },1500); });
+  }catch(e){}
+})();
