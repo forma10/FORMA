@@ -490,6 +490,7 @@ nav#nav button.on span{color:#fff!important;filter:none!important}
 @media(min-width:700px){#v .home-champions-grid button{min-height:200px!important}}
 </style>
 
+<link rel="preload" as="image" href="img/hero-logo.webp" fetchpriority="high">
 </head><body>
 <div class="hero"><button class="gear" onclick="settings()" aria-label="settings"><img class="gi" src="img/nav-gear.svg" alt=""></button><img class="hb" alt="FORMA" src="img/header-logo.png"><p id="tg" style="display:none"></p></div><div class="bar"></div>
 <main id="v"></main>
@@ -546,7 +547,7 @@ nav#nav button.on span{color:#fff!important;filter:none!important}
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('sw2.js?v=mono16-2026-12-26').catch(function () {});
+    navigator.serviceWorker.register('sw2.js?v=mono17-2026-12-26').catch(function () {});
   });
   window.addEventListener('load', function () {
     setTimeout(function () {
@@ -1512,12 +1513,12 @@ img[src$="ei-hands-plate.svg"]{width:19px;height:19px;min-width:19px;min-height:
 #v .champ-grid,.champ-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;column-gap:10px!important;row-gap:12px!important}
 #v .champ-card,.champ-card{aspect-ratio:4/5!important;height:auto!important;min-height:0!important;padding:0!important;overflow:hidden!important;border-radius:16px!important}
 #v .champ-card img,.champ-card img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-height:none!important;object-fit:cover!important;object-position:center top!important;filter:none!important;border-radius:0!important}
-#v .champ-card.champ-0 img{content:url(img/champ-card-ronnie.jpg)!important;object-position:50% top!important}
-#v .champ-card.champ-1 img{content:url(img/champ-card-cbum.jpg)!important;object-position:50% top!important}
-#v .champ-card.champ-2 img{content:url(img/champ-card-ramy.jpg)!important;object-position:46% top!important}
-#v .champ-card.champ-3 img{content:url(img/champ-card-sam.jpg)!important;object-position:52% top!important}
-#v .champ-card.champ-4 img{content:url(img/champ-card-arnold.jpg)!important;object-position:48% top!important}
-#v .champ-card.champ-5 img{content:url(img/champ-card-mentzer.jpg)!important;object-position:46% top!important}
+#v .champ-card.champ-0 img{content:url(img/champ-card-ronnie.webp)!important;object-position:50% top!important}
+#v .champ-card.champ-1 img{content:url(img/champ-card-cbum.webp)!important;object-position:50% top!important}
+#v .champ-card.champ-2 img{content:url(img/champ-card-ramy.webp)!important;object-position:46% top!important}
+#v .champ-card.champ-3 img{content:url(img/champ-card-sam.webp)!important;object-position:52% top!important}
+#v .champ-card.champ-4 img{content:url(img/champ-card-arnold.webp)!important;object-position:48% top!important}
+#v .champ-card.champ-5 img{content:url(img/champ-card-mentzer.webp)!important;object-position:46% top!important}
 #v .champ-card:before,.champ-card:before{background:linear-gradient(0deg,#070707fa 0 15%,rgba(7,7,7,.93) 29%,rgba(7,7,7,.58) 44%,rgba(7,7,7,.12) 58%,rgba(7,7,7,0) 70%)!important}
 #v .champ-info,.champ-info{padding:0 8px 9px!important}
 #v .champ-info h3,.champ-info h3{font-size:14px!important;line-height:1.15!important;min-height:0!important;display:block!important;text-align:center!important;margin:0 0 2px!important}
@@ -1528,12 +1529,12 @@ img[src$="ei-hands-plate.svg"]{width:19px;height:19px;min-width:19px;min-height:
 #v .champ-grid,.champ-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;column-gap:5px!important;row-gap:10px!important;margin:0 -5px!important}
 #v .champ-card,.champ-card{aspect-ratio:0.72/1!important;height:auto!important;min-height:0!important;padding:0!important;overflow:hidden!important;border-radius:13px!important}
 #v .champ-card img,.champ-card img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-height:none!important;object-fit:cover!important;object-position:center top!important;filter:none!important;border-radius:0!important}
-#v .champ-card.champ-0 img{content:url(img/champ-card-ronnie.jpg)!important;object-position:50% top!important}
-#v .champ-card.champ-1 img{content:url(img/champ-card-cbum.jpg)!important;object-position:50% top!important}
-#v .champ-card.champ-2 img{content:url(img/champ-card-ramy.jpg)!important;object-position:47% top!important}
-#v .champ-card.champ-3 img{content:url(img/champ-card-sam.jpg)!important;object-position:52% top!important}
-#v .champ-card.champ-4 img{content:url(img/champ-card-arnold.jpg)!important;object-position:49% top!important}
-#v .champ-card.champ-5 img{content:url(img/champ-card-mentzer.jpg)!important;object-position:47% top!important}
+#v .champ-card.champ-0 img{content:url(img/champ-card-ronnie.webp)!important;object-position:50% top!important}
+#v .champ-card.champ-1 img{content:url(img/champ-card-cbum.webp)!important;object-position:50% top!important}
+#v .champ-card.champ-2 img{content:url(img/champ-card-ramy.webp)!important;object-position:47% top!important}
+#v .champ-card.champ-3 img{content:url(img/champ-card-sam.webp)!important;object-position:52% top!important}
+#v .champ-card.champ-4 img{content:url(img/champ-card-arnold.webp)!important;object-position:49% top!important}
+#v .champ-card.champ-5 img{content:url(img/champ-card-mentzer.webp)!important;object-position:47% top!important}
 #v .champ-card:before,.champ-card:before{background:linear-gradient(0deg,#070707fa 0 20%,rgba(7,7,7,.94) 32%,rgba(7,7,7,.6) 46%,rgba(7,7,7,.14) 60%,rgba(7,7,7,0) 72%)!important}
 #v .champ-info,.champ-info{padding:0 6px 7px!important}
 #v .champ-info h3,.champ-info h3{font-size:11.5px!important;line-height:1.15!important;min-height:0!important;display:block!important;text-align:center!important;margin:0 0 1px!important}
