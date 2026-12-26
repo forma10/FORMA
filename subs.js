@@ -6,7 +6,7 @@
   var SALT = 'forma-sync-2026';
   var ADM = 'forma_adm_k';
   var st = { v: null, at: 0, u: '' };
-  var lastBeat = 0, lastSig = '', lastSub = 0, gone = 0, susShown = 0, lastAuth = '';
+  var lastBeat = 0, lastSig = '', lastSub = 0, gone = 0, susShown = 0, lastAuth = '', GONE = 0, goneShown = 0;
 
   function hx(s) {
     var h1 = 0x9e3779b9, h2 = 0x85ebca6b;
@@ -62,14 +62,14 @@
   }
 
   /* ============ حالة الاشتراك من الشيت ============ */
-  function blocked() { return st.v === 'off' && st.u && st.u === authUser(); }
+  function blocked() { return (st.v === 'off' || st.v === 'gone') && st.u && st.u === authUser(); }
 
   function check(force, cb) {
     var u = authUser();
     if (!u) { if (cb) cb(null); return; }
     if (!force && st.u === u && st.v !== null && Date.now() - st.at < 120000) { if (cb) cb(st.v); return; }
     get({ op: 'stat', t: TOKEN, u: uid(u) }, function (d) {
-      var v = d && d.ok ? (d.st === 'off' ? 'off' : 'on') : null;
+      var v = d && d.ok ? (d.st === 'off' ? 'off' : (d.st === 'gone' ? 'gone' : 'on')) : null;
       if (v) st = { v: v, at: Date.now(), u: u };
       if (cb) cb(v);
     }, function () { if (cb) cb(null); }, 6000);
@@ -95,6 +95,7 @@
   }
 
   function suspended() {
+    if (st.v === 'gone') { kickGone(); return; }
     susShown = 1;
     hideSp();
     var g = document.getElementById('gate');
@@ -108,9 +109,43 @@
       '<button class="btn" onclick="FORMA_SUBS.support()">📨 كلم المطور</button></div>';
   }
 
+  /* ============ حساب اتحذف خلاص ============ */
+  function wipeAll(u) {
+    var ks = ['forma_auth', 'forma', 'forma_progress', 'forma_meal_diary', 'forma_water', 'forma_workout_log',
+      'forma_meal_ticks', 'forma_meal_times', 'forma_nf_sw'];
+    if (u) { ks.push('forma_sub_' + u); ks.push('forma_st_' + u); }
+    for (var i = 0; i < ks.length; i++) { try { localStorage.removeItem(ks[i]); } catch (e) {} }
+    try { sessionStorage.removeItem('forma_pid'); } catch (e) {}
+  }
+
+  function kickGone() {
+    if (!GONE) {
+      GONE = 1;
+      wipeAll(authUser());
+    }
+    goneShown = 1;
+    susShown = 1;
+    hideSp();
+    var g = document.getElementById('gate');
+    if (!g) { g = document.createElement('div'); g.id = 'gate'; document.body.appendChild(g); }
+    try { g.className = ''; } catch (e) {}
+    g.style.display = 'flex';
+    g.innerHTML = '<div class="card" style="text-align:center;max-width:460px;margin:auto">' +
+      '<div style="font-size:54px">🗑</div>' +
+      '<h2>الحساب ده اتحذف</h2>' +
+      '<p>الحساب بتاعك اتحذف خلاص ومبقاش موجود على فورمة.</p>' +
+      '<p class="note">تقدر تعمل حساب جديد من الأول — اسم جديد وباسورد جديد.</p>' +
+      '<button class="btn" onclick="FORMA_SUBS.newAcct()">🆕 اعمل حساب جديد</button></div>';
+  }
+
+  function newAcct() {
+    try { if (window.logout) { logout(); return; } } catch (e) {}
+    location.reload();
+  }
+
   /* ============ الحضور والزوار ============ */
   function beat(visit) {
-    if (devOn()) return;
+    if (GONE || devOn()) return;
     var d = device();
     if (!d) return;
     var u = authUser();
@@ -139,6 +174,7 @@
   }
 
   function pushSub() {
+    if (GONE) return;
     var u = authUser();
     if (!u) return;
     var r = jp(ls('forma_sub_' + u) || 'null');
@@ -154,6 +190,7 @@
   }
 
   function tick() {
+    if (GONE) return;
     if (blocked()) { suspended(); return; }
     if (document.visibilityState !== 'visible') return;
     if (Date.now() - lastBeat < 40000) return;
@@ -533,17 +570,18 @@
     gate: gate, blocked: blocked, suspended: suspended, check: check,
     dash: dash, reload: load, keyGo: keyGo, susp: susp, back: back,
     pick: pick, askDel: askDel, doDel: doDel, cancelDel: cancelDel,
-    client: client, askDel1: askDel1,
+    client: client, askDel1: askDel1, newAcct: newAcct,
     support: function () { try { if (window.support) support(); } catch (e) {} },
     logout: function () { try { if (window.logout) logout(); } catch (e) { location.reload(); } }
   };
   window.subDash = dash;
 
   function watchSusp() {
+    if (GONE) return;
     var u = authUser();
     if (u && u !== lastAuth) {
       lastAuth = u;
-      check(true, function (v) { if (v === 'off') suspended(); });
+      check(true, function (v) { if (v === 'off' || v === 'gone') suspended(); });
       return;
     }
     if (!u) lastAuth = '';
@@ -571,7 +609,7 @@
     setInterval(watchSusp, 1000);
     setInterval(function () {
       if (!susShown) return;
-      check(true, function (v) { if (v && v !== 'off') { susShown = 0; location.reload(); } });
+      check(true, function (v) { if (v && v !== 'off' && v !== 'gone') { susShown = 0; location.reload(); } });
     }, 60000);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
