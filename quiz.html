@@ -782,6 +782,7 @@ function startWithIntro(){
 function beginRound(){
   if(!introTid)return;
   clearTimeout(introTid); introTid=null;
+  sfxApplause();
   const iv=document.getElementById("introOv");
   iv.classList.add("out");
   setTimeout(()=>{iv.classList.remove("on","out");},430);
