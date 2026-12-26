@@ -1556,7 +1556,7 @@ function splash(done){
   if(window.formaSplashDone){window.formaSplashDone(done);return}
   try{done()}catch(e){}
 }
-function hideSp(){const s=$('#sp');s.classList.add('out');setTimeout(()=>{s.style.display='none'},500)}
+function hideSp(){if(window.__spHide){window.__spHide();return}const s=$('#sp');s.classList.add('out');setTimeout(()=>{s.style.display='none'},500)}
 function onboard(cur){onb=true;const s=$('#sp');s.style.display='flex';s.classList.remove('out');s.classList.remove('spl');s.innerHTML=`<div class=sp-in><div style="width:min(55vw,220px)">${logo()}</div><div class="card ob"><h2>${t('intro')}</h2><p class=note>${t('intro2')}</p>${lgSel()}${form(cur||{})}<button class=btn onclick="save(1)">${t('calc')}</button><p class=note style="margin-top:10px">${t('disc')}</p></div></div>`}
 
 /* ===== الفورم والإعدادات ===== */
