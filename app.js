@@ -2850,7 +2850,7 @@ const CHAMP_DATA={
  ]}
 };
 const CHAMP_IMGS={'cbum':'img/e0ea22ec97.webp', 'ronnie':'img/c2d0482c05.webp', 'sam':'img/98885b3a42.webp', 'ramy':'img/44f2a99ce7.webp','arnold':'img/0199d48f0a.webp','mentzer':'img/21304f1637.webp',}
-const CHAMP_BIG_IMAGES={'cbum':'img/champ-big-cbum.jpg','ronnie':'img/champ-big-ronnie.jpg','sam':'img/champ-big-sam.jpg','ramy':'img/champ-big-ramy.jpg','arnold':'img/champ-big-arnold.jpg','mentzer':'img/champ-big-mentzer.jpg',};
+const CHAMP_BIG_IMAGES={'cbum':'img/champ-card-cbum.jpg','ronnie':'img/champ-card-ronnie.jpg','sam':'img/champ-card-sam.jpg','ramy':'img/champ-card-ramy.jpg','arnold':'img/champ-card-arnold.jpg','mentzer':'img/champ-card-mentzer.jpg',};
 let champSelected='';
 function champOpen(k){champSelected=k;tab='champions';nav();render();scrollTo(0,0)}
 function champBack(){champSelected='';render();scrollTo(0,0)}
