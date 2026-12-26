@@ -546,7 +546,7 @@ nav#nav button.on span{color:#fff!important;filter:none!important}
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('sw2.js?v=mono15-2026-12-26').catch(function () {});
+    navigator.serviceWorker.register('sw2.js?v=mono16-2026-12-26').catch(function () {});
   });
   window.addEventListener('load', function () {
     setTimeout(function () {
@@ -1663,6 +1663,8 @@ img.ei{min-width:13px!important;min-height:13px!important;vertical-align:-.16em!
  function sheet(){
   var sh=document.getElementById('sh');
   if(!sh) return;
+  /* لو الشيت مقفول، اشيل fullsheet وسيبها مقفولة — وإلا الشيت يرجع يظهر لوحده */
+  if(!sh.classList.contains('show')){ sh.classList.remove('fullsheet'); return; }
   var t=(sh.innerText||'');
   if(/الإعدادات/.test(t)&&t.length>40) sh.classList.add('fullsheet');
   else sh.classList.remove('fullsheet');
