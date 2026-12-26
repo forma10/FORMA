@@ -1233,7 +1233,7 @@ const MAPK={
 'أرجل':'squat,squat,squat,legpress,hack,legext,legcurl,legcurl,rdl,lunge,bulg,stepup,squat,deadlift,hipthrust,glutekick,abd,abd,calf,calf',
 'بطن':'crunch,legraise,legraise,plank,plank,crunch,rtwist,abwheel,mclimb,crunch',
 'كارديو':'run,run,cycle,cycle,rope,stair,rowmach,hiit',
-'ساعد':'wrist,wrist,farmer,hgrip'};
+'ساعد':'wrist,farmer,hgrip'};
 {const idx={};EX.forEach(e=>{(idx[e.g]=idx[e.g]||[]).push(e)});for(const g in MAPK)MAPK[g].split(',').forEach((k,i)=>{idx[g][i].k=k})}
 function exinfo(x){const d=TP[x.k];if(!d)return '';const[m,h,mi]=d[LG=='en'?1:0].split('~');const st=x.g=='كارديو'?t('s_card'):x.g=='بطن'?t('s_abs'):t('s_'+(P?P.lv:'beg'));return `<div class=ai><p><b>🎯 ${t('tm')}:</b> ${m}</p><p><b>📋 ${t('how')}:</b> ${h}</p><p><b>⚠️ ${t('mis')}:</b></p><ul style="margin:4px 0 8px;padding-inline-start:20px">${mi.split('|').map(z=>`<li>${z}</li>`).join('')}</ul><p><b>🔢 ${t('setsl')}:</b> ${st}</p></div>`}
 
