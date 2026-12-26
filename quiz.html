@@ -541,10 +541,7 @@ function unlockAudio(){ loadApl();
   const c=ac(); if(!c)return;
   try{const b=c.createBuffer(1,1,22050),src=c.createBufferSource();
     src.buffer=b;src.connect(c.destination);src.start(0);}catch(e){}
-  try{const p=aplEl.play();
-    if(p&&p.then){p.then(()=>{try{aplEl.pause();aplEl.currentTime=0;}catch(e){}}).catch(()=>{});}
-    else{try{aplEl.pause();aplEl.currentTime=0;}catch(e){}}
-  }catch(e){}
+  /* ملحوظة: شيلنا play/pause هنا — كان بيطلّع جزء من التصقيف عند أول ضغطة */
 }
 
 /* ---------- question bank ---------- */

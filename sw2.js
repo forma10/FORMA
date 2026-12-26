@@ -3,7 +3,7 @@
    1) مفيش تحميل مسبق لـ163 صورة (2.37 ميجا) في الخلفية — الصور بتتحفظ أول ما تظهر.
    2) التنقل بقى يفتح من الكاش فوراً ويحدّث في الخلفية (بدل ما يستنى الشبكة 3 ثواني).
    3) مفيش أي إعادة تحميل للصفحة. */
-const VERSION="forma-mono-2026-12-26-21";
+const VERSION="forma-mono-2026-12-26-22";
 const PRECACHE="forma-precache-"+VERSION;
 const RUNTIME="forma-runtime-"+VERSION;
 const CORE=["./","./index.html","./manifest.json","./config.json","./plans.json","./favicon-32.png","./icon-192.png","./account.js?v=sub3-2026-12-23","./app.js?v=mono-2026-12-26","./sync.js?v=sync5-2026-12-25","./subs.js?v=sub4-2026-12-25","./install.js?v=mono-2026-12-26","./img/splash-logo.png","./img/header-logo.png"];
@@ -66,6 +66,8 @@ self.addEventListener("fetch",function(event){
     if(/(^|\.)fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)){event.respondWith(cacheFirst(request))}
     return;
   }
+  /* quiz.html: دايماً من الشبكة عشان التحديثات توصل من أول فتحة (الكاش fallback أوفلاين) */
+  if(/(^|\/)quiz\.html$/.test(url.pathname)){event.respondWith(networkFirst(request,"./quiz.html"));return}
   if(request.mode==="navigate"){
     const fb=/\/quiz\.html$/.test(url.pathname)?"./quiz.html":"./index.html";
     event.respondWith(cacheFirstNav(request,fb));
