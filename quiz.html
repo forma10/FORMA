@@ -464,7 +464,7 @@ const nf=n=>n.toLocaleString("en-US");
 const rnd=n=>Math.floor(Math.random()*n);
 
 const S={lastTick:0,step:0,q:null,used:new Set(),seen:seenLoad(),locked:true,playing:false,tid:null,tLeft:TIME*1000,tMark:0,
-  ll:{audience:1,fifty:1,swap:1,remove:2},mute:localStorage.getItem("forma_quiz_mute")==="1"};
+  ll:{audience:1,fifty:1,swap:1,remove:2},pick:0,pickSel:[],mute:localStorage.getItem("forma_quiz_mute")==="1"};
 
 /* ---------- sound ---------- */
 let AC=null;
@@ -588,7 +588,7 @@ function render(){
   els.qtext.textContent=q.q;
   els.qbar.classList.remove("flash"); void els.qbar.offsetWidth; els.qbar.classList.add("flash");
   $$(".ans").forEach((b,i)=>{
-    b.className="ans";
+    b.className="ans"; b.style.outline="";
     b.querySelector(".tx").textContent=q.opts[i].t;
     b.querySelector(".mark").textContent="";
     b.querySelector(".pct").textContent="";
@@ -612,9 +612,41 @@ function paintLL(){
 function useLL(k){
   if(S.locked||!S.playing||S.paused||S.ll[k]<=0)return;
   if(k==="audience"){audience();}
-  else if(k==="fifty"||k==="remove"){cut(k==="fifty"?1:1);}
+  else if(k==="fifty"){cut();}
+  else if(k==="remove"){startPick(); return;}
   else if(k==="swap"){swapQ();}
   S.ll[k]--; paintLL(); sfx.click();
+}
+/* إلغاء إجابتين: اللاعب هو اللي يختار الإجابتين اللي تتشال */
+function startPick(){
+  if(S.pick>0){ cancelPick(); return; }
+  S.pick=2; S.pickSel=[];
+  els.status.className="status on";
+  els.status.innerHTML="اختار إجابتين تشيلهم";
+  $$(".ans").forEach(function(b){ if(!b.classList.contains("gone")) b.classList.add("pickable"); });
+  sfx.click();
+}
+function cancelPick(){
+  S.pick=0; S.pickSel=[];
+  $$(".ans").forEach(function(b){ b.classList.remove("pickable"); b.classList.remove("sel"); b.style.outline=""; });
+  els.status.className="status"; els.status.innerHTML="";
+}
+function pickAns(i){
+  const b=els.answers.children[i];
+  if(!b||b.classList.contains("gone"))return;
+  const at=S.pickSel.indexOf(i);
+  if(at>=0){ S.pickSel.splice(at,1); b.classList.remove("sel"); b.style.outline=""; sfx.click(); return; }
+  if(S.pickSel.length>=2)return;
+  S.pickSel.push(i); b.classList.add("sel"); b.style.outline="2px solid #fff"; b.style.outlineOffset="-2px";
+  sfx.click();
+  if(S.pickSel.length===2){
+    const picks=S.pickSel.slice();
+    S.pick=0; S.pickSel=[];
+    $$(".ans").forEach(function(x){ x.classList.remove("pickable"); x.classList.remove("sel"); x.style.outline=""; });
+    picks.forEach(function(j){ els.answers.children[j].classList.add("gone"); });
+    S.ll.remove=Math.max(0,S.ll.remove-1); paintLL();
+    els.status.className="status"; els.status.innerHTML="";
+  }
 }
 function cut(){
   const free=[0,1,2,3].filter(i=>!S.q.opts[i].ok&&!els.answers.children[i].classList.contains("gone"));
@@ -688,7 +720,7 @@ function timeUp(){
 
 /* ---------- answers ---------- */
 function reveal(chosen,ok){
-  S.locked=true; stopTimer(); els.timer.classList.add("done");
+  S.locked=true; S.pick=0; S.pickSel=[]; stopTimer(); els.timer.classList.add("done");
   $$(".ans").forEach((b,i)=>{
     if(i===ok){b.classList.add("correct");b.querySelector(".mark").textContent="✓";}
     else if(i===chosen){b.classList.add("wrong");b.querySelector(".mark").textContent="✕";}
@@ -698,6 +730,7 @@ function reveal(chosen,ok){
 }
 function answer(i){
   if(S.locked||!S.playing||S.paused)return;
+  if(S.pick>0){ pickAns(i); return; }
   const b=els.answers.children[i];
   if(b.classList.contains("gone")||b.classList.contains("dim"))return;
   const ok=S.q.opts.findIndex(o=>o.ok);
@@ -796,7 +829,7 @@ function reset(){
   S.step=0; S.used=new Set(); S.playing=true; S.locked=false; S.paused=false;
   els.pauseOv.classList.remove("on");
   document.querySelector(".mid").classList.remove("hasst");
-  S.ll={audience:1,fifty:1,swap:1,remove:2};
+  S.ll={audience:1,fifty:1,swap:1,remove:2}; S.pick=0; S.pickSel=[];
   els.endOv.classList.remove("on"); els.startOv.classList.remove("on");
   S.q=pick(TIER[0]);
   render(); startTimer();
