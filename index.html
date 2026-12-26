@@ -497,44 +497,45 @@ nav#nav button.on span{color:#fff!important;filter:none!important}
 <nav id="nav"></nav>
 <div id="sp" class="spl"><div class="spx"><img src="img/splash-logo.png" alt="" fetchpriority="high"><div class="spb"><i id="spf"></i><u id="spm"></u></div><b id="spn">0%</b></div></div>
 <script>
-/* شاشة التحميل: شريط تقدّم حقيقي بيتبع الأصول اللي بتتحمّل فعلًا.
-   التطبيق مش مستني الشريط — بيبدأ فورًا، والشاشة تختفي أول ما المحتوى يبقى جاهز. */
+/* شاشة التحميل: الشريط بيمشي من صفر لـ100 في ~3 ثواني، والشاشة بتختفي عند 3 ثواني بالظبط.
+   مفيش أي شرط تاني بيمنع الإخفاء — أي تحميل لسه شغال بيكمّل في الخلفية. */
 (function(){
+  var T0=Date.now(), BAR_MS=2800, FADE_AT=2880, HARD=3000;
   var s=document.getElementById('sp'); if(!s) return;
   var bar=document.getElementById('spf'),mask=document.getElementById('spm'),num=document.getElementById('spn');
-  var fired=false,hidden=false,iv=0;
-  window.formaSplashDone=function(f){if(!f)return;if(fired){try{f()}catch(e){}}else{(window.__spQ=window.__spQ||[]).push(f)}};
-  function fin(){if(fired)return;fired=true;var q=window.__spQ||[];window.__spQ=[];for(var i=0;i<q.length;i++){try{q[i]()}catch(e){}}}
+  var hidden=false,quiet=false,raf=0;
   function setP(v){v=v<0?0:v>100?100:v;if(bar)bar.style.width=v+'%';if(mask)mask.style.width=(100-v)+'%';if(num)num.textContent=Math.round(v)+'%'}
-  function stop(){if(iv){clearInterval(iv);iv=0}}
-  function hide(){if(hidden)return;hidden=true;stop();setP(100);
-    setTimeout(function(){s.classList.add('out');
-      setTimeout(function(){s.classList.remove('spl');s.style.display='none'},300)},320)}
-  /* الأصول الحرجة وأوزانها بالنسبة المئوية */
-  var CRIT=['account.js','app.js','sync.js','subs.js','install.js','splash-logo.png','cairo-arabic.woff2'];
-  var W=[8,44,8,6,4,15,15];
-  function loaded(n){var L=performance.getEntriesByType?performance.getEntriesByType('resource'):[];
-    for(var i=0;i<L.length;i++){if(L[i].name.indexOf(n)>=0&&(L[i].responseEnd>0||L[i].duration>0))return true}return false}
-  function ready(){try{
-      var v=document.getElementById('v'); if(v&&v.children.length)return true;
-      if(Date.now()-t0<1200)return false;            /* مهلة قصيرة: منخفيش على شاشة فاضية */
-      if(document.getElementById('gu'))return true;
-      var g=document.getElementById('gate'); if(g&&g.children.length)return true;
-    }catch(e){return true}return false}
-  var p=0,creep=0,t0=Date.now();
-  function tick(){
-    if(hidden)return;
-    if(!s.classList.contains('spl')){stop();return}   /* التطبيق خد الشاشة (فورم البداية) — نسيبها له */
-    if(ready()){hide();return}
-    var real=0; for(var i=0;i<CRIT.length;i++){if(loaded(CRIT[i]))real+=W[i]}
-    creep=creep+1.1>90?90:creep+1.1;                 /* لو حاجة اتأخرت الشريط يفضل بيتحرك */
-    var t=real>creep?real:creep; if(t>p)p=t; if(p>95)p=95;
-    setP(p);
-    if(Date.now()-t0>10000)hide();
+  function stopAnim(){if(raf){cancelAnimationFrame(raf);raf=0}}
+  function hide(){
+    if(hidden)return; hidden=true; quiet=true; stopAnim(); setP(100);
+    s.style.setProperty('display','none','important');
+    s.style.setProperty('pointer-events','none','important');
+    setTimeout(function(){quiet=false},60);
   }
-  window.__spHide=hide;        /* أي مسار تاني بيخفي الشاشة يعدّي من هنا عشان الشريط يكمّل 100% */
-  fin();                       /* التطبيق يبدأ فورًا: الشريط ديكور مش بوابة */
-  tick(); iv=setInterval(tick,120);
+  window.__spHide=hide;
+  /* لو التطبيق احتاج الشاشة تاني (شاشة البيانات/الدخول) بيرجّعها بنفسه — نسيبها له */
+  try{
+    var mo=new MutationObserver(function(){
+      if(quiet)return;
+      var d=s.style.display;
+      if(d && d!=='none'){
+        s.style.removeProperty('display'); s.style.removeProperty('pointer-events');
+        s.style.opacity=''; s.classList.remove('out'); hidden=false;
+      }
+    });
+    mo.observe(s,{attributes:true,attributeFilter:['style']});
+  }catch(e){}
+  /* حركة واحدة ناعمة من 0 لـ100، مبتنزلش ولا بترجع لورا */
+  function anim(){
+    var t=Date.now()-T0, v=t>=BAR_MS?100:(t*100/BAR_MS);
+    setP(v);
+    if(t<BAR_MS){raf=requestAnimationFrame(anim)}else{raf=0}
+  }
+  setP(0);
+  raf=requestAnimationFrame(anim);
+  /* التلاشي عشان تختفي بالظبط عند 3 ثواني */
+  setTimeout(function(){try{s.style.transition='opacity .12s linear';s.style.opacity='0'}catch(e){}},FADE_AT);
+  setTimeout(hide,HARD);
 })();
 </script>
 <style id="spout">#sp.out{visibility:hidden!important;transition:opacity .3s,visibility 0s .3s!important}</style>
@@ -545,7 +546,7 @@ nav#nav button.on span{color:#fff!important;filter:none!important}
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('sw2.js?v=mono4-2026-12-26').catch(function () {});
+    navigator.serviceWorker.register('sw2.js?v=mono5-2026-12-26').catch(function () {});
   });
   window.addEventListener('load', function () {
     setTimeout(function () {
