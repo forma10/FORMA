@@ -546,7 +546,7 @@ nav#nav button.on span{color:#fff!important;filter:none!important}
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('sw2.js?v=mono12-2026-12-26').catch(function () {});
+    navigator.serviceWorker.register('sw2.js?v=mono14-2026-12-26').catch(function () {});
   });
   window.addEventListener('load', function () {
     setTimeout(function () {
@@ -1917,6 +1917,13 @@ html body .champ-detail-top>img{
   object-position:top center!important;
   background:#000!important;
   border-radius:16px!important;
+}
+</style>
+<style id="hmstrip">
+/* ===== بانر «تمارين الأبطال»: الوشوش تبان، والتغميق على ناحية النص بس ===== */
+html body .hm-strip i{opacity:.92!important;filter:brightness(.95) saturate(1)!important}
+html body .hm-champs:before{
+  background:linear-gradient(90deg,transparent 0,rgba(3,5,13,.25) 38%,rgba(3,5,13,.82) 72%,rgba(3,5,13,.96) 100%)!important;
 }
 </style>
 <style id="tileemoji">
