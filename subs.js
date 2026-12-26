@@ -254,13 +254,25 @@
       '.panel .pbtn.del{border-color:#7f1d1d;background:#2a0b0b;color:#fca5a5}' +
       '.panel .pbtn.del[disabled]{opacity:.4;cursor:default}' +
       '.panel .pcl.sel{border-color:#e11d2e!important;background:#1a0a0e!important}' +
+      '.panel .pbig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 12px}' +
+      '.panel .pbig>div{background:#0b0b12;border:1px solid #26263a;border-radius:13px;padding:10px 4px;text-align:center}' +
+      '.panel .pbig b{display:block;font-size:20px;line-height:1.2;color:#fff}' +
+      '.panel .pbig span{display:block;font-size:10.5px;color:#9a9ab0;margin-top:3px}' +
+      '.panel .pdet{margin:4px 0 0}' +
+      '.panel .prow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #1d1d2b;font-size:13px}' +
+      '.panel .prow:last-child{border-bottom:0}' +
+      '.panel .prow span{color:#9a9ab0;flex:0 0 auto}' +
+      '.panel .prow b{color:#fff;font-weight:800;text-align:left;word-break:break-word}' +
+      '.panel .psec{font-size:11.5px;font-weight:800;color:#8b8ba8;margin:14px 0 2px;text-align:right;direction:rtl}' +
+      '.panel .pcl{cursor:pointer}' +
+      '.panel .pcl:active{transform:scale(.995)}' +
       '.panel .pdl{max-height:170px;overflow:auto;margin:10px 0;border:1px solid #26263a;border-radius:12px;padding:7px 10px;background:#0b0b12;font-size:12.5px;color:#e6e6f0;text-align:left}' +
       '.panel .pdl div{padding:3px 0;border-bottom:1px solid #1d1d2b;word-break:break-word}' +
       '.panel .pdl div:last-child{border-bottom:0}';
     document.head.appendChild(s);
   }
 
-  var SEL = {}, NAMES = {};
+  var SEL = {}, NAMES = {}, CL = {};
   function selIds() { var a = [], u; for (u in SEL) if (SEL[u]) a.push(u); return a; }
   function pick() {
     SEL = {};
@@ -303,19 +315,20 @@
     style();
     SEL = {};
     var cs = d.clients || [], list = '', i;
-    NAMES = {};
+    NAMES = {}; CL = {};
     for (i = 0; i < cs.length; i++) {
       var c = cs[i];
       NAMES[c.uid] = c.user || '';
+      CL[c.uid] = c;
       var btn = c.state === 'none' ? '' :
         (c.state === 'sus'
-          ? '<button class="pbtn on" onclick="FORMA_SUBS.susp(\'' + esc(c.uid) + '\',0)">▶️ رجّعه</button>'
-          : '<button class="pbtn off" onclick="FORMA_SUBS.susp(\'' + esc(c.uid) + '\',1)">⛔ وقفه</button>');
+          ? '<button class="pbtn on" onclick="event.stopPropagation();FORMA_SUBS.susp(\'' + esc(c.uid) + '\',0)">▶️ رجّعه</button>'
+          : '<button class="pbtn off" onclick="event.stopPropagation();FORMA_SUBS.susp(\'' + esc(c.uid) + '\',1)">⛔ وقفه</button>');
       var seen = ago(c.lastSeen);
-      list += '<div class="pcl">' +
+      list += '<div class="pcl" onclick="FORMA_SUBS.client(\'' + esc(c.uid) + '\')">' +
         '<div class="pcl-h">' +
         '<div class="pcl-n">' + esc(c.user || '—') + '</div>' +
-        '<label class="pck"><input type="checkbox" class="pdel" data-u="' + esc(c.uid) + '" onchange="FORMA_SUBS.pick()"></label>' +
+        '<label class="pck" onclick="event.stopPropagation()"><input type="checkbox" class="pdel" data-u="' + esc(c.uid) + '" onchange="FORMA_SUBS.pick()"></label>' +
         '</div>' +
         '<div class="pcl-d"><span>ينتهي في: <b>' + fmt(c.end) + '</b></span>' +
         '<span>فاضل: <b>' + leftTxt(c.days) + '</b></span>' +
@@ -395,6 +408,122 @@
     setTimeout(function () { load(); }, 1800);
   }
 
+  var GOAL = { cut: 'تنشيف / نزول وزن', bulk: 'تضخيم', keep: 'ثبات ولياقة' };
+  var LV = { beg: 'مبتدئ', mid: 'متوسط', adv: 'متقدم' };
+  var ACT = { '1.2': 'قليل', '1.375': 'خفيف', '1.55': 'متوسط', '1.725': 'عالي' };
+  var CLS = { low: 'محدودة', mid: 'متوسطة', hi: 'مرتفعة' };
+  var SX = { m: 'ذكر', f: 'أنثى' };
+
+  function dt(ms) {
+    ms = stamp(ms);
+    if (!ms) return '—';
+    var d = new Date(ms), h = d.getHours(), ap = h < 12 ? 'ص' : 'م', hh = h % 12;
+    if (!hh) hh = 12;
+    return d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear() + ' · ' + hh + ':' + ('0' + d.getMinutes()).slice(-2) + ' ' + ap;
+  }
+  function prow(l, v) {
+    if (v === '' || v === null || v === undefined || v === '—' || v === 0 && l !== 'السن') return '';
+    return '<div class="prow"><span>' + l + '</span><b>' + esc(v) + '</b></div>';
+  }
+
+  function client(uid) {
+    var k = admKey();
+    if (!k) { askKey(); return; }
+    var c = CL[uid] || {};
+    var backB = '<button class="pbtn" onclick="FORMA_SUBS.reload()">↩︎ رجوع</button>';
+    gset('<div class="pwrap"><div class="pstick">' + backB +
+      '<button class="pbtn" onclick="FORMA_SUBS.client(\'' + esc(uid) + '\')" title="تحديث">🔄</button></div>' +
+      '<div class="card"><h2 style="text-align:center;margin:0 0 3px">' + esc(c.user || 'عميل') + '</h2>' +
+      '<p class="note" style="text-align:center">بجيب بياناته…</p></div></div>', 1);
+    get({ op: 'client', k: k, u: uid }, function (d) {
+      if (!d || !d.ok) {
+        gset('<div class="pwrap"><div class="pstick">' + backB + '</div>' +
+          '<div class="card"><h2 style="text-align:center">مفيش بيانات</h2>' +
+          '<p class="note" style="text-align:center">السيرفر مرجّعش حاجة للعميل ده.</p></div></div>', 1);
+        return;
+      }
+      detail(uid, d);
+    }, function () {
+      gset('<div class="pwrap"><div class="pstick">' + backB + '</div>' +
+        '<div class="card"><h2 style="text-align:center">❌ مفيش اتصال</h2>' +
+        '<p class="note" style="text-align:center">مقدرتش أجيب بيانات العميل.</p>' +
+        '<button class="btn" onclick="FORMA_SUBS.client(\'' + esc(uid) + '\')">🔄 جرب تاني</button></div></div>', 1);
+    }, 25000);
+  }
+
+  function detail(uid, d) {
+    var c = CL[uid] || {};
+    var it = d.items || {};
+    var prof = jp((it['forma'] || {}).v) || {};
+    var stk = '', kk;
+    for (kk in it) if (kk.indexOf('forma_st_') === 0) stk = kk;
+    var st = stk ? (jp(it[stk].v) || {}) : null;
+    var prog = jp((it['forma_progress'] || {}).v) || [];
+    var wlog = jp((it['forma_workout_log'] || {}).v) || [];
+    var meals = jp((it['forma_meal_diary'] || {}).v) || [];
+    var seen = Math.max(stamp(c.lastSeen), stamp(d.lastSeen));
+    var sub = d.sub || null;
+    var name = prof.n || c.user || '';
+    var stName = LBL[c.state] || '—';
+    var stClr = CLR[c.state] || '#94a3b8';
+
+    var big = '<div class="pbig">' +
+      '<div><b>' + esc(prof.a || '—') + '</b><span>السن</span></div>' +
+      '<div><b>' + esc(prof.h || '—') + '</b><span>الطول (سم)</span></div>' +
+      '<div><b>' + esc(prof.w || '—') + '</b><span>الوزن (كجم)</span></div></div>';
+
+    var lastW = '';
+    for (var pi = prog.length - 1; pi >= 0; pi--) { if (prog[pi] && prog[pi].weight) { lastW = prog[pi].weight + ' كجم · ' + (prog[pi].date || ''); break; } }
+    var lastT = wlog.length ? ((wlog[0].day || '') + ' · ' + (wlog[0].name || '')) : '';
+    var stDays = (st && st.days) ? Object.keys(st.days).length : 0;
+
+    var body =
+      '<div class="psec">بياناته</div>' +
+      prow('الاسم', name) +
+      prow('الهدف', GOAL[prof.goal] || prof.goal) +
+      prow('المستوى', LV[prof.lv] || prof.lv) +
+      prow('أيام التمرين', prof.days ? prof.days + ' أيام/أسبوع' : '') +
+      prow('النشاط اليومي', ACT[String(prof.act)] || prof.act) +
+      prow('الجنس', SX[prof.sx] || prof.sx) +
+      prow('الطبقة الاقتصادية', CLS[prof.cl] || prof.cl) +
+      '<div class="psec">الاشتراك</div>' +
+      prow('الحالة', stName) +
+      prow('بدأ في', sub && sub.start ? dt(sub.start) : '') +
+      prow('ينتهي في', sub && sub.end ? dt(sub.end) : '') +
+      prow('فاضل', leftTxt(c.days)) +
+      '<div class="psec">آخر ظهور ونشاطه</div>' +
+      prow('آخر ظهور', seen ? dt(seen) + ' (' + ago(seen) + ')' : 'مفيش نبضة مسجلة') +
+      prow('آخر تحديث بيانات', (it['forma'] || {}).t ? dt(it['forma'].t) : '') +
+      prow('آخر وزن مسجل', lastW) +
+      prow('أيام مسجلة', stDays || '') +
+      prow('تمارين مسجلة', wlog.length ? wlog.length : '') +
+      prow('آخر تمرين', lastT) +
+      prow('وجبات مسجلة', meals.length ? meals.length : '') +
+      '<p class="note" style="margin-top:12px;text-align:center;direction:ltr;font-size:11px;opacity:.7">' + esc(uid) + '</p>';
+
+    var act = c.state === 'sus'
+      ? '<button class="pbtn on" onclick="FORMA_SUBS.susp(\'' + esc(uid) + '\',0)">▶️ رجّعه</button>'
+      : (c.state === 'none' ? '' : '<button class="pbtn off" onclick="FORMA_SUBS.susp(\'' + esc(uid) + '\',1)">⛔ وقفه</button>');
+
+    gset('<div class="pwrap"><div class="pstick">' +
+      '<button class="pbtn" onclick="FORMA_SUBS.reload()">↩︎ رجوع</button>' +
+      act +
+      '<button class="pbtn del" onclick="FORMA_SUBS.askDel1(\'' + esc(uid) + '\')">🗑 احذفه</button>' +
+      '<button class="pbtn" onclick="FORMA_SUBS.client(\'' + esc(uid) + '\')" title="تحديث">🔄</button></div>' +
+      '<div class="card">' +
+      '<h2 style="text-align:center;margin:0 0 3px">' + esc(name || 'عميل') + '</h2>' +
+      '<p class="note" style="text-align:center;margin:0"><b style="color:' + stClr + '">' + stName + '</b>' +
+      (seen ? ' · آخر ظهور ' + esc(ago(seen)) : '') + '</p>' +
+      big + body +
+      '</div></div>', 1);
+  }
+
+  function askDel1(uid) {
+    if (!uid) return;
+    SEL = {}; SEL[uid] = 1;
+    askDel();
+  }
+
   function back() {
     if (window.devMenu) { try { devMenu(); return; } catch (e) {} }
     location.reload();
@@ -404,6 +533,7 @@
     gate: gate, blocked: blocked, suspended: suspended, check: check,
     dash: dash, reload: load, keyGo: keyGo, susp: susp, back: back,
     pick: pick, askDel: askDel, doDel: doDel, cancelDel: cancelDel,
+    client: client, askDel1: askDel1,
     support: function () { try { if (window.support) support(); } catch (e) {} },
     logout: function () { try { if (window.logout) logout(); } catch (e) { location.reload(); } }
   };
