@@ -493,7 +493,7 @@ nav#nav button.on span{color:#fff!important;filter:none!important}
 </head><body>
 <div class="hero"><button class="gear" onclick="settings()" aria-label="settings"><img class="gi" src="img/nav-gear.svg" alt=""></button><img class="hb" alt="FORMA" src="img/header-logo.png"><p id="tg" style="display:none"></p></div><div class="bar"></div>
 <main id="v"></main>
-<div id="bgb"></div><div class="sheet" id="sh"></div>
+<div class="sheet" id="sh"></div>
 <nav id="nav"></nav>
 <div id="sp" class="spl"><div class="spx"><img src="img/splash-logo.png" alt="" fetchpriority="high"><div class="spb"><i id="spf"></i><u id="spm"></u></div><b id="spn">0%</b></div></div>
 <script>
@@ -546,7 +546,7 @@ nav#nav button.on span{color:#fff!important;filter:none!important}
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('sw2.js?v=mono14-2026-12-26').catch(function () {});
+    navigator.serviceWorker.register('sw2.js?v=mono15-2026-12-26').catch(function () {});
   });
   window.addEventListener('load', function () {
     setTimeout(function () {
@@ -1925,6 +1925,12 @@ html body .hm-strip i{opacity:.92!important;filter:brightness(.95) saturate(1)!i
 html body .hm-champs:before{
   background:linear-gradient(90deg,transparent 0,rgba(3,5,13,.25) 38%,rgba(3,5,13,.82) 72%,rgba(3,5,13,.96) 100%)!important;
 }
+</style>
+<style id="nodecor">
+/* ===== شيل ديكورات الإضاءة الحمرا/الزرقا ===== */
+html body #bgb,html body #fire{display:none!important}
+html body #sp{background:#080808!important}
+html body #gate{background:var(--bg)!important}
 </style>
 <style id="tileemoji">
 /* ===== بلاطات الرئيسية: إيموجي ملوّن بدل الأيقونة الرمادية ===== */
